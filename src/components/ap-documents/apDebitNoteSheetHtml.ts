@@ -101,7 +101,7 @@ const SHEET_CSS = `
   display: flex;
   align-items: center;
 }
-.apdn-logo img { height: 46px; width: auto; max-width: 84px; object-fit: contain; display: block; }
+.apdn-logo img { height: 56px; width: auto; max-width: 96px; object-fit: contain; display: block; }
 .apdn-logo-symbol { font-size: 28px; color: var(--green); line-height: 1; font-weight: 800; }
 .apdn-company-name { font-size: 14px; font-weight: 800; line-height: 1.2; color: #333; }
 .apdn-sub { font-size: 11px; color: #555; line-height: 1.45; }

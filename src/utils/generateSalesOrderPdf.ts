@@ -454,9 +454,9 @@ function createStyle() {
       }
 
       .logo {
-        height: 46px;
+        height: 56px;
         width: auto;
-        max-width: 84px;
+        max-width: 96px;
         object-fit: contain;
         display: block;
         flex: 0 0 auto;

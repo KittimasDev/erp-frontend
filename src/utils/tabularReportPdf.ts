@@ -144,7 +144,7 @@ function styles() {
         display: flex;
         align-items: center;
       }
-      .logo { height: 46px; width: auto; max-width: 90px; object-fit: contain; display: block; }
+      .logo { height: 56px; width: auto; max-width: 96px; object-fit: contain; display: block; }
       .company { min-width: 0; }
       .company-name {
         font-size: 12.5px;

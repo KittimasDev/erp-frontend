@@ -163,23 +163,23 @@ export default function LoginPage() {
   );
 }
 
-const COMPANY_LOGO_URL = "/smt-energy-logo.png";
+const COMPANY_LOGO_URL = "/pyrocarbon-logo-horizontal.png";
 
 function Brand({ isMobile = false }: { isMobile?: boolean }) {
   return (
     <div className={`${styles.brand} ${isMobile ? styles.brandMobile : ""}`}>
       {/*
-        width/height = ขนาดจริงของไฟล์ (174×91) ใส่ไว้ให้เบราว์เซอร์จองพื้นที่ตามอัตราส่วน
+        width/height = ขนาดจริงของไฟล์ (700×147) ใส่ไว้ให้เบราว์เซอร์จองพื้นที่ตามอัตราส่วน
         ตั้งแต่ก่อนรูปโหลดเสร็จ — กัน layout ขยับ (CLS) ส่วนขนาดที่แสดงจริงคุมด้วย CSS
-        (height 64px / width auto) เหมือนเดิม
+        (height 56px / width auto) เหมือนเดิม
         next/image แปลงเป็น WebP/AVIF ให้อัตโนมัติ · priority เพราะโลโก้อยู่ครึ่งบนของจอ
       */}
       <Image
         src={COMPANY_LOGO_URL}
-        alt="SMT Energy Co., Ltd."
+        alt="Pyrocarbon Technology Co., Ltd."
         className={styles.logoImage}
-        width={174}
-        height={91}
+        width={700}
+        height={147}
         priority
       />
     </div>

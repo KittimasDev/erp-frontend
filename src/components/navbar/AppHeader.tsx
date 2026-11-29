@@ -3038,8 +3038,8 @@ export default function AppHeader({
             aria-label={tNow("กลับหน้าแรก")}
           >
             <img
-              src="/smt-energy-logo.png"
-              alt="SMT Energy"
+              src="/pyrocarbon-logo-horizontal.png"
+              alt="Pyrocarbon Technology"
               className={styles.logoImage}
             />
           </button>

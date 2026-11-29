@@ -116,10 +116,20 @@
   gap: 14px;
 }
 
+/* โลโก้มีตัวอักษรสีเทาเข้ม — วางบนแผงพื้นเข้มฝั่งซ้ายต้องมีแผ่นพื้นอ่อนรองไม่งั้นอ่านไม่ออก (ฝั่งมือถือพื้นขาวอยู่แล้ว) */
+.visualPanel .brand {
+  align-self: flex-start;
+  width: fit-content;
+  padding: 10px 18px;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+
 .logoImage {
-  height: 64px;
+  height: 56px;
   width: auto;
-  max-width: min(280px, 100%);
+  max-width: min(320px, 100%);
   display: block;
   object-fit: contain;
   background: transparent;
@@ -461,7 +471,7 @@
     max-width: 430px;
   }
   .mobileBrand { display: flex; }
-  .logoImage { height: 48px; }
+  .logoImage { height: 42px; }
   .welcomeBadge {
     height: 34px;
     padding: 0 12px;
