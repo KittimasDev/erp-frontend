@@ -151,7 +151,7 @@ export default function HomePortalPage() {
     <section className={styles.page}>
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>SMT ENERGY · PORTAL</p>
+          <p className={styles.eyebrow}>Pyro Carbon Technology · PORTAL</p>
           <h1 className={styles.heroTitle}>
             {t("สวัสดี,")} <span className={styles.heroName}>{displayName}</span>
           </h1>

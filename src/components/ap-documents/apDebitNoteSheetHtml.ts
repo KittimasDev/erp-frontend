@@ -267,7 +267,7 @@ function sheetBody(doc: ApDocument, company: CompanyInfoSnapshot | null) {
       ${signatureSlot("ผู้ตรวจสอบ", doc.submittedByName, formatStamp(doc.submittedAt))}
       ${signatureSlot("ผู้อนุมัติ", doc.approvedByName, formatStamp(doc.approvedAt))}
     </section>
-    <footer class="apdn-footer"><span>เอกสารบันทึกเพิ่มหนี้ฝั่งเจ้าหนี้ภายในระบบ SMT ENERGY ERP</span><span>หน้า 1 / 1</span></footer>
+    <footer class="apdn-footer"><span>เอกสารบันทึกเพิ่มหนี้ฝั่งเจ้าหนี้ภายในระบบ Pyro Carbon Technology ERP</span><span>หน้า 1 / 1</span></footer>
     <div class="apdn-hint">* เอกสารนี้ไม่ใช่ใบเพิ่มหนี้ภาษีที่ออกโดยผู้ขาย · กรณีต้องใช้ใบเพิ่มหนี้ทางภาษี ให้แนบเอกสารจากผู้ขายที่มีข้อมูลถูกต้องตามข้อกำหนด</div>
   `;
 }

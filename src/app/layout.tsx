@@ -15,8 +15,8 @@ const kanit = Kanit({
 });
 
 export const metadata: Metadata = {
-  title: "SMT ERP",
-  description: "SMT Energy ERP",
+  title: "PCT ERP",
+  description: "Pyro Carbon Technology",
 };
 
 export default function RootLayout({

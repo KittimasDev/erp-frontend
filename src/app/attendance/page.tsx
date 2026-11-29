@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import TimeClockPage from "@/components/attendance/TimeClockPage";
 
 export const metadata: Metadata = {
-  title: "ลงเวลาเข้า-ออกงาน | SMT ERP",
+  title: "ลงเวลาเข้า-ออกงาน | PCT ERP",
   description: "หน้าลงเวลาเข้า-ออกงานสำหรับพนักงาน",
 };
 

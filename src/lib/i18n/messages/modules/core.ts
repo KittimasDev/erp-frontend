@@ -386,7 +386,7 @@ export const EN_CORE: Record<string, string> = {
   /* ---------- หน้า login ---------- */
   "กรุณากรอกชื่อผู้ใช้งาน": "Please enter your username",
   "กรุณากรอกรหัสผ่าน": "Please enter your password",
-  "ระบบจัดการคลังสินค้า สำหรับ SMT Energy": "Warehouse management system for SMT Energy",
+  "ระบบจัดการคลังสินค้า สำหรับ Pyro Carbon Technology": "Warehouse management system for Pyro Carbon Technology",
   "เข้าสู่ระบบเพื่อจัดการใบขอซื้อ ตรวจสอบเอกสารอนุมัติ และติดตามข้อมูลสินค้าคงคลังได้จากศูนย์กลางเดียว": "Sign in to manage purchase requests, review approval documents and track inventory from a single place",
   "ภาพรวมการทำงานวันนี้": "Today's activity overview",
   "ยินดีต้อนรับกลับ": "Welcome back",
@@ -398,6 +398,13 @@ export const EN_CORE: Record<string, string> = {
   "เข้าสู่ระบบ": "Sign in",
   "ติดต่อผู้ดูแลระบบ": "Contact administrator",
   "คู่มือการใช้งาน": "User guide",
+  "จัดซื้อและรับซื้อยาง": "Purchasing & raw-tire buying",
+  "คลังสินค้าและ Lot": "Inventory & lots",
+  "การผลิต Pyrolysis": "Pyrolysis production",
+  "การเงินและบัญชี": "Finance & accounting",
+  "สิทธิ์ตามบทบาท": "Role-based access",
+  "ลายเซ็นอิเล็กทรอนิกส์": "Electronic signatures",
+  "บันทึกการใช้งานทุกครั้ง": "Full audit trail",
   "กำลังตรวจสอบสิทธิ์...": "Checking permissions...",
 
   /* ---------- เมนูผู้ใช้ / ภาษา ---------- */

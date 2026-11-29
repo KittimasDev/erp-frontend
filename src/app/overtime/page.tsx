@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import OvertimeSelfPage from "@/components/overtime/OvertimeSelfPage";
 
 export const metadata: Metadata = {
-  title: "ขอทำงานล่วงเวลา (OT) | SMT ERP",
+  title: "ขอทำงานล่วงเวลา (OT) | PCT ERP",
   description: "หน้าขอทำงานล่วงเวลาสำหรับพนักงาน",
 };
 

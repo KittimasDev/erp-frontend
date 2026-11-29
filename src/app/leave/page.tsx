@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import LeaveSelfPage from "@/components/leave/LeaveSelfPage";
 
 export const metadata: Metadata = {
-  title: "ขอลางาน | SMT ERP",
+  title: "ขอลางาน | PCT ERP",
   description: "หน้ายื่นคำขอลางานสำหรับพนักงาน",
 };
 

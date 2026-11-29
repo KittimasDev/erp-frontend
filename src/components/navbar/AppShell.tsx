@@ -9,7 +9,7 @@ import AppTopHeader from "./AppTopHeader";
 import CompanyProfileSync from "@/components/common/CompanyProfileSync";
 import ToastBridge from "@/components/common/ToastBridge";
 
-// SMT Energy brand theme — scoped to the Main Content subtree only via a nested
+// Pyro Carbon Technology brand theme — scoped to the Main Content subtree only via a nested
 // ConfigProvider. Sidebar/Header render outside this subtree and keep the
 // app-wide theme from AntdProvider untouched.
 const mainContentTheme = {
