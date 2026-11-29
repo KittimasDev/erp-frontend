@@ -28,7 +28,7 @@ export default function SalesApprovalHistoryCard({ events }: Props) {
         <Timeline
           items={events.map((event) => ({
             key: event.id,
-            children: (
+            content: (
               <div>
                 <div>
                   <Tag color={SALES_APPROVAL_ACTION_COLOR[event.action] ?? "default"}>
