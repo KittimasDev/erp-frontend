@@ -521,3 +521,9 @@
   color: #3f5a14;
   font-weight: 600;
 }
+
+/* แผงซ้ายใช้ไฟล์โลโก้ที่มีขอบขาว 2px ในตัว (pyrocarbon-logo-horizontal-outline.png)
+   ไฟล์มีขอบรอบรูปเพิ่ม เลยตั้งสูงกว่าเดิมนิดหน่อยให้ตัวโลโก้ขนาดเท่าเดิม */
+.visualPanel .logoImage {
+  height: 61px;
+}

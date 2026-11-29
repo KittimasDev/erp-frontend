@@ -163,25 +163,25 @@ export default function LoginPage() {
   );
 }
 
-/** พื้นเข้มฝั่งซ้ายใช้เวอร์ชันตัวอักษรสีอ่อน · พื้นขาวบนมือถือใช้เวอร์ชันปกติ (ไม่ต้องมีแผ่นพื้น/เงารอง) */
+/** พื้นเทาฝั่งซ้ายใช้โลโก้ที่มีขอบขาว 2px ในตัว (แยกจากพื้นหลัง) · พื้นขาวบนมือถือใช้โลโก้ปกติ */
 const COMPANY_LOGO_URL = "/pyrocarbon-logo-horizontal.png";
-const COMPANY_LOGO_LIGHT_URL = "/pyrocarbon-logo-horizontal-light.png";
+const COMPANY_LOGO_OUTLINE_URL = "/pyrocarbon-logo-horizontal-outline.png";
 
 function Brand({ isMobile = false }: { isMobile?: boolean }) {
   return (
     <div className={`${styles.brand} ${isMobile ? styles.brandMobile : ""}`}>
       {/*
-        width/height = ขนาดจริงของไฟล์ (700×147) ใส่ไว้ให้เบราว์เซอร์จองพื้นที่ตามอัตราส่วน
+        width/height = ขนาดจริงของไฟล์ (ปกติ 693×147 / มีขอบขาว 707×161) ใส่ไว้ให้เบราว์เซอร์จองพื้นที่ตามอัตราส่วน
         ตั้งแต่ก่อนรูปโหลดเสร็จ — กัน layout ขยับ (CLS) ส่วนขนาดที่แสดงจริงคุมด้วย CSS
         (height 56px / width auto) เหมือนเดิม
         next/image แปลงเป็น WebP/AVIF ให้อัตโนมัติ · priority เพราะโลโก้อยู่ครึ่งบนของจอ
       */}
       <Image
-        src={isMobile ? COMPANY_LOGO_URL : COMPANY_LOGO_LIGHT_URL}
+        src={isMobile ? COMPANY_LOGO_URL : COMPANY_LOGO_OUTLINE_URL}
         alt="Pyrocarbon Technology Co., Ltd."
         className={styles.logoImage}
-        width={700}
-        height={147}
+        width={isMobile ? 693 : 707}
+        height={isMobile ? 147 : 161}
         priority
       />
     </div>

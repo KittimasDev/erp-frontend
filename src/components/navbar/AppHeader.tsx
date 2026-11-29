@@ -3042,6 +3042,13 @@ export default function AppHeader({
               alt="Pyrocarbon Technology"
               className={styles.logoImage}
             />
+            {/* ตอนพับเมนูใช้ไฟล์สัญลักษณ์เต็มดวง แทนการครอปจากโลโก้แนวนอน (ครอปแล้วลูกศรขวาถูกตัด) */}
+            <img
+              src="/pyrocarbon-mark.png"
+              alt=""
+              aria-hidden="true"
+              className={styles.logoMark}
+            />
           </button>
         </div>
 
