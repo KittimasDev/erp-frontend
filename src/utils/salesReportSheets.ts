@@ -2,18 +2,23 @@ import dayjs from "dayjs";
 
 import { REPORT_EXPORT_ROW_CAP } from "@/lib/api/sales-reports";
 import {
-  AGING_BUCKET_LABEL,
   type ArAgingRow,
   type ArAgingSummary,
 } from "@/types/sales-reports";
 import { SALES_INVOICE_PAYMENT_STATUS_LABEL } from "@/types/sales-invoices";
-import type { TabularPdfColumn, TabularReport } from "@/utils/downloadTabularReport";
+import { PAYMENT_TERM_TYPE_LABEL } from "@/types/payment-terms";
+import { describeDueCountdown, dueCountdownText } from "@/utils/arDueCountdown";
+import type {
+  TabularExcelColumn,
+  TabularPdfColumn,
+  TabularReport,
+} from "@/utils/downloadTabularReport";
 
 /**
  * แปลงรายงานสถานะลูกหนี้เป็นตารางสำหรับ Excel + PDF
  *
  * หัวคอลัมน์ยึดตาม CSV ที่ backend สร้าง (`reports.service.ts`) ไฟล์ทุกแบบจะได้คอลัมน์เดียวกัน
- * ต่างกันแค่ CSV พิมพ์รหัสดิบ (UNPAID, 31_60) ส่วนสองแบบนี้แปลงเป็นป้ายภาษาไทยให้อ่านได้
+ * ต่างกันแค่ CSV พิมพ์รหัสดิบ (UNPAID, CREDIT) ส่วนสองแบบนี้แปลงเป็นป้ายภาษาไทยให้อ่านได้
  *
  * แถว "รวม" บวกจากแถวที่อยู่ในตารางเอง ไม่ใช้ summary ของ backend — summary ของรายงานลูกหนี้
  * นับใบแจ้งหนี้ที่ชำระครบแล้วด้วย ถ้าเอามาวางใต้ตารางที่มีแต่ใบค้าง เลขจะไม่ตรงกับแถวข้างบน
@@ -69,40 +74,61 @@ function stamp(context: SalesReportExportContext) {
     : dayjs().format("YYYY-MM-DD");
 }
 
-// ---------- รายงานสถานะลูกหนี้ (P1.7.7) ----------
+// ---------- รายงานลูกหนี้และอายุหนี้ (P1.7.7) ----------
 
+/** ลำดับเดียวกับตารางหน้าเว็บ — ลูกค้าแยกรหัส/ชื่อเป็นสองช่อง (PDF รวมเป็นช่องเดียว) */
 const AR_HEADERS = [
+  "ลำดับ",
   "เลขที่ใบแจ้งหนี้",
-  "วันที่ออกใบแจ้งหนี้",
-  "ครบกำหนด",
   "รหัสลูกค้า",
   "ชื่อลูกค้า",
   "ยอดรวม",
   "ชำระแล้ว",
   "คงค้าง",
   "สถานะชำระเงิน",
+  "ประเภทการชำระเงิน",
+  "วันที่ออกใบแจ้งหนี้",
+  "วันที่ครบกำหนด",
   "อายุหนี้",
+];
+
+const AR_EXCEL_COLUMNS: TabularExcelColumn[] = [
+  { type: "number" },
+  { type: "text", wrap: false },
+  { type: "text", wrap: false },
+  { type: "text" },
+  { type: "money" },
+  { type: "money" },
+  { type: "money" },
+  { type: "center" },
+  { type: "center", wrap: true },
+  { type: "date" },
+  { type: "date" },
+  { type: "center" },
 ];
 
 /**
  * รวม 746px — ความกว้างวัดจากข้อความจริงด้วย Sarabun ขนาดเดียวกับ PDF (ข้อมูล 9.5px, ตัวเลข 9px + padding 12px)
- * วันที่ 62 · SI-20260727-004 84 · "ยังไม่ครบกำหนด" 76 · "ชำระบางส่วน" 64 · เงินหลักสิบล้าน 69
- * ต่ำกว่านี้วันที่จะตกบรรทัดเป็น "01/09/256" + "9"
+ * วันที่ 62 · SI-20260727-004 84 · "ชำระบางส่วน" 64 · "เกินกำหนด 120 วัน" 82 · เงินหลักล้าน 62 (หลักสิบล้านต้อง 69 — ยอดลูกหนี้ต่อใบไม่ถึง)
+ * ต่ำกว่า 62 วันที่จะตกบรรทัดเป็น "01/09/256" + "9"
  *
- * คอลัมน์ข้อความแรกที่ไม่จัดกลาง (lead) ได้ padding ซ้าย 18px ในแถวรายละเอียด แทน 6px
- * (`tabularReportPdf.ts` `tr.detail td.lead`) — จึงต้องกว้างกว่าที่วัดอีก 12px: เลขที่ใบแจ้งหนี้ 84 → 96
- * แล้วเผื่ออีก 8px: วัดใน DOM แล้ว 96 พอดีเป๊ะ แต่ตอนเรนเดอร์เป็น PDF ยังล้นไปนิดเดียวจนตกบรรทัด
+ * คอลัมน์ข้อความแรกที่ไม่จัดกลาง (lead = เลขที่ใบแจ้งหนี้) ได้ padding ซ้าย 18px ในแถวรายละเอียด
+ * (`tabularReportPdf.ts` `tr.detail td.lead`) จึงต้องกว้างกว่าที่วัด: 84 + 12 + เผื่อ 8 = 104
+ * ลูกค้า / สถานะ / ประเภท / อายุหนี้ ตัดบรรทัดได้ แถวสูงขึ้นแต่ไม่ล้นหน้า
  */
 const AR_PDF_COLUMNS: TabularPdfColumn[] = [
-  { header: "เลขที่ใบแจ้งหนี้", cells: [0], width: 104 },
-  { header: "วันที่ออก", cells: [1], width: 64, align: "center" },
-  { header: "ครบกำหนด", cells: [2], width: 64, align: "center" },
-  { header: "ลูกค้า", cells: [3, 4], width: 148 },
-  { header: "ยอดรวม", cells: [5], width: 74, numeric: true },
-  { header: "ชำระแล้ว", cells: [6], width: 74, numeric: true },
-  { header: "คงค้าง", cells: [7], width: 74, numeric: true },
-  { header: "สถานะชำระ", cells: [8], width: 66, align: "center" },
-  { header: "อายุหนี้", cells: [9], width: 78, align: "center" },
+  { header: "ลำดับ", cells: [0], width: 28, align: "center" },
+  { header: "เลขที่ใบแจ้งหนี้", cells: [1], width: 104 },
+  { header: "ลูกค้า", cells: [2, 3], width: 92 },
+  { header: "ยอดรวม", cells: [4], width: 62, numeric: true },
+  { header: "ชำระแล้ว", cells: [5], width: 62, numeric: true },
+  { header: "คงค้าง", cells: [6], width: 62, numeric: true },
+  { header: "สถานะชำระ", cells: [7], width: 64, align: "center" },
+  // หัวตาราง PDF ไม่ตัดบรรทัด (ellipsis) — ใช้ชื่อสั้นของ "ประเภทการชำระเงิน" / "วันที่ครบกำหนด"
+  { header: "ประเภทชำระ", cells: [8], width: 66, align: "center" },
+  { header: "วันที่ออก", cells: [9], width: 62, align: "center" },
+  { header: "ครบกำหนด", cells: [10], width: 62, align: "center" },
+  { header: "อายุหนี้", cells: [11], width: 82, align: "center" },
 ];
 
 export function toArAgingSheet(
@@ -110,22 +136,23 @@ export function toArAgingSheet(
   summary: ArAgingSummary,
   context: SalesReportExportContext,
 ): TabularReport {
-  const body = rows.map((row) => [
+  const body = rows.map((row, index) => [
+    String(index + 1),
     row.invoiceNo,
-    formatBeDate(row.invoiceDate),
-    formatBeDate(row.dueDate),
     row.customerCode ?? "",
     row.customerName ?? "",
     formatMoney(row.totalAmount),
     formatMoney(row.paidAmount),
     formatMoney(row.outstandingAmount),
     SALES_INVOICE_PAYMENT_STATUS_LABEL[row.paymentStatus] ?? row.paymentStatus,
-    AGING_BUCKET_LABEL[row.agingBucket] ?? row.agingBucket,
+    row.paymentTermType ? PAYMENT_TERM_TYPE_LABEL[row.paymentTermType] ?? row.paymentTermType : "",
+    formatBeDate(row.invoiceDate),
+    formatBeDate(row.dueDate),
+    dueCountdownText(describeDueCountdown(row)),
   ]);
   const totalRow = [
+    "",
     "รวม",
-    "",
-    "",
     "",
     "",
     formatMoney(sum(rows.map((r) => r.totalAmount))),
@@ -133,9 +160,13 @@ export function toArAgingSheet(
     formatMoney(sum(rows.map((r) => r.outstandingAmount))),
     "",
     "",
+    "",
+    "",
+    "",
   ];
   return {
-    title: "รายงานสถานะลูกหนี้",
+    title: "รายงานลูกหนี้และอายุหนี้",
+    subtitle: "Accounts Receivable Aging Report",
     filename: `ar-aging-report-${stamp(context)}`,
     meta: [
       ...baseMeta(context, "ใบ"),
@@ -145,5 +176,6 @@ export function toArAgingSheet(
     rows: [...body, totalRow],
     groupRows: [body.length],
     pdfColumns: AR_PDF_COLUMNS,
+    excelColumns: AR_EXCEL_COLUMNS,
   };
 }

@@ -173,6 +173,15 @@ function styles() {
         letter-spacing: -0.01em;
         color: #1f2430;
       }
+      /* ชื่อรายงานภาษาอังกฤษใต้ชื่อไทย (ใส่เฉพาะรายงานที่ส่ง subtitle) */
+      .tr-subtitle {
+        margin-top: 1px;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #6b7280;
+      }
       .tr-meta {
         margin-top: 3px;
         display: flex;
@@ -375,6 +384,8 @@ function buildParts(report: TabularReport): PageParts {
     firstHead: `<div class="tr-head">${companyHeaderHtml()}<div class="tr-titlewrap"><div class="tr-title">${escapeHtml(
       report.title,
     )}</div>${
+      report.subtitle ? `<div class="tr-subtitle">${escapeHtml(report.subtitle)}</div>` : ""
+    }${
       metaChips ? `<div class="tr-meta">${metaChips}</div>` : ""
     }</div></div>`,
     /*

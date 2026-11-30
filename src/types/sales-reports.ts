@@ -1,3 +1,5 @@
+import type { PaymentTermType } from "@/types/payment-terms";
+
 export const AGING_BUCKET_LABEL: Record<string, string> = {
   not_due: "ยังไม่ครบกำหนด",
   "1_30": "1-30 วัน",
@@ -10,6 +12,8 @@ export type QueryArAgingReportParams = {
   dateFrom?: string;
   dateTo?: string;
   customerId?: string;
+  /** ประเภทการชำระเงิน = term_type ของเงื่อนไขการชำระเงินในใบแจ้งหนี้ */
+  paymentTermType?: PaymentTermType;
   includeAdjustments?: boolean;
   page?: number;
   limit?: number;
@@ -27,6 +31,8 @@ export type ArAgingRow = {
   paidAmount: string;
   outstandingAmount: string;
   paymentStatus: string;
+  paymentTermType?: PaymentTermType;
+  paymentTermName?: string;
   agingBucket: string;
   daysOverdue: number;
   adjustments?: Array<{

@@ -9,8 +9,21 @@ export type TabularPdfColumn = {
   numeric?: boolean;
 };
 
+/**
+ * ชนิดคอลัมน์สำหรับ Excel — ไม่ส่ง = ข้อความทั้งหมดเหมือนเดิม
+ * money/number: แปลงข้อความ "1,234.50" เป็นตัวเลขจริง + numFmt ชิดขวา (รวมยอดใน Excel ได้)
+ * date: คงข้อความ DD/MM/BBBB ตามรายงานเดิม แต่จัดกลาง · center: จัดกลาง
+ */
+export type TabularExcelColumn = {
+  type: "text" | "date" | "money" | "number" | "center";
+  /** ตัดบรรทัดเมื่อข้อความยาวเกินความกว้าง (ค่าเริ่มต้น: ตัดเฉพาะคอลัมน์ข้อความ) */
+  wrap?: boolean;
+};
+
 export type TabularReport = {
   title: string;
+  /** บรรทัดรองใต้ชื่อรายงาน เช่น ชื่อภาษาอังกฤษ — PDF/Excel */
+  subtitle?: string;
   filename: string;
   /** บรรทัดหัวรายงานใต้ชื่อ เช่น วันที่รายงาน / วันที่ออกรายงาน */
   meta?: string[];
@@ -22,6 +35,8 @@ export type TabularReport = {
   subGroupRows?: number[];
   /** คอลัมน์เฉพาะ PDF — ไม่ส่ง = ใช้ headers กว้างเท่ากัน */
   pdfColumns?: TabularPdfColumn[];
+  /** ชนิดคอลัมน์ Excel ตามลำดับ headers */
+  excelColumns?: TabularExcelColumn[];
 };
 
 function csvCell(value: string) {
@@ -42,7 +57,12 @@ export function downloadBlob(filename: string, blob: Blob) {
 
 function downloadCsv(report: TabularReport) {
   const metaLines = report.meta?.length
-    ? [csvCell(report.title), ...report.meta.map(csvCell), ""]
+    ? [
+        csvCell(report.title),
+        ...(report.subtitle ? [csvCell(report.subtitle)] : []),
+        ...report.meta.map(csvCell),
+        "",
+      ]
     : [];
   const lines = [
     ...metaLines,
@@ -57,37 +77,134 @@ function downloadCsv(report: TabularReport) {
   );
 }
 
+/** สระบน/ล่าง วรรณยุกต์ไทย — ไม่กินความกว้างตัวอักษร */
+const THAI_COMBINING = /[ัิ-ฺ็-๎]/g;
+/** ความกว้างคอลัมน์ Excel (หน่วยตัวอักษร) — ต่ำสุด/เพดาน ก่อนตัดบรรทัด */
+const EXCEL_MIN_WIDTH = 8;
+const EXCEL_MAX_WIDTH = 48;
+const HEADER_FILL = "FFE3EFCB";
+const GROUP_FILL = "FFF3F7EA";
+const BORDER_COLOR = "FFD9DEE5";
+
+function displayLength(value: string) {
+  // บรรทัดยาวสุดในเซลล์ · อักษรไทยกว้างกว่าละตินนิดหน่อยในฟอนต์ Excel ทั่วไป
+  return Math.max(
+    0,
+    ...value.split("\n").map((line) => {
+      const base = line.replace(THAI_COMBINING, "");
+      const thai = (base.match(/[฀-๿]/g) ?? []).length;
+      return base.length + thai * 0.15;
+    }),
+  );
+}
+
+function toNumber(value: string): number | null {
+  const cleaned = value.replace(/,/g, "").trim();
+  if (cleaned === "" || !/^-?\d+(\.\d+)?$/.test(cleaned)) return null;
+  return Number(cleaned);
+}
+
+/**
+ * Excel ที่เปิดแล้วอ่านได้ทันที:
+ * หัวตารางตัวหนา + พื้นสี + เส้นขอบ, ตรึงแถวหัว, ความกว้างคอลัมน์คิดจากหัว + ข้อมูลจริง
+ * (เกินเพดาน → ตัดบรรทัด) · ชนิดคอลัมน์ (`excelColumns`) แปลงเงินเป็นตัวเลขจริง
+ */
 async function downloadExcel(report: TabularReport) {
   const exceljs = await import("exceljs");
   const workbook = new exceljs.Workbook();
   const sheet = workbook.addWorksheet(report.title.slice(0, 31));
-  if (report.meta?.length) {
-    sheet.addRow([report.title]).font = { bold: true, size: 14 };
-    for (const line of report.meta) {
-      sheet.addRow([line]);
+  const columnCount = Math.max(report.headers.length, 1);
+  const types = report.excelColumns;
+  const thin = { style: "thin" as const, color: { argb: BORDER_COLOR } };
+  const border = { top: thin, left: thin, bottom: thin, right: thin };
+
+  const addMergedLine = (text: string, font: Partial<import("exceljs").Font>) => {
+    const row = sheet.addRow([text]);
+    row.font = font;
+    if (columnCount > 1) sheet.mergeCells(row.number, 1, row.number, columnCount);
+    row.getCell(1).alignment = { vertical: "middle", wrapText: true };
+    return row;
+  };
+
+  if (report.meta?.length || report.subtitle) {
+    addMergedLine(report.title, { bold: true, size: 14 });
+    if (report.subtitle) addMergedLine(report.subtitle, { bold: true, size: 10, color: { argb: "FF6B7280" } });
+    for (const line of report.meta ?? []) {
+      // บรรทัดยาว (เช่น สรุปยอดตามอายุหนี้) ให้สูงพอกับจำนวนบรรทัดที่ตัด
+      const row = addMergedLine(line, { size: 10 });
+      const widthHint = Math.max(columnCount * 14, 60);
+      const lines = Math.ceil(displayLength(line) / widthHint);
+      if (lines > 1) row.height = 15 * lines;
     }
     sheet.addRow([]);
   }
-  sheet.addRow(report.headers).font = { bold: true };
+
+  const headerRow = sheet.addRow(report.headers);
+  headerRow.height = 22;
+  headerRow.eachCell({ includeEmpty: true }, (cell) => {
+    cell.font = { bold: true, color: { argb: "FF1F2430" } };
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: HEADER_FILL } };
+    cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+    cell.border = border;
+  });
+  sheet.views = [{ state: "frozen", ySplit: headerRow.number }];
+
   const groupRows = new Set(report.groupRows ?? []);
   const subGroupRows = new Set(report.subGroupRows ?? []);
-  // พื้นสีแยกชั้นเฉพาะเมื่อมีกลุ่มย่อย รายงานสองชั้นเดิมคงหน้าตาเดิม
-  const groupFill = subGroupRows.size ? "FFEEF4E4" : null;
+  // พื้นสีแยกชั้นเฉพาะเมื่อมีกลุ่มย่อย หรือรายงานที่ระบุชนิดคอลัมน์ (แถวรวม)
+  const groupFill = subGroupRows.size ? "FFEEF4E4" : types ? GROUP_FILL : null;
   report.rows.forEach((row, index) => {
-    const added = sheet.addRow(row);
-    if (groupRows.has(index) || subGroupRows.has(index)) {
-      added.font = { bold: true };
-    }
-    if (groupFill && groupRows.has(index)) {
-      added.eachCell({ includeEmpty: true }, (cell) => {
-        cell.fill = {
-          type: "pattern",
-          pattern: "solid",
-          fgColor: { argb: groupFill },
+    const values = row.map((value, col) => {
+      const type = types?.[col]?.type;
+      if (type === "money" || type === "number") return toNumber(value) ?? value;
+      return value;
+    });
+    const added = sheet.addRow(values);
+    const isGroup = groupRows.has(index) || subGroupRows.has(index);
+    added.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+      const spec = types?.[colNumber - 1];
+      if (isGroup) cell.font = { bold: true };
+      if (groupFill && groupRows.has(index)) {
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: groupFill } };
+      }
+      if (spec) {
+        cell.border = border;
+        const wrap = spec.wrap ?? spec.type === "text";
+        if (spec.type === "money") cell.numFmt = "#,##0.00";
+        if (spec.type === "number") cell.numFmt = "#,##0";
+        cell.alignment = {
+          vertical: "top",
+          wrapText: wrap,
+          horizontal:
+            spec.type === "money" || spec.type === "number"
+              ? "right"
+              : spec.type === "date" || spec.type === "center"
+                ? "center"
+                : "left",
         };
-      });
-    }
+      } else {
+        cell.alignment = { vertical: "top", wrapText: true };
+      }
+    });
   });
+
+  // ความกว้าง = ข้อความยาวสุดของหัว/ข้อมูลจริง (+ระยะขอบ) ไม่ต่ำ/ไม่เกินเพดาน — เกินเพดานตัดบรรทัด
+  for (let col = 0; col < columnCount; col += 1) {
+    const type = types?.[col]?.type;
+    // หัวคอลัมน์ตัดบรรทัดได้ จึงนับคำยาวสุดของหัวแทนทั้งประโยค
+    const headerWords = (report.headers[col] ?? "").split(/\s+/);
+    let longest = Math.max(...headerWords.map(displayLength), displayLength(report.headers[col] ?? "") * 0.6);
+    for (const row of report.rows) {
+      const raw = row[col] ?? "";
+      const text = type === "money" ? (toNumber(raw) ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2 }) : raw;
+      longest = Math.max(longest, displayLength(text));
+    }
+    sheet.getColumn(col + 1).width = Math.min(
+      EXCEL_MAX_WIDTH,
+      Math.max(EXCEL_MIN_WIDTH, Math.ceil(longest + 3)),
+    );
+  }
+
   const buffer = await workbook.xlsx.writeBuffer();
   downloadBlob(
     `${report.filename}.xlsx`,

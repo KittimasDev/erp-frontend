@@ -18,8 +18,13 @@ import {
   isMatrixPermissionMode,
 } from "@/lib/auth/permissions-access";
 import { getAccessToken } from "@/lib/auth/token";
-import { AGING_BUCKET_LABEL } from "@/types/sales-reports";
 import type { ArAgingRow } from "@/types/sales-reports";
+import {
+  PAYMENT_TERM_TYPE_COLOR,
+  PAYMENT_TERM_TYPE_LABEL,
+  type PaymentTermType,
+} from "@/types/payment-terms";
+import { describeDueCountdown, type DueCountdownTone } from "@/utils/arDueCountdown";
 import { salesInvoicePaymentStatusLabel } from "@/types/sales-invoices";
 import { useT } from "@/lib/i18n/useT";
 import { useLanguage } from "@/lib/i18n/language";
@@ -34,13 +39,17 @@ import masterStyles from "@/components/masters/shared/master-page.module.css";
 import FilterCard, { FilterField } from "@/components/common/FilterCard";
 import PageHeader from "@/components/common/PageHeader";
 
-const BUCKET_COLOR: Record<string, string> = {
-  not_due: "default",
-  "1_30": "gold",
-  "31_60": "orange",
-  "61_90": "volcano",
-  over_90: "red",
+/** สีอายุหนี้: เขียว = ยังไม่ใกล้ครบกำหนด · ส้ม = ภายใน 7 วัน/วันนี้ · แดง = เกินกำหนด */
+const COUNTDOWN_COLOR: Record<DueCountdownTone, string> = {
+  success: "success",
+  warning: "warning",
+  danger: "error",
+  default: "default",
 };
+
+const PAYMENT_TERM_TYPES = Object.keys(PAYMENT_TERM_TYPE_LABEL) as PaymentTermType[];
+
+const PAGE_SIZE = 20;
 
 function formatMoney(value: string | undefined, lang: Language) {
   const n = Number(value ?? 0);
@@ -61,10 +70,13 @@ export default function ArAgingReportPage() {
   const [customerId, setCustomerId] = useState<string | undefined>();
   const [draftAdjustments, setDraftAdjustments] = useState(false);
   const [includeAdjustments, setIncludeAdjustments] = useState(false);
+  const [draftPaymentTermType, setDraftPaymentTermType] = useState<PaymentTermType | undefined>();
+  const [paymentTermType, setPaymentTermType] = useState<PaymentTermType | undefined>();
   const [page, setPage] = useState(1);
   const applyFilters = () => {
     setRange(draftRange);
     setCustomerId(draftCustomerId);
+    setPaymentTermType(draftPaymentTermType);
     setIncludeAdjustments(draftAdjustments);
     setPage(1);
   };
@@ -72,8 +84,10 @@ export default function ArAgingReportPage() {
     setDraftRange(null);
     setDraftCustomerId(undefined);
     setDraftAdjustments(false);
+    setDraftPaymentTermType(undefined);
     setRange(null);
     setCustomerId(undefined);
+    setPaymentTermType(undefined);
     setIncludeAdjustments(false);
     setPage(1);
   };
@@ -92,11 +106,12 @@ export default function ArAgingReportPage() {
       dateFrom: range?.[0]?.format("YYYY-MM-DD"),
       dateTo: range?.[1]?.format("YYYY-MM-DD"),
       customerId,
+      paymentTermType,
       includeAdjustments: includeAdjustments || undefined,
       page,
-      limit: 20,
+      limit: PAGE_SIZE,
     }),
-    [range, customerId, includeAdjustments, page],
+    [range, customerId, paymentTermType, includeAdjustments, page],
   );
 
   const reportQuery = useArAgingReportQuery(queryParams);
@@ -122,7 +137,10 @@ export default function ArAgingReportPage() {
         toArAgingSheet(all.rows, all.first.summary, {
           dateFrom: queryParams.dateFrom,
           dateTo: queryParams.dateTo,
-          filters: customer ? [`ลูกค้า: ${customer.customerCode} — ${customer.nameTh}`] : [],
+          filters: [
+            ...(customer ? [`ลูกค้า: ${customer.customerCode} — ${customer.nameTh}`] : []),
+            ...(paymentTermType ? [`ประเภทการชำระเงิน: ${PAYMENT_TERM_TYPE_LABEL[paymentTermType]}`] : []),
+          ],
           total: all.total,
           truncated: all.truncated,
         }),
@@ -134,24 +152,29 @@ export default function ArAgingReportPage() {
     }
   };
 
+  // ลำดับ: ลำดับ → เลขที่ → ลูกค้า → ยอดเงิน 3 ช่อง → สถานะชำระ → ประเภทการชำระเงิน → วันที่ออก → วันที่ครบกำหนด → อายุหนี้
   const columns: ColumnsType<ArAgingRow> = [
     {
       title: t("ลำดับ"),
       key: "seq",
       width: 64,
       align: "center",
-      render: (_, __, index) => (page - 1) * 20 + index + 1,
+      render: (_, __, index) => (page - 1) * PAGE_SIZE + index + 1,
     },
     {
       title: t("เลขที่ใบแจ้งหนี้"),
       dataIndex: "invoiceNo",
+      width: 150,
       render: (value: string, row) => (
-        <Link href={`/finance/receivables/ar-invoices/${row.invoiceId}`}>{value}</Link>
+        <Link href={`/finance/receivables/ar-invoices/${row.invoiceId}`} style={{ whiteSpace: "nowrap" }}>
+          {value}
+        </Link>
       ),
     },
     {
       title: t("ลูกค้า"),
       key: "customer",
+      width: 200,
       render: (_, row) =>
         row.customerId ? (
           <Link href={`/customers/${row.customerId}`}>
@@ -162,46 +185,72 @@ export default function ArAgingReportPage() {
         ),
     },
     {
-      title: t("วันที่ออก"),
-      dataIndex: "invoiceDate",
-      render: (v: string) => formatDate(v),
-    },
-    {
-      title: t("ครบกำหนด"),
-      dataIndex: "dueDate",
-      render: (v?: string) => formatDate(v),
-    },
-    {
       title: t("ยอดรวม"),
       dataIndex: "totalAmount",
+      width: 120,
       align: "right",
-      render: (v: string) => formatMoney(v, lang),
+      render: (v: string) => <span style={{ whiteSpace: "nowrap" }}>{formatMoney(v, lang)}</span>,
     },
     {
       title: t("ชำระแล้ว"),
       dataIndex: "paidAmount",
+      width: 120,
       align: "right",
-      render: (v: string) => formatMoney(v, lang),
+      render: (v: string) => <span style={{ whiteSpace: "nowrap" }}>{formatMoney(v, lang)}</span>,
     },
     {
       title: t("คงค้าง"),
       dataIndex: "outstandingAmount",
+      width: 120,
       align: "right",
-      render: (v: string) => <strong>{formatMoney(v, lang)}</strong>,
+      render: (v: string) => <strong style={{ whiteSpace: "nowrap" }}>{formatMoney(v, lang)}</strong>,
     },
     {
       title: t("สถานะชำระ"),
       dataIndex: "paymentStatus",
+      width: 110,
       render: (v: string) => salesInvoicePaymentStatusLabel(v, lang),
     },
     {
+      title: t("ประเภทการชำระเงิน"),
+      dataIndex: "paymentTermType",
+      width: 160,
+      render: (v: PaymentTermType | undefined, row) =>
+        v ? (
+          <Tag color={PAYMENT_TERM_TYPE_COLOR[v] ?? "default"} title={row.paymentTermName}>
+            {t(PAYMENT_TERM_TYPE_LABEL[v] ?? v)}
+          </Tag>
+        ) : (
+          "—"
+        ),
+    },
+    {
+      title: t("วันที่ออก"),
+      dataIndex: "invoiceDate",
+      width: 110,
+      align: "center",
+      render: (v: string) => formatDate(v),
+    },
+    {
+      title: t("วันที่ครบกำหนด"),
+      dataIndex: "dueDate",
+      width: 120,
+      align: "center",
+      render: (v?: string) => formatDate(v),
+    },
+    {
       title: t("อายุหนี้"),
-      dataIndex: "agingBucket",
-      render: (v: string) => (
-        <Tag color={BUCKET_COLOR[v] ?? "default"}>
-          {AGING_BUCKET_LABEL[v] ? t(AGING_BUCKET_LABEL[v]) : v}
-        </Tag>
-      ),
+      key: "dueCountdown",
+      width: 140,
+      align: "center",
+      render: (_, row) => {
+        const countdown = describeDueCountdown(row);
+        return (
+          <Tag color={COUNTDOWN_COLOR[countdown.tone]} style={{ marginInlineEnd: 0 }}>
+            {t(countdown.text, countdown.vars)}
+          </Tag>
+        );
+      },
     },
   ];
 
@@ -267,6 +316,19 @@ export default function ArAgingReportPage() {
             }))}
           />
         </FilterField>
+        <FilterField label={t("ประเภทการชำระเงิน")}>
+          <Select
+            allowClear
+            style={{ width: "100%" }}
+            placeholder={t("ทุกประเภท")}
+            value={draftPaymentTermType}
+            onChange={setDraftPaymentTermType}
+            options={PAYMENT_TERM_TYPES.map((type) => ({
+              value: type,
+              label: t(PAYMENT_TERM_TYPE_LABEL[type]),
+            }))}
+          />
+        </FilterField>
         <FilterField label={t("เอกสารปรับหนี้")}>
           <Checkbox checked={draftAdjustments} onChange={(event) => setDraftAdjustments(event.target.checked)}>
             {t("แสดงใบลดหนี้และใบเพิ่มหนี้ใต้ใบแจ้งหนี้")}
@@ -288,6 +350,7 @@ export default function ArAgingReportPage() {
           columns={columns}
           dataSource={data?.items ?? []}
           loading={reportQuery.isFetching}
+          scroll={{ x: 1414 }}
           expandable={
             includeAdjustments
               ? {
@@ -322,7 +385,7 @@ export default function ArAgingReportPage() {
           }
           pagination={{
             current: page,
-            pageSize: 20,
+            pageSize: PAGE_SIZE,
             total: data?.total ?? 0,
             onChange: setPage,
             showTotal: (total) => t("ทั้งหมด {n} รายการ", { n: total }),

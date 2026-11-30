@@ -244,4 +244,9 @@ export const EN_REPORTS: Record<string, string> = {
   "แสดงเฉพาะ 5,000 รายการแรก — ยอดสรุปด้านบนคิดจากทุกรายการ ให้ย่อช่วงวันที่เพื่อดูครบ": "Showing the first 5,000 rows only — the summary above covers all rows; narrow the date range to see everything",
   "รายการภาษีขาย": "Output VAT documents",
   "รวมสุทธิ": "Net total",
+  /* ---------- AR aging (ลูกหนี้และอายุหนี้) ---------- */
+  "ประเภทการชำระเงิน": "Payment type",
+  "วันที่ครบกำหนด": "Due date",
+  "ครบกำหนดวันนี้": "Due today",
+  "เกินกำหนด {n} วัน": "{n} days overdue",
 };
