@@ -6,6 +6,7 @@ export const AGING_BUCKET_LABEL: Record<string, string> = {
   "31_60": "31-60 วัน",
   "61_90": "61-90 วัน",
   over_90: "เกิน 90 วัน",
+  no_due_date: "ไม่ระบุวันครบกำหนด",
 };
 
 export type QueryArAgingReportParams = {
@@ -34,7 +35,8 @@ export type ArAgingRow = {
   paymentTermType?: PaymentTermType;
   paymentTermName?: string;
   agingBucket: string;
-  daysOverdue: number;
+  /** วันนี้ − วันครบกำหนด · null = ใบไม่มีวันครบกำหนด (ไม่นับเป็นเกินกำหนด) */
+  daysOverdue: number | null;
   adjustments?: Array<{
     kind: "CREDIT_NOTE" | "DEBIT_NOTE";
     docNo: string;
@@ -50,6 +52,8 @@ export type ArAgingSummary = {
   totalOutstanding: string;
   overdueAmount: string;
   notDueAmount: string;
+  /** ยอดค้างของใบที่ไม่มีวันครบกำหนด — อยู่ในคงค้างรวม แต่ไม่อยู่ในช่วงอายุหนี้/เกินกำหนด */
+  noDueDateAmount?: string;
   bucket1To30: string;
   bucket31To60: string;
   bucket61To90: string;

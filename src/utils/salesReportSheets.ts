@@ -74,7 +74,7 @@ function stamp(context: SalesReportExportContext) {
     : dayjs().format("YYYY-MM-DD");
 }
 
-// ---------- รายงานลูกหนี้และอายุหนี้ (P1.7.7) ----------
+// ---------- รายงานสถานะลูกหนี้ (P1.7.7) ----------
 
 /** ลำดับเดียวกับตารางหน้าเว็บ — ลูกค้าแยกรหัส/ชื่อเป็นสองช่อง (PDF รวมเป็นช่องเดียว) */
 const AR_HEADERS = [
@@ -165,12 +165,15 @@ export function toArAgingSheet(
     "",
   ];
   return {
-    title: "รายงานลูกหนี้และอายุหนี้",
-    subtitle: "Accounts Receivable Aging Report",
+    // ชื่อเดียวกับหน้าจอ / เมนู
+    title: "รายงานสถานะลูกหนี้",
+    subtitle: "Accounts Receivable Status Report",
     filename: `ar-aging-report-${stamp(context)}`,
     meta: [
       ...baseMeta(context, "ใบ"),
-      `ยอดค้างตามอายุหนี้: ยังไม่ครบกำหนด ${formatMoney(summary.notDueAmount)} · 1-30 วัน ${formatMoney(summary.bucket1To30)} · 31-60 วัน ${formatMoney(summary.bucket31To60)} · 61-90 วัน ${formatMoney(summary.bucket61To90)} · เกิน 90 วัน ${formatMoney(summary.bucketOver90)} บาท`,
+      `ยอดค้างตามอายุหนี้: ยังไม่ครบกำหนด ${formatMoney(summary.notDueAmount)} · 1-30 วัน ${formatMoney(summary.bucket1To30)} · 31-60 วัน ${formatMoney(summary.bucket31To60)} · 61-90 วัน ${formatMoney(summary.bucket61To90)} · เกิน 90 วัน ${formatMoney(summary.bucketOver90)}${
+        Number(summary.noDueDateAmount ?? 0) ? ` · ไม่ระบุวันครบกำหนด ${formatMoney(summary.noDueDateAmount)}` : ""
+      } บาท`,
     ],
     headers: AR_HEADERS,
     rows: [...body, totalRow],

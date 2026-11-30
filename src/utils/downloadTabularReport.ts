@@ -12,7 +12,8 @@ export type TabularPdfColumn = {
 /**
  * ชนิดคอลัมน์สำหรับ Excel — ไม่ส่ง = ข้อความทั้งหมดเหมือนเดิม
  * money/number: แปลงข้อความ "1,234.50" เป็นตัวเลขจริง + numFmt ชิดขวา (รวมยอดใน Excel ได้)
- * date: คงข้อความ DD/MM/BBBB ตามรายงานเดิม แต่จัดกลาง · center: จัดกลาง
+ * date: แปลงข้อความ DD/MM/YYYY (พ.ศ. หรือ ค.ศ.) เป็นค่าวันที่จริง แสดง dd/mm/yyyy จัดกลาง
+ *   — เรียง/กรอง/คำนวณใน Excel ได้ · center: จัดกลาง
  */
 export type TabularExcelColumn = {
   type: "text" | "date" | "money" | "number" | "center";
@@ -98,6 +99,18 @@ function displayLength(value: string) {
   );
 }
 
+/** "21/11/2569" หรือ "21/11/2026" → Date (UTC เที่ยงคืน ไม่ให้ timezone เลื่อนวัน) · ปี > 2400 ถือเป็น พ.ศ. */
+function toExcelDate(value: string): Date | null {
+  const m = value.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (!m) return null;
+  const day = Number(m[1]);
+  const month = Number(m[2]);
+  let year = Number(m[3]);
+  if (year > 2400) year -= 543;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCDate() === day && date.getUTCMonth() === month - 1 ? date : null;
+}
+
 function toNumber(value: string): number | null {
   const cleaned = value.replace(/,/g, "").trim();
   if (cleaned === "" || !/^-?\d+(\.\d+)?$/.test(cleaned)) return null;
@@ -157,6 +170,7 @@ async function downloadExcel(report: TabularReport) {
     const values = row.map((value, col) => {
       const type = types?.[col]?.type;
       if (type === "money" || type === "number") return toNumber(value) ?? value;
+      if (type === "date") return toExcelDate(value) ?? value;
       return value;
     });
     const added = sheet.addRow(values);
@@ -172,6 +186,7 @@ async function downloadExcel(report: TabularReport) {
         const wrap = spec.wrap ?? spec.type === "text";
         if (spec.type === "money") cell.numFmt = "#,##0.00";
         if (spec.type === "number") cell.numFmt = "#,##0";
+        if (spec.type === "date") cell.numFmt = "dd/mm/yyyy";
         cell.alignment = {
           vertical: "top",
           wrapText: wrap,
@@ -196,7 +211,12 @@ async function downloadExcel(report: TabularReport) {
     let longest = Math.max(...headerWords.map(displayLength), displayLength(report.headers[col] ?? "") * 0.6);
     for (const row of report.rows) {
       const raw = row[col] ?? "";
-      const text = type === "money" ? (toNumber(raw) ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2 }) : raw;
+      const text =
+        type === "money"
+          ? (toNumber(raw) ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2 })
+          : type === "date" && raw
+            ? "dd/mm/yyyy"
+            : raw;
       longest = Math.max(longest, displayLength(text));
     }
     sheet.getColumn(col + 1).width = Math.min(

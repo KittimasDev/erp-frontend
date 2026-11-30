@@ -2,7 +2,8 @@
  * อายุหนี้แบบนับถอยหลังถึงวันครบกำหนด — ใช้ทั้งตาราง /reports/ar-aging และไฟล์ Excel / PDF
  * ข้อความต้องตรงกับ CSV ฝั่ง backend (`backend/src/reports/reports.service.ts` → describeDueCountdown)
  *
- * คำนวณจาก daysOverdue ที่ backend ส่งมา (= วันนี้ − วันครบกำหนด ถ้าใบไม่มีวันครบกำหนดใช้วันที่ออก)
+ * คำนวณจาก daysOverdue ที่ backend ส่งมา (= วันนี้ − วันครบกำหนด) · ใบไม่มีวันครบกำหนดได้ null
+ * → "ไม่ระบุวันครบกำหนด" สีปกติ ไม่ตีว่าเกินกำหนด (เดิม backend เอาวันที่ออกมานับแทน ป้ายแดงผิด)
  * ไม่คิดวันใหม่ฝั่งเบราว์เซอร์ เพื่อให้ตรงกับ bucket / ยอดเกินกำหนดที่ backend สรุปไว้
  */
 
@@ -21,10 +22,13 @@ export type DueCountdown = {
 
 export function describeDueCountdown(row: {
   paymentStatus: string;
-  daysOverdue: number;
+  daysOverdue: number | null;
 }): DueCountdown {
   if (row.paymentStatus === "PAID") {
     return { text: "ชำระครบแล้ว", tone: "default" };
+  }
+  if (row.daysOverdue === null || row.daysOverdue === undefined) {
+    return { text: "ไม่ระบุวันครบกำหนด", tone: "default" };
   }
   const daysLeft = -row.daysOverdue;
   if (daysLeft < 0) {

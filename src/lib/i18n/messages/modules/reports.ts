@@ -249,4 +249,5 @@ export const EN_REPORTS: Record<string, string> = {
   "วันที่ครบกำหนด": "Due date",
   "ครบกำหนดวันนี้": "Due today",
   "เกินกำหนด {n} วัน": "{n} days overdue",
+  "ไม่ระบุวันครบกำหนด": "No due date",
 };
