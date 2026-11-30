@@ -42,6 +42,7 @@ import ProcurementFlowTimeline from "@/components/procurement/ProcurementFlowTim
 import styles from "./GoodsReceiptDetailPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import DocumentPaper from "@/components/common/DocumentPaper";
+import { computeGoodsReceiptTotals } from "@/utils/goodsReceiptTotals";
 
 type Props = { id: string };
 
@@ -78,6 +79,9 @@ export default function GoodsReceiptDetailPage({ id }: Props) {
   const canReceive = canWrite;
   /** ตั้งใบสำคัญจ่ายเป็นงานของหน้า "รอจ่ายเงิน Supplier" — พาไปกดที่หน้านั้น */
   const canPay = useScreenActionPermissions("PURCHASE_PAYMENTS_PENDING").canEdit;
+  /** ปุ่ม "จ่ายเงิน" พาไปหน้าใบตั้งหนี้เจ้าหนี้ (ตั้งหนี้ก่อนแล้วค่อยจ่ายตามใบสำคัญจ่าย) — ต้องเปิดหน้านั้นได้ */
+  const apInvoiceActions = useScreenActionPermissions("FINANCE_AP_INVOICES");
+  const canOpenApInvoices = apInvoiceActions.canAdd || apInvoiceActions.canEdit;
 
   const poId = data?.purchaseOrderId ?? data?.purchaseOrder?.id;
   const poQuery = usePurchaseOrderQuery(poId);
@@ -134,10 +138,10 @@ export default function GoodsReceiptDetailPage({ id }: Props) {
     });
   };
 
+  // ยอดสรุปตรงกับ PO (VAT/ส่วนลดตามสัดส่วนของที่รับ) — backend บันทึก VAT ใบรับของเป็น 0 เสมอ
+  const totals = computeGoodsReceiptTotals(data, po);
+
   const printPdf = async () => {
-    const subtotal = Number(data.subtotalAmount) || 0;
-    const discount = Number(data.discountAmount) || 0;
-    const afterDiscount = Math.max(0, subtotal - discount);
     const { generateGoodsReceiptPdf } = await import(
       "@/utils/generateGoodsReceiptPdf"
     );
@@ -167,12 +171,12 @@ export default function GoodsReceiptDetailPage({ id }: Props) {
         unitPrice: formatPdfMoney(item.unitPrice),
         amount: formatPdfMoney(item.amount),
       })),
-      subtotalAmount: formatPdfMoney(data.subtotalAmount),
-      discountAmount: formatPdfMoney(data.discountAmount),
-      afterDiscountAmount: formatPdfMoney(String(afterDiscount)),
-      vatAmount: formatPdfMoney(data.vatAmount),
-      netAmount: formatPdfMoney(data.totalAmount),
-      netAmountRaw: Number(data.totalAmount) || 0,
+      subtotalAmount: formatPdfMoney(String(totals.subtotal)),
+      discountAmount: formatPdfMoney(String(totals.discount)),
+      afterDiscountAmount: formatPdfMoney(String(totals.afterDiscount)),
+      vatAmount: formatPdfMoney(String(totals.vat)),
+      netAmount: formatPdfMoney(String(totals.total)),
+      netAmountRaw: totals.total,
       preparedBy: data.receivedBy?.displayName,
     });
   };
@@ -346,8 +350,22 @@ export default function GoodsReceiptDetailPage({ id }: Props) {
 
           <div className={styles.sideRows}>
             <div className={styles.sideRow}>
-              <span>{t("รวม")}</span>
-              <strong>{formatMoney(data.totalAmount)}</strong>
+              <span>{t("รวมเป็นเงิน")}</span>
+              <strong>{formatMoney(String(totals.subtotal))}</strong>
+            </div>
+            {totals.discount > 0 ? (
+              <div className={styles.sideRow}>
+                <span>{t("ส่วนลด")}</span>
+                <strong>{formatMoney(String(totals.discount))}</strong>
+              </div>
+            ) : null}
+            <div className={styles.sideRow}>
+              <span>{t("ภาษีมูลค่าเพิ่ม")}</span>
+              <strong>{formatMoney(String(totals.vat))}</strong>
+            </div>
+            <div className={styles.sideRow}>
+              <span>{t("ยอดสุทธิ")}</span>
+              <strong>{formatMoney(String(totals.total))}</strong>
             </div>
             <div className={styles.sideRow}>
               <span>{t("รายการ")}</span>
@@ -428,7 +446,7 @@ export default function GoodsReceiptDetailPage({ id }: Props) {
             ) : null}
 
             {data.status === "CONFIRMED" &&
-            canPay &&
+            canOpenApInvoices &&
             isPoPayableStatus(po?.status ?? "") &&
             !isPaid &&
             !linkedPayment &&
@@ -437,9 +455,7 @@ export default function GoodsReceiptDetailPage({ id }: Props) {
                 className={styles.primaryBtn}
                 type="primary"
                 icon={<DollarOutlined />}
-                onClick={() =>
-                  router.push("/finance/payables/payment-vouchers")
-                }
+                onClick={() => router.push("/finance/payables/ap-invoices")}
               >
                 {t("จ่ายเงิน")}
               </Button>
