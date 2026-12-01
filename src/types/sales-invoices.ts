@@ -155,6 +155,9 @@ export type SalesInvoicePayment = {
   /** เฉพาะ paymentMethod = CREDIT_NOTE: ใบลดหนี้ที่หักยอด */
   creditNoteId?: string;
   creditNoteNo?: string;
+  /** เฉพาะ paymentMethod = DEBIT_NOTE: ใบเพิ่มหนี้ที่เพิ่มยอดค้าง */
+  debitNoteId?: string;
+  debitNoteNo?: string;
   createdById?: string;
   createdBy?: SalesInvoiceUserSummary;
   createdAt: string;

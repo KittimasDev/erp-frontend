@@ -723,6 +723,10 @@ function SalesInvoiceDetailView({ data }: { data: SalesInvoice }) {
                         <Link href={`/finance/receivables/credit-notes/${p.creditNoteId}`}>
                           {p.creditNoteNo}
                         </Link>
+                      ) : p.paymentMethod === "DEBIT_NOTE" && p.debitNoteId && p.debitNoteNo ? (
+                        <Link href={`/finance/receivables/debit-notes/${p.debitNoteId}`}>
+                          {p.debitNoteNo}
+                        </Link>
                       ) : (
                         p.transactionRef || "—"
                       )}

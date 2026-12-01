@@ -1,22 +1,18 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import dayjs from "dayjs";
 import { useRouter } from "next/navigation";
-import { App, Button, Card, Input, Select, Space, Table, Tag, Typography } from "antd";
+import { App, Button, Card, Input, Select, Space, Table, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
 
-import {
-  usePendingSalesCreditNotesQuery,
-  useSalesCreditNotesQuery,
-} from "@/hooks/sales-credit-notes/useSalesCreditNotesQuery";
+import { useSalesCreditNotesQuery } from "@/hooks/sales-credit-notes/useSalesCreditNotesQuery";
 import { useCreateSalesCreditNoteMutation } from "@/hooks/sales-credit-notes/useSalesCreditNoteMutations";
 import {
   SALES_CREDIT_NOTE_STATUS_LABEL,
   salesCreditNoteStatusColor,
   salesCreditNoteStatusLabel,
   type SalesCreditNote,
-  type SalesCreditNotePendingRow,
 } from "@/types/sales-credit-notes";
 import CreateCreditNoteModal from "@/components/sales-credit-notes/CreateCreditNoteModal";
 import PageHeader from "@/components/common/PageHeader";
@@ -31,7 +27,6 @@ export default function SalesCreditNotesPage() {
   const lang = useLanguage();
   const money = { format: (value: number) => formatMoney(value, lang) };
   const router = useRouter();
-  const pendingQuery = usePendingSalesCreditNotesQuery();
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<string | undefined>();
   const [search, setSearch] = useState("");
@@ -44,65 +39,7 @@ export default function SalesCreditNotesPage() {
     search: keyword,
   });
   const createNote = useCreateSalesCreditNoteMutation();
-  const [createPendingId, setCreatePendingId] = useState<string | null>(null);
   const [createFromInvoice, setCreateFromInvoice] = useState(false);
-
-  const groups = useMemo(() => {
-    const map = new Map<
-      string,
-      {
-        deliveryOrderId: string;
-        deliveryOrderNo: string;
-        salesOrderNo: string;
-        customerName: string;
-        lines: SalesCreditNotePendingRow[];
-      }
-    >();
-    for (const row of pendingQuery.data?.items ?? []) {
-      const current = map.get(row.deliveryOrderId) ?? {
-        deliveryOrderId: row.deliveryOrderId,
-        deliveryOrderNo: row.deliveryOrderNo,
-        salesOrderNo: row.salesOrderNo,
-        customerName: row.customerName,
-        lines: [],
-      };
-      current.lines.push(row);
-      map.set(row.deliveryOrderId, current);
-    }
-    return [...map.values()];
-  }, [pendingQuery.data?.items]);
-
-  const pendingColumns: ColumnsType<SalesCreditNotePendingRow> = [
-    {
-      title: t("ลำดับ"),
-      key: "seq",
-      width: 64,
-      align: "center",
-      render: (_, __, index) => index + 1,
-    },
-    { title: t("รหัส"), dataIndex: "itemCode", width: 120 },
-    { title: t("สินค้า"), dataIndex: "itemName" },
-    {
-      title: t("จำนวนที่ไม่ส่งใหม่"),
-      dataIndex: "quantity",
-      align: "right",
-      width: 150,
-    },
-    {
-      title: t("คงเหลือ"),
-      dataIndex: "remainingQuantity",
-      align: "right",
-      width: 110,
-    },
-    { title: t("หน่วย"), dataIndex: "unitName", width: 80 },
-    {
-      title: t("ราคาต่อหน่วย"),
-      dataIndex: "unitPrice",
-      align: "right",
-      width: 130,
-      render: (value: number) => money.format(value),
-    },
-  ];
 
   const noteColumns: ColumnsType<SalesCreditNote> = [
     {
@@ -154,13 +91,10 @@ export default function SalesCreditNotesPage() {
     setKeyword("");
   };
 
-  const pendingGroup = groups.find((row) => row.deliveryOrderId === createPendingId) ?? null;
-
   async function submitCreate(body: Parameters<typeof createNote.mutateAsync>[0]) {
     try {
       const res = await createNote.mutateAsync(body);
       message.success(t("สร้างใบลดหนี้ร่างแล้ว"));
-      setCreatePendingId(null);
       setCreateFromInvoice(false);
       router.push(`/finance/receivables/credit-notes/${res.data.id}`);
     } catch (error) {
@@ -172,50 +106,12 @@ export default function SalesCreditNotesPage() {
     <Space orientation="vertical" size={16} style={{ width: "100%" }}>
       <PageHeader
         title={t("ใบลดหนี้")}
-        subtitle={t("รอดำเนินการลดหนี้จากใบรับคืนสินค้า")}
         actions={
           <Button type="primary" onClick={() => setCreateFromInvoice(true)}>
             {t("สร้างจากใบแจ้งหนี้")}
           </Button>
         }
       />
-
-      <Card title={t("รอดำเนินการลดหนี้")}>
-        <Space orientation="vertical" size={16} style={{ width: "100%" }}>
-          {groups.length === 0 && !pendingQuery.isLoading ? (
-            <Typography.Text type="secondary">
-              {t("ยังไม่มีจำนวนที่ไม่ส่งใหม่รอเปิดใบลดหนี้")}
-            </Typography.Text>
-          ) : null}
-          {groups.map((group) => (
-            <Card
-              key={group.deliveryOrderId}
-              type="inner"
-              title={`${group.deliveryOrderNo} · ${group.customerName}`}
-              extra={
-                <Button
-                  type="primary"
-                  loading={createNote.isPending}
-                  onClick={() => setCreatePendingId(group.deliveryOrderId)}
-                >
-                  {t("สร้างใบลดหนี้")}
-                </Button>
-              }
-            >
-              <Typography.Paragraph type="secondary" style={{ marginBottom: 8 }}>
-                {t("อ้างอิงใบสั่งขาย {no}", { no: group.salesOrderNo })}
-              </Typography.Paragraph>
-              <Table
-                rowKey="id"
-                size="small"
-                pagination={false}
-                columns={pendingColumns}
-                dataSource={group.lines}
-              />
-            </Card>
-          ))}
-        </Space>
-      </Card>
 
       <FilterCard onSearch={applyFilters} onClear={clearFilters} loading={listQuery.isFetching}>
         <FilterField label={t("ค้นหา")} wide>
@@ -264,13 +160,9 @@ export default function SalesCreditNotesPage() {
         />
       </Card>
       <CreateCreditNoteModal
-        open={createFromInvoice || pendingGroup != null}
-        pending={pendingGroup}
+        open={createFromInvoice}
         saving={createNote.isPending}
-        onClose={() => {
-          setCreatePendingId(null);
-          setCreateFromInvoice(false);
-        }}
+        onClose={() => setCreateFromInvoice(false)}
         onSubmit={submitCreate}
       />
     </Space>
