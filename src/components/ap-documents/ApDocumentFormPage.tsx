@@ -695,7 +695,7 @@ export default function ApDocumentFormPage({ kind, id }: Props) {
 
         <Space>
           <Button type="primary" htmlType="submit" loading={saveMutation.isPending}>
-            {t("บันทึกเป็นร่าง")}
+            {t("บันทึกร่าง")}
           </Button>
           <Typography.Text type="secondary">{t("ร่างแก้ไขได้จนกว่าจะส่งอนุมัติ — ส่งอนุมัติได้ที่หน้ารายละเอียด")}</Typography.Text>
         </Space>

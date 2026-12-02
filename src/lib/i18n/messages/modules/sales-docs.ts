@@ -224,7 +224,7 @@ export const EN_SALES_DOCS: Record<string, string> = {
   "ยอดในหน้านี้": "Amount on this page",
   "บาท · โพสต์ {posted} · ร่าง {draft}": "THB · Posted {posted} · Draft {draft}",
   "สถานะในหน้านี้": "Status on this page",
-  "โพสต์แล้ว / รายการที่แสดง": "Posted / shown",
+  "ยืนยันแล้ว / รายการที่แสดง": "Confirmed / shown",
   "เลขที่ SI / DO / SO / ลูกค้า": "SI / DO / SO no. / customer",
   "สถานะชำระ": "Payment status",
   "แสดงในหน้านี้": "shown on this page",

@@ -9,7 +9,7 @@ export type SalesInvoicePaymentStatus =
 
 export const SALES_INVOICE_STATUS_LABEL: Record<string, string> = {
   DRAFT: STANDARD_STATUS.DRAFT.th,
-  POSTED: "โพสต์แล้ว",
+  POSTED: "ยืนยันแล้ว",
   CANCELLED: STANDARD_STATUS.CANCELLED.th,
 };
 

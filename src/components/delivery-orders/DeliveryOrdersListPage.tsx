@@ -125,7 +125,7 @@ export default function DeliveryOrdersListPage() {
                   type="primary"
                   icon={<PlusOutlined />}
                 >
-                  {t("สร้างจาก Packing")}
+                  {t("สร้างจากใบบรรจุสินค้า")}
                 </Button>
               </Badge>
             </Link>

@@ -280,7 +280,7 @@ export default function SalesInvoicesListPage() {
           <span className={`${styles.statValue} ${styles.statValueDraft}`}>
             {postedOnPage}/{rows.length || 0}
           </span>
-          <span className={styles.statHint}>{t("โพสต์แล้ว / รายการที่แสดง")}</span>
+          <span className={styles.statHint}>{t("ยืนยันแล้ว / รายการที่แสดง")}</span>
         </div>
       </div>
 

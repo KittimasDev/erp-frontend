@@ -401,7 +401,6 @@ export const EN_PURCHASING: Record<string, string> = {
   "ยืนยันรับสินค้าเข้าสต๊อก": "Confirm goods receipt into stock",
   "ยืนยันการรับสินค้าเพื่อบันทึกเข้าสต๊อก หลังยืนยันแล้วไม่สามารถแก้ไขเอกสารได้": "Confirming posts the goods into stock. Once confirmed, the document can't be edited.",
   "ยืนยันยกเลิกใบรับของ?": "Confirm cancelling this goods receipt?",
-  "โพสต์สต๊อก": "Stock posting",
   /* ---------- Procurement dashboard ---------- */
   "ติดตามจัดซื้อ": "Procurement tracking",
   "ภาพรวมสถานะการจัดซื้อ": "Procurement status overview",

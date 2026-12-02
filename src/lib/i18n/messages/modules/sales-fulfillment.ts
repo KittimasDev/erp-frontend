@@ -89,7 +89,7 @@ export const EN_SALES_FULFILLMENT: Record<string, string> = {
   "สินค้าและจำนวนดึงจากใบบรรจุที่อ้างอิง — แก้ไข เพิ่ม หรือลบรายการไม่ได้":
     "Items and quantities come from the referenced packings — they cannot be edited, added or removed",
   "จัดส่งหลังบรรจุแล้ว — ไม่ตัดสต๊อกซ้ำ": "Delivery after packing — no second stock deduction",
-  "สร้างจาก Packing": "Create from Packing",
+  "สร้างจากใบบรรจุสินค้า": "Create from Packing",
   "ยังไม่มีใบส่งสินค้า": "No delivery orders yet",
 
   /* ---------- delivery result modal ---------- */
