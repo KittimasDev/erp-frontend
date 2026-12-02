@@ -11,15 +11,25 @@ import {
 } from "./pdf-common";
 
 const PAGE_ID = "tabular-report-pdf";
-const PAGE_WIDTH = 794;
+const PORTRAIT_WIDTH = 794;
+const PORTRAIT_HEIGHT = PDF_PAGE_HEIGHT_PX;
 const PAD_TOP = 20;
 const PAD_X = 24;
 const PAD_BOTTOM = 14;
-const TABLE_WIDTH = PAGE_WIDTH - PAD_X * 2;
 /** เผื่อหน้าละนิด กันฟอนต์ไทยตอนแคปภาพสูงกว่าตอนวัด — หน้าซ่อน overflow แถวที่เกินจะหายเงียบ */
 const SAFETY_PX = 6;
 /** ค่าลบจริงเท่านั้น — "–" (en dash) ที่ใช้แทนค่าว่างไม่นับ */
 const NEGATIVE = /^-\d/;
+
+function pageDimensions(orientation: "portrait" | "landscape" = "portrait") {
+  const pageWidth = orientation === "landscape" ? PORTRAIT_HEIGHT : PORTRAIT_WIDTH;
+  const pageHeight = orientation === "landscape" ? PORTRAIT_WIDTH : PORTRAIT_HEIGHT;
+  return {
+    pageWidth,
+    pageHeight,
+    tableWidth: pageWidth - PAD_X * 2,
+  };
+}
 
 /**
  * จัดแถวลงหน้า: แถวไม่ถูกตัดข้ามหน้า และไม่ทิ้งแถวหัวกลุ่มไว้ท้ายหน้าโดยแยกจากแถวในกลุ่มของมัน
@@ -63,9 +73,12 @@ export function paginateRows(
   return pages.length ? pages : [[0, 0]];
 }
 
-function resolveColumns(report: TabularReport): TabularPdfColumn[] {
+function resolveColumns(
+  report: TabularReport,
+  tableWidth: number,
+): TabularPdfColumn[] {
   if (report.pdfColumns?.length) return report.pdfColumns;
-  const width = Math.floor(TABLE_WIDTH / Math.max(report.headers.length, 1));
+  const width = Math.floor(tableWidth / Math.max(report.headers.length, 1));
   return report.headers.map((header, index) => ({
     header,
     cells: [index],
@@ -110,13 +123,13 @@ function cellHtml(
   return `<td${classes.length ? ` class="${classes.join(" ")}"` : ""}>${content}</td>`;
 }
 
-function styles() {
+function styles(pageWidth: number, pageHeight: number, tableWidth: number) {
   return `
     <style>
       .tr-page, .tr-page * { box-sizing: border-box; }
       .tr-page {
-        width: ${PAGE_WIDTH}px;
-        height: ${PDF_PAGE_HEIGHT_PX}px;
+        width: ${pageWidth}px;
+        height: ${pageHeight}px;
         padding: ${PAD_TOP}px ${PAD_X}px ${PAD_BOTTOM}px;
         background: #fff;
         color: #1f2430;
@@ -182,6 +195,21 @@ function styles() {
         text-transform: uppercase;
         color: #6b7280;
       }
+      .tr-metaline { margin-top: 3px; font-size: 12px; line-height: 1.5; }
+      .tr-metaline b { font-weight: 700; margin-right: 4px; }
+      .tr-notes {
+        flex: 0 0 auto;
+        margin-top: 8px;
+        padding-top: 6px;
+        border-top: 1px solid #c9ced6;
+        font-size: 9px;
+        line-height: 1.5;
+        color: #374151;
+        display: flex;
+        gap: 10px;
+      }
+      .tr-notes b { font-weight: 700; white-space: nowrap; }
+      .tr-notes ul { margin: 0; padding-left: 14px; }
       .tr-meta {
         margin-top: 3px;
         display: flex;
@@ -238,7 +266,7 @@ function styles() {
 
       .tr-body { flex: 1 1 auto; min-height: 0; }
       .tr-table {
-        width: ${TABLE_WIDTH}px;
+        width: ${tableWidth}px;
         border-collapse: collapse;
         table-layout: fixed;
       }
@@ -293,6 +321,16 @@ function styles() {
       .tr-table tr.detail td { color: #55606f; }
       .tr-table tr.detail td.lead { padding-left: 18px; }
       .tr-table.nested tr.detail td.lead { padding-left: 26px; }
+      .tr-table.nowrap th { padding: 5px 8px; }
+      .tr-table.nowrap td {
+        padding: 5px 8px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        overflow-wrap: normal;
+        word-break: normal;
+      }
+      .tr-table.nowrap tr.detail td.lead { padding-left: 18px; }
 
       /* หัวกลุ่ม — ใช้แถบสีซ้ายแทนการถมพื้นทั้งแถว ดูเบากว่าและยังแยกกลุ่มชัด */
       .tr-table tr.group td {
@@ -340,6 +378,7 @@ function styles() {
 }
 
 type PageParts = {
+  notesHtml: string;
   firstHead: string;
   nextHead: string;
   table: (bodyRows: string) => string;
@@ -347,14 +386,17 @@ type PageParts = {
   rows: string[];
 };
 
-function buildParts(report: TabularReport): PageParts {
-  const columns = resolveColumns(report);
+function buildParts(report: TabularReport, tableWidth: number): PageParts {
+  const columns = resolveColumns(report, tableWidth);
   const lead = leadColumnIndex(columns);
   const groupRows = new Set(report.groupRows ?? []);
   const subGroupRows = new Set(report.subGroupRows ?? []);
   const rowClass = (index: number) =>
     groupRows.has(index) ? "group" : subGroupRows.has(index) ? "sub" : "detail";
-  const tableClass = subGroupRows.size ? "tr-table nested" : "tr-table";
+  const tableClasses = ["tr-table"];
+  if (subGroupRows.size) tableClasses.push("nested");
+  if (report.pdfNoWrap) tableClasses.push("nowrap");
+  const tableClass = tableClasses.join(" ");
   const printedAt = dayjs().format("DD/MM/BBBB HH:mm");
 
   const colgroup = `<colgroup>${columns
@@ -379,14 +421,28 @@ function buildParts(report: TabularReport): PageParts {
     .map((item) => `<span class="tr-chip">${escapeHtml(item)}</span>`)
     .join("");
   const brand = escapeHtml(companyBrandName() ?? "");
+  const plainMeta = (report.meta ?? [])
+    .map((item) => {
+      const at = item.indexOf(":");
+      return at > 0
+        ? `<div class="tr-metaline"><b>${escapeHtml(item.slice(0, at).trim())} :</b>${escapeHtml(item.slice(at + 1).trim())}</div>`
+        : `<div class="tr-metaline">${escapeHtml(item)}</div>`;
+    })
+    .join("");
+  const notesHtml = report.notes?.length
+    ? `<div class="tr-notes"><b>หมายเหตุ :</b><ul>${report.notes
+        .map((note) => `<li>${escapeHtml(note)}</li>`)
+        .join("")}</ul></div>`
+    : "";
 
   return {
+    notesHtml,
     firstHead: `<div class="tr-head">${companyHeaderHtml()}<div class="tr-titlewrap"><div class="tr-title">${escapeHtml(
       report.title,
     )}</div>${
       report.subtitle ? `<div class="tr-subtitle">${escapeHtml(report.subtitle)}</div>` : ""
     }${
-      metaChips ? `<div class="tr-meta">${metaChips}</div>` : ""
+      report.plainMeta ? plainMeta : metaChips ? `<div class="tr-meta">${metaChips}</div>` : ""
     }</div></div>`,
     /*
       หน้าต่อไปไม่ซ้ำหัวจดหมายเต็ม ๆ — รายงานยาวหลายสิบหน้าจะเสียพื้นที่ตาราง
@@ -409,15 +465,20 @@ function buildParts(report: TabularReport): PageParts {
 }
 
 /** วาดทุกแถวในหน้าซ่อนที่ไม่จำกัดความสูง แล้ววัดของจริงด้วยสไตล์เดียวกัน */
-async function measure(parts: PageParts) {
+async function measure(
+  parts: PageParts,
+  pageWidth: number,
+  pageHeight: number,
+  tableWidth: number,
+) {
   const host = document.createElement("div");
   host.style.position = "fixed";
   host.style.left = "-99999px";
   host.style.top = "0";
-  host.style.width = `${PAGE_WIDTH}px`;
-  host.innerHTML = `${styles()}<div class="tr-page tr-measure">${parts.firstHead}${parts.nextHead}${parts.table(
+  host.style.width = `${pageWidth}px`;
+  host.innerHTML = `${styles(pageWidth, pageHeight, tableWidth)}<div class="tr-page tr-measure">${parts.firstHead}${parts.nextHead}${parts.table(
     parts.rows.join(""),
-  )}${parts.foot(1, 1)}</div>`;
+  )}${parts.notesHtml}${parts.foot(1, 1)}</div>`;
   document.body.appendChild(host);
   try {
     await document.fonts?.ready;
@@ -426,9 +487,10 @@ async function measure(parts: PageParts) {
     const rowHeights = Array.from(
       host.querySelectorAll(".tr-table tbody tr"),
     ).map((tr) => tr.getBoundingClientRect().height);
-    const content = PDF_PAGE_HEIGHT_PX - PAD_TOP - PAD_BOTTOM - SAFETY_PX;
+    const content = pageHeight - PAD_TOP - PAD_BOTTOM - SAFETY_PX;
     const common = height(".tr-table thead") + height(".tr-foot");
     return {
+      notesHeight: height(".tr-notes"),
       rowHeights: parts.rows.length ? rowHeights : [],
       firstBudget: content - common - height(".tr-head:not(.tr-head-next)"),
       nextBudget: content - common - height(".tr-head-next"),
@@ -445,8 +507,15 @@ export async function openTabularReportPdf(report: TabularReport) {
   */
   await ensureCompanyInfo();
 
-  const parts = buildParts(report);
-  const { rowHeights, firstBudget, nextBudget } = await measure(parts);
+  const orientation = report.pdfOrientation ?? "portrait";
+  const { pageWidth, pageHeight, tableWidth } = pageDimensions(orientation);
+  const parts = buildParts(report, tableWidth);
+  const { rowHeights, firstBudget, nextBudget, notesHeight } = await measure(
+    parts,
+    pageWidth,
+    pageHeight,
+    tableWidth,
+  );
   const pages = paginateRows(
     rowHeights,
     new Set(report.groupRows ?? []),
@@ -455,18 +524,40 @@ export async function openTabularReportPdf(report: TabularReport) {
     new Set(report.subGroupRows ?? []),
   );
 
+  /*
+    หมายเหตุอยู่ล่างสุดของแผ่นสุดท้าย — ถ้าแถวของแผ่นสุดท้ายเต็มจนไม่เหลือที่ ให้เปิดแผ่นใหม่
+    ที่มีแต่หมายเหตุ (ไม่ปล่อยให้ถูกตัดทิ้งเงียบ ๆ)
+  */
+  const lastPage = pages[pages.length - 1];
+  const lastUsed = rowHeights
+    .slice(lastPage[0], lastPage[1])
+    .reduce((sum, h) => sum + h, 0);
+  const lastBudget = pages.length === 1 ? firstBudget : nextBudget;
+  const notesOwnPage =
+    !!parts.notesHtml && lastUsed + notesHeight > lastBudget;
+  const pageCount = pages.length + (notesOwnPage ? 1 : 0);
+
+  const pageCss = styles(pageWidth, pageHeight, tableWidth);
   const pagesHtml = pages.map(([start, end], index) => {
+    const isLast = index === pages.length - 1;
     const html = `<div id="${PAGE_ID}-${index}" class="tr-page">${
       index === 0 ? parts.firstHead : parts.nextHead
-    }${parts.table(parts.rows.slice(start, end).join(""))}${parts.foot(
-      index + 1,
-      pages.length,
-    )}</div>`;
+    }${parts.table(parts.rows.slice(start, end).join(""))}${
+      isLast && !notesOwnPage ? parts.notesHtml : ""
+    }${parts.foot(index + 1, pageCount)}</div>`;
     // สไตล์แนบกับหน้าแรก ทุกหน้าอยู่ใน wrapper เดียวกันจึงใช้ร่วมกันได้
-    return index === 0 ? `${styles()}${html}` : html;
+    return index === 0 ? `${pageCss}${html}` : html;
   });
 
+  if (notesOwnPage) {
+    pagesHtml.push(
+      `<div id="${PAGE_ID}-${pages.length}" class="tr-page">${parts.nextHead}<div class="tr-body"></div>${parts.notesHtml}${parts.foot(pageCount, pageCount)}</div>`,
+    );
+  }
+
   await openMultiPagePdfFromHtml(PAGE_ID, pagesHtml, {
+    wrapperWidth: `${pageWidth}px`,
     includeBaseStyles: false,
+    orientation,
   });
 }

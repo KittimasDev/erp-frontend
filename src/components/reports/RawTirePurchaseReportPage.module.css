@@ -423,3 +423,12 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* แถวหัวกลุ่มสินค้าของรายงานสินค้าสำเร็จรูปพร้อมขาย */
+.groupRow > td {
+  background: #eef5dc !important;
+  font-weight: 700;
+}
+.groupRow:hover > td {
+  background: #e6f0cc !important;
+}

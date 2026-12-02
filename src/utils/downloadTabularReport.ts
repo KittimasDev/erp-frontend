@@ -36,8 +36,16 @@ export type TabularReport = {
   subGroupRows?: number[];
   /** คอลัมน์เฉพาะ PDF — ไม่ส่ง = ใช้ headers กว้างเท่ากัน */
   pdfColumns?: TabularPdfColumn[];
+  /** แนวกระดาษ PDF — ค่าเริ่มต้นแนวตั้ง (794×1123, ตาราง 746px) · แนวนอน 1123×794, ตาราง 1075px */
+  pdfOrientation?: "portrait" | "landscape";
+  /** true = บังคับไม่ตัดบรรทัดในตาราง PDF และเพิ่มระยะห่างช่อง */
+  pdfNoWrap?: boolean;
   /** ชนิดคอลัมน์ Excel ตามลำดับ headers */
   excelColumns?: TabularExcelColumn[];
+  /** true = PDF แสดง meta เป็นข้อความธรรมดา "ชื่อ : ค่า" (ไม่ใช้ป้าย/Badge) */
+  plainMeta?: boolean;
+  /** หมายเหตุท้ายรายงาน — PDF วางด้านล่างสุดของกระดาษ · Excel/CSV ต่อท้ายตาราง */
+  notes?: string[];
 };
 
 function csvCell(value: string) {
@@ -69,6 +77,9 @@ function downloadCsv(report: TabularReport) {
     ...metaLines,
     report.headers.map(csvCell).join(","),
     ...report.rows.map((row) => row.map(csvCell).join(",")),
+    ...(report.notes?.length
+      ? ["", csvCell("หมายเหตุ"), ...report.notes.map(csvCell)]
+      : []),
   ];
   downloadBlob(
     `${report.filename}.csv`,
@@ -202,6 +213,16 @@ async function downloadExcel(report: TabularReport) {
       }
     });
   });
+
+  if (report.notes?.length) {
+    sheet.addRow([]);
+    addMergedLine("หมายเหตุ", { bold: true, size: 10 });
+    for (const note of report.notes) {
+      const row = addMergedLine(note, { size: 10 });
+      const lines = Math.ceil(displayLength(note) / Math.max(columnCount * 14, 60));
+      if (lines > 1) row.height = 15 * lines;
+    }
+  }
 
   // ความกว้าง = ข้อความยาวสุดของหัว/ข้อมูลจริง (+ระยะขอบ) ไม่ต่ำ/ไม่เกินเพดาน — เกินเพดานตัดบรรทัด
   for (let col = 0; col < columnCount; col += 1) {

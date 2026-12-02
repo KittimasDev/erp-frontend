@@ -108,6 +108,15 @@ export type AvailableFgReportRow = {
   productStatusLabel: string;
 };
 
+export type AvailableFgGroup = {
+  itemCode: string;
+  itemName: string;
+  unitCode: string;
+  quantityOnHand: string;
+  quantityReserved: string;
+  quantityAvailable: string;
+};
+
 export type AvailableFgReportPage = {
   asOfDate: string;
   total: number;
@@ -115,6 +124,8 @@ export type AvailableFgReportPage = {
   limit: number;
   totals: InventoryUnitTotal[];
   items: AvailableFgReportRow[];
+  /** ยอดรวมต่อสินค้า-หน่วย ทุกหน้า — ใช้เป็นแถวหัวกลุ่ม */
+  groups: AvailableFgGroup[];
 };
 export type AvailableFgReportExport = Omit<
   AvailableFgReportPage,

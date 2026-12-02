@@ -10,7 +10,6 @@ import {
   Pagination,
   Select,
   Table,
-  Tag,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { CheckSquareOutlined, SearchOutlined } from "@ant-design/icons";
@@ -31,10 +30,10 @@ import { getAccessToken } from "@/lib/auth/token";
 import { useT } from "@/lib/i18n/useT";
 import type {
   AvailableFgProductStatusFilter,
+  AvailableFgGroup,
   AvailableFgQcFilter,
   AvailableFgReportQuery,
   AvailableFgReportRow,
-  InventoryUnitTotal,
 } from "@/types/inventory-reports";
 import {
   downloadTabularReport,
@@ -85,28 +84,28 @@ const EXPORT_HEADERS = [
   "สถานะสินค้า",
 ];
 
-/* ความกว้างรวมต้องเป็น 746 (TABLE_WIDTH ของ tabularReportPdf) */
+/* ความกว้างรวมต้องเป็น 1075 (TABLE_WIDTH ของ tabularReportPdf แนวนอน 1123 - 48) */
 const PDF_COLUMNS: TabularPdfColumn[] = [
-  { header: "ลำดับ", cells: [0], width: 32, align: "center" },
-  { header: "สินค้า", cells: [1, 2], width: 150 },
-  { header: "Lot", cells: [3], width: 70 },
-  { header: "วันที่ผลิต", cells: [4], width: 62 },
-  { header: "คลัง", cells: [5], width: 92 },
-  { header: "QC", cells: [6], width: 52 },
-  { header: "คงเหลือ", cells: [7], width: 70, numeric: true },
-  { header: "จอง (ประมาณการ)", cells: [8], width: 66, numeric: true },
-  { header: "พร้อมขาย", cells: [9], width: 70, numeric: true },
-  { header: "หน่วย", cells: [10], width: 34, align: "center" },
-  { header: "สถานะ", cells: [11], width: 48 },
+  { header: "ลำดับ", cells: [0], width: 44, align: "center" },
+  { header: "สินค้า", cells: [1, 2], width: 232 },
+  { header: "Lot", cells: [3], width: 132 },
+  { header: "วันที่ผลิต", cells: [4], width: 74, align: "center" },
+  { header: "คลัง", cells: [5], width: 128 },
+  { header: "QC", cells: [6], width: 72, align: "center" },
+  { header: "คงเหลือ", cells: [7], width: 80, numeric: true },
+  { header: "จอง (ประมาณการ)", cells: [8], width: 102, numeric: true },
+  { header: "พร้อมขาย", cells: [9], width: 80, numeric: true },
+  { header: "หน่วย", cells: [10], width: 50, align: "center" },
+  { header: "สถานะ", cells: [11], width: 81, align: "center" },
 ];
 
 function toSheet(
   rows: AvailableFgReportRow[],
-  totals: InventoryUnitTotal[],
+  groups: AvailableFgGroup[],
   asOfDate: string,
   filterLines: string[],
 ): TabularReport {
-  const sheetRows = rows.map((row) => [
+  const detail = (row: AvailableFgReportRow) => [
     String(row.seq),
     row.itemCode,
     row.itemName,
@@ -119,40 +118,50 @@ function toSheet(
     formatQty(row.quantityAvailable),
     row.unitCode,
     row.productStatusLabel,
-  ]);
+  ];
+  // แถวแรกของแต่ละกลุ่ม = ชื่อสินค้า + ยอดรวม แล้วตามด้วยแถวราย Lot × คลัง
+  const groupByKey = new Map(
+    groups.map((g) => [`${g.itemCode}|${g.unitCode}`, g]),
+  );
+  const sheetRows: string[][] = [];
   const groupRows: number[] = [];
-  for (const total of totals) {
-    groupRows.push(sheetRows.length);
-    sheetRows.push([
-      "",
-      "",
-      "รวม",
-      "",
-      "",
-      "",
-      "",
-      formatQty(total.quantityOnHand),
-      formatQty(total.quantityReserved),
-      formatQty(total.quantityAvailable),
-      total.unitCode,
-      "",
-    ]);
+  let currentKey = "";
+  for (const row of rows) {
+    const key = `${row.itemCode}|${row.unitCode}`;
+    if (key !== currentKey) {
+      currentKey = key;
+      const group = groupByKey.get(key);
+      groupRows.push(sheetRows.length);
+      sheetRows.push([
+        "",
+        group?.itemCode ?? row.itemCode,
+        group?.itemName ?? row.itemName,
+        "",
+        "",
+        "",
+        "",
+        formatQty(group?.quantityOnHand ?? "0"),
+        formatQty(group?.quantityReserved ?? "0"),
+        formatQty(group?.quantityAvailable ?? "0"),
+        row.unitCode,
+        "",
+      ]);
+    }
+    sheetRows.push(detail(row));
   }
   return {
     title: TITLE,
     subtitle: "Available Finished Goods Report",
     filename: `available-finished-goods-${asOfDate}`,
-    meta: sheetMeta([
-      `วันที่ดูยอด: ${formatDate(asOfDate)}`,
-      ...filterLines,
-      `หมายเหตุ: ${HISTORICAL_STATE_NOTE}`,
-      `หมายเหตุ: ${RESERVED_ESTIMATE_NOTE}`,
-      "สูตร: จำนวนพร้อมขาย = MAX(0, จำนวนคงเหลือที่ขายได้ − จำนวนจอง) · นับเฉพาะคลังที่ขายได้และ Lot QC = ผ่าน",
-    ]),
+    plainMeta: true,
+    meta: sheetMeta([`วันที่ดูยอด: ${formatDate(asOfDate)}`, ...filterLines]),
+    notes: [HISTORICAL_STATE_NOTE, RESERVED_ESTIMATE_NOTE],
     headers: EXPORT_HEADERS,
     rows: sheetRows,
     groupRows,
     pdfColumns: PDF_COLUMNS,
+    pdfOrientation: "landscape",
+    pdfNoWrap: true,
     excelColumns: EXPORT_HEADERS.map((_, index) =>
       index >= 7 && index <= 9
         ? { type: "number" as const }
@@ -161,6 +170,44 @@ function toSheet(
           : { type: "text" as const },
     ),
   };
+}
+
+type DisplayRow = AvailableFgReportRow & { key: string; isGroup?: boolean };
+
+/** แทรกแถวหัวกลุ่ม (ยอดรวมต่อสินค้าทุกหน้า) ก่อนแถวแรกของแต่ละสินค้าในหน้านี้ */
+function withGroupRows(
+  rows: AvailableFgReportRow[],
+  groups: AvailableFgGroup[],
+): DisplayRow[] {
+  const groupByKey = new Map(
+    groups.map((g) => [`${g.itemCode}|${g.unitCode}`, g]),
+  );
+  const out: DisplayRow[] = [];
+  let currentKey = "";
+  for (const row of rows) {
+    const key = `${row.itemCode}|${row.unitCode}`;
+    if (key !== currentKey) {
+      currentKey = key;
+      const group = groupByKey.get(key);
+      out.push({
+        ...row,
+        key: `group-${key}-${row.seq}`,
+        isGroup: true,
+        seq: 0,
+        itemName: group?.itemName ?? row.itemName,
+        lotNo: "",
+        manufacturingDate: null,
+        warehouseName: "",
+        qcStatusLabel: "",
+        quantityOnHand: group?.quantityOnHand ?? "0",
+        quantityReserved: group?.quantityReserved ?? "0",
+        quantityAvailable: group?.quantityAvailable ?? "0",
+        productStatusLabel: "",
+      });
+    }
+    out.push({ ...row, key: `row-${row.seq}` });
+  }
+  return out;
 }
 
 export default function AvailableFinishedGoodsReportPage() {
@@ -184,15 +231,24 @@ export default function AvailableFinishedGoodsReportPage() {
   const reportQuery = useAvailableFgReportQuery({ ...applied, page, limit });
 
   const data = reportQuery.data?.data;
+  const tableRows = useMemo(
+    () => withGroupRows(data?.items ?? [], data?.groups ?? []),
+    [data],
+  );
   const total = data?.total ?? 0;
   const asOfDate = data?.asOfDate || applied.asOfDate || "";
 
   const canExport =
     !isMatrixPermissionMode() || hasPermission("REPORTS_AVAILABLE_FG.EXPORT");
 
-  const columns = useMemo<ColumnsType<AvailableFgReportRow>>(
+  const columns = useMemo<ColumnsType<DisplayRow>>(
     () => [
-      { title: t("ลำดับ"), dataIndex: "seq", width: 70 },
+      {
+        title: t("ลำดับ"),
+        dataIndex: "seq",
+        width: 70,
+        render: (value: number, row) => (row.isGroup ? "" : value),
+      },
       { title: t("รหัสสินค้า"), dataIndex: "itemCode", width: 110 },
       { title: t("ชื่อสินค้า"), dataIndex: "itemName", width: 200 },
       { title: "Lot No.", dataIndex: "lotNo", width: 130 },
@@ -200,26 +256,15 @@ export default function AvailableFinishedGoodsReportPage() {
         title: t("วันที่ผลิต"),
         dataIndex: "manufacturingDate",
         width: 110,
-        render: (value: string | null) => formatDate(value),
+        render: (value: string | null, row) =>
+          row.isGroup ? "" : formatDate(value),
       },
       { title: t("คลังสินค้า"), dataIndex: "warehouseName", width: 170 },
       {
         title: t("สถานะ QC"),
         dataIndex: "qcStatusLabel",
         width: 110,
-        render: (value: string, row) => (
-          <Tag
-            color={
-              row.qcStatus === "APPROVED"
-                ? "green"
-                : row.qcStatus === "PENDING"
-                  ? "gold"
-                  : "red"
-            }
-          >
-            {t(value)}
-          </Tag>
-        ),
+        render: (value: string) => t(value),
       },
       {
         title: t("จำนวนคงเหลือ"),
@@ -247,11 +292,7 @@ export default function AvailableFinishedGoodsReportPage() {
         title: t("สถานะสินค้า"),
         dataIndex: "productStatusLabel",
         width: 120,
-        render: (value: string, row) => (
-          <Tag color={row.productStatus === "READY" ? "green" : "default"}>
-            {t(value)}
-          </Tag>
-        ),
+        render: (value: string) => t(value),
       },
     ],
     [t],
@@ -302,7 +343,7 @@ export default function AvailableFinishedGoodsReportPage() {
         format,
         toSheet(
           exported.data.items,
-          exported.data.totals,
+          exported.data.groups ?? [],
           exported.data.asOfDate || applied.asOfDate || "",
           filterSummary(),
         ),
@@ -447,23 +488,6 @@ export default function AvailableFinishedGoodsReportPage() {
         </div>
       </section>
 
-      <Alert
-        type="info"
-        showIcon
-        title={t("ข้อควรทราบ")}
-        description={
-          <ul style={{ margin: 0, paddingLeft: 18 }}>
-            <li>{t(HISTORICAL_STATE_NOTE)}</li>
-            <li>{t(RESERVED_ESTIMATE_NOTE)}</li>
-            <li>
-              {t(
-                "สูตร: จำนวนพร้อมขาย = MAX(0, จำนวนคงเหลือที่ขายได้ − จำนวนจอง) · คลัง HOLD/REJECT หรือคลังขายไม่ได้ และ Lot ที่ QC เป็น รอตรวจ/พักไว้/ไม่ผ่าน ไม่นับเป็นยอดพร้อมขาย (แถวไม่มี Lot ถือว่าผ่าน QC)",
-              )}
-            </li>
-          </ul>
-        }
-      />
-
       <section className={styles.tableCard}>
         <div className={styles.tableToolbar}>
           <div className={styles.toolbarLeft}>
@@ -471,11 +495,12 @@ export default function AvailableFinishedGoodsReportPage() {
             {t("รายการ")}
           </div>
         </div>
-        <Table<AvailableFgReportRow>
-          rowKey={(row) => `${row.seq}-${row.itemCode}-${row.lotNo}-${row.warehouseName}`}
+        <Table<DisplayRow>
+          rowKey="key"
+          rowClassName={(row) => (row.isGroup ? styles.groupRow : "")}
           loading={reportQuery.isLoading}
           columns={columns}
-          dataSource={data?.items ?? []}
+          dataSource={tableRows}
           pagination={false}
           className={styles.table}
           scroll={{ x: 1500 }}
@@ -510,6 +535,18 @@ export default function AvailableFinishedGoodsReportPage() {
           />
         </div>
       </section>
+
+      <Alert
+        type="info"
+        showIcon
+        title={t("หมายเหตุ")}
+        description={
+          <ul style={{ margin: 0, paddingLeft: 18 }}>
+            <li>{t(HISTORICAL_STATE_NOTE)}</li>
+            <li>{t(RESERVED_ESTIMATE_NOTE)}</li>
+          </ul>
+        }
+      />
     </div>
   );
 }
