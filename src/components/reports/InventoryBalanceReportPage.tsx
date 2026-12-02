@@ -18,6 +18,7 @@ import dayjs, { type Dayjs } from "dayjs";
 
 import PageHeader from "@/components/common/PageHeader";
 import { ITEM_TYPE_OPTIONS } from "@/components/masters/items/item-type-options";
+import { itemTypeThaiLabel } from "./inventoryReportCommon";
 import ReportExportButtons, {
   type ReportExportFormat,
 } from "@/components/reports/ReportExportButtons";
@@ -32,6 +33,7 @@ import {
 import { getAccessToken } from "@/lib/auth/token";
 import { useT } from "@/lib/i18n/useT";
 import type {
+  AvailableFgGroup,
   InventoryBalanceReportQuery,
   InventoryBalanceReportRow,
   InventoryStockStatusFilter,
@@ -78,28 +80,29 @@ const EXPORT_HEADERS = [
   "วันที่เคลื่อนไหวล่าสุด",
 ];
 
-/* ความกว้างรวมต้องเป็น 746 (TABLE_WIDTH ของ tabularReportPdf) — วันที่ข้อมูลอยู่ใน meta ของหัวรายงาน */
+/* ความกว้างรวมต้องเป็น 1075 (TABLE_WIDTH ของ tabularReportPdf แนวนอน 1123 - 48) — วันที่ข้อมูลอยู่ใน meta ของหัวรายงาน */
 const PDF_COLUMNS: TabularPdfColumn[] = [
-  { header: "ลำดับ", cells: [0], width: 30, align: "center" },
-  { header: "ประเภท", cells: [2], width: 56 },
-  { header: "สินค้า", cells: [3, 4], width: 160 },
-  { header: "คลัง", cells: [5], width: 90 },
-  { header: "Lot", cells: [6], width: 86 },
-  { header: "สถานะ", cells: [7], width: 44 },
-  { header: "คงเหลือ", cells: [8], width: 66, numeric: true },
-  { header: "จอง", cells: [9], width: 56, numeric: true },
-  { header: "พร้อมใช้", cells: [10], width: 66, numeric: true },
-  { header: "หน่วย", cells: [11], width: 30, align: "center" },
-  { header: "เคลื่อนไหวล่าสุด", cells: [12], width: 62 },
+  { header: "ลำดับ", cells: [0], width: 44, align: "center" },
+  { header: "ประเภท", cells: [2], width: 98 },
+  { header: "สินค้า", cells: [3, 4], width: 234 },
+  { header: "คลัง", cells: [5], width: 132 },
+  { header: "Lot", cells: [6], width: 132 },
+  { header: "สถานะ", cells: [7], width: 62, align: "center" },
+  { header: "คงเหลือ", cells: [8], width: 82, numeric: true },
+  { header: "จอง", cells: [9], width: 72, numeric: true },
+  { header: "พร้อมใช้", cells: [10], width: 82, numeric: true },
+  { header: "หน่วย", cells: [11], width: 52, align: "center" },
+  { header: "เคลื่อนไหวล่าสุด", cells: [12], width: 85, align: "center" },
 ];
 
 function toSheet(
   rows: InventoryBalanceReportRow[],
+  groups: AvailableFgGroup[],
   totals: InventoryUnitTotal[],
   asOfDate: string,
   filterLines: string[],
 ): TabularReport {
-  const sheetRows = rows.map((row) => [
+  const detail = (row: InventoryBalanceReportRow) => [
     String(row.seq),
     formatDate(row.asOfDate),
     row.itemTypeLabel,
@@ -113,8 +116,37 @@ function toSheet(
     formatQty(row.quantityAvailable),
     row.unitCode,
     formatDate(row.lastMovementAt),
-  ]);
+  ];
+  const groupByKey = new Map(
+    groups.map((g) => [`${g.itemCode}|${g.unitCode}`, g]),
+  );
+  const sheetRows: string[][] = [];
   const groupRows: number[] = [];
+  let currentKey = "";
+  for (const row of rows) {
+    const key = `${row.itemCode}|${row.unitCode}`;
+    if (key !== currentKey) {
+      currentKey = key;
+      const group = groupByKey.get(key);
+      groupRows.push(sheetRows.length);
+      sheetRows.push([
+        "",
+        "",
+        "",
+        group?.itemCode ?? row.itemCode,
+        group?.itemName ?? row.itemName,
+        "",
+        "",
+        "",
+        formatQty(group?.quantityOnHand ?? "0"),
+        formatQty(group?.quantityReserved ?? "0"),
+        formatQty(group?.quantityAvailable ?? "0"),
+        row.unitCode,
+        "",
+      ]);
+    }
+    sheetRows.push(detail(row));
+  }
   for (const total of totals) {
     groupRows.push(sheetRows.length);
     sheetRows.push([
@@ -137,17 +169,15 @@ function toSheet(
     title: TITLE,
     subtitle: "Inventory Balance Report",
     filename: `inventory-balance-${asOfDate}`,
-    meta: sheetMeta([
-      `วันที่ข้อมูล: ${formatDate(asOfDate)}`,
-      ...filterLines,
-      `หมายเหตุ: ${HISTORICAL_STATE_NOTE}`,
-      `หมายเหตุ: ${RESERVED_ESTIMATE_NOTE}`,
-      "จำนวนคงเหลือ (On Hand) แสดงค่าติดลบได้ตามข้อมูลต้นทาง · จำนวนพร้อมใช้งานไม่ติดลบ และเป็น 0 เมื่อสถานะ Stock เป็น HOLD/REJECT",
-    ]),
+    plainMeta: true,
+    meta: sheetMeta([`วันที่ข้อมูล: ${formatDate(asOfDate)}`, ...filterLines]),
+    notes: [HISTORICAL_STATE_NOTE, RESERVED_ESTIMATE_NOTE],
     headers: EXPORT_HEADERS,
     rows: sheetRows,
     groupRows,
     pdfColumns: PDF_COLUMNS,
+    pdfOrientation: "landscape",
+    pdfNoWrap: true,
     excelColumns: EXPORT_HEADERS.map((_, index) =>
       index >= 8 && index <= 10
         ? { type: "number" as const }
@@ -156,6 +186,46 @@ function toSheet(
           : { type: "text" as const },
     ),
   };
+}
+
+type DisplayRow = InventoryBalanceReportRow & { key: string; isGroup?: boolean };
+
+/** แทรกแถวหัวกลุ่ม (ยอดรวมต่อสินค้าทุกหน้า) ก่อนแถวแรกของแต่ละสินค้าในหน้านี้ */
+function withGroupRows(
+  rows: InventoryBalanceReportRow[],
+  groups: AvailableFgGroup[],
+): DisplayRow[] {
+  const groupByKey = new Map(
+    groups.map((g) => [`${g.itemCode}|${g.unitCode}`, g]),
+  );
+  const out: DisplayRow[] = [];
+  let currentKey = "";
+  for (const row of rows) {
+    const key = `${row.itemCode}|${row.unitCode}`;
+    if (key !== currentKey) {
+      currentKey = key;
+      const group = groupByKey.get(key);
+      out.push({
+        ...row,
+        key: `group-${key}-${row.seq}`,
+        isGroup: true,
+        seq: 0,
+        asOfDate: "",
+        itemTypeLabel: "",
+        itemCode: group?.itemCode ?? row.itemCode,
+        itemName: group?.itemName ?? row.itemName,
+        warehouseName: "",
+        lotNo: "",
+        stockStatusLabel: "",
+        quantityOnHand: group?.quantityOnHand ?? "0",
+        quantityReserved: group?.quantityReserved ?? "0",
+        quantityAvailable: group?.quantityAvailable ?? "0",
+        lastMovementAt: null,
+      });
+    }
+    out.push({ ...row, key: `row-${row.seq}` });
+  }
+  return out;
 }
 
 const qtyCell = (value: string) => {
@@ -190,6 +260,10 @@ export default function InventoryBalanceReportPage() {
   });
 
   const data = reportQuery.data?.data;
+  const tableRows = useMemo(
+    () => withGroupRows(data?.items ?? [], data?.groups ?? []),
+    [data],
+  );
   const total = data?.total ?? 0;
   const asOfDate = data?.asOfDate || applied.asOfDate || "";
 
@@ -197,14 +271,19 @@ export default function InventoryBalanceReportPage() {
     !isMatrixPermissionMode() ||
     hasPermission("REPORTS_INVENTORY_BALANCE.EXPORT");
 
-  const columns = useMemo<ColumnsType<InventoryBalanceReportRow>>(
+  const columns = useMemo<ColumnsType<DisplayRow>>(
     () => [
-      { title: t("ลำดับ"), dataIndex: "seq", width: 70 },
+      {
+        title: t("ลำดับ"),
+        dataIndex: "seq",
+        width: 70,
+        render: (value: number, row) => (row.isGroup ? "" : value),
+      },
       {
         title: t("วันที่ข้อมูล"),
         dataIndex: "asOfDate",
         width: 110,
-        render: (value: string) => formatDate(value),
+        render: (value: string, row) => (row.isGroup ? "" : formatDate(value)),
       },
       { title: t("ประเภทสินค้า"), dataIndex: "itemTypeLabel", width: 130 },
       { title: t("รหัสสินค้า"), dataIndex: "itemCode", width: 110 },
@@ -215,19 +294,22 @@ export default function InventoryBalanceReportPage() {
         title: t("สถานะ Stock"),
         dataIndex: "stockStatusLabel",
         width: 110,
-        render: (value: string, row) => (
-          <Tag
-            color={
-              row.stockStatus === "NORMAL"
-                ? "green"
-                : row.stockStatus === "HOLD"
-                  ? "gold"
-                  : "red"
-            }
-          >
-            {t(value)}
-          </Tag>
-        ),
+        render: (value: string, row) =>
+          row.isGroup ? (
+            ""
+          ) : (
+            <Tag
+              color={
+                row.stockStatus === "NORMAL"
+                  ? "green"
+                  : row.stockStatus === "HOLD"
+                    ? "gold"
+                    : "red"
+              }
+            >
+              {t(value)}
+            </Tag>
+          ),
       },
       {
         title: t("จำนวนคงเหลือ"),
@@ -255,7 +337,8 @@ export default function InventoryBalanceReportPage() {
         title: t("วันที่เคลื่อนไหวล่าสุด"),
         dataIndex: "lastMovementAt",
         width: 160,
-        render: (value: string | null) => formatDateTime(value),
+        render: (value: string | null, row) =>
+          row.isGroup ? "" : formatDateTime(value),
       },
     ],
     [t],
@@ -291,7 +374,9 @@ export default function InventoryBalanceReportPage() {
     const lines: string[] = [];
     const wh = warehousesQuery.data?.data.find((w) => w.id === applied.warehouseId);
     if (wh) lines.push(`คลังสินค้า: ${wh.warehouseName}`);
-    if (applied.itemType) lines.push(`ประเภทสินค้า: ${applied.itemType}`);
+    if (applied.itemType) {
+      lines.push(`ประเภทสินค้า: ${itemTypeThaiLabel(applied.itemType)}`);
+    }
     const cat = categoriesQuery.data?.data.find(
       (c) => c.id === applied.itemCategoryId,
     );
@@ -314,6 +399,7 @@ export default function InventoryBalanceReportPage() {
         format,
         toSheet(
           exported.data.items,
+          exported.data.groups ?? [],
           exported.data.totals,
           exported.data.asOfDate || applied.asOfDate || "",
           filterSummary(),
@@ -477,23 +563,6 @@ export default function InventoryBalanceReportPage() {
         </div>
       </section>
 
-      <Alert
-        type="info"
-        showIcon
-        title={t("ข้อควรทราบ")}
-        description={
-          <ul style={{ margin: 0, paddingLeft: 18 }}>
-            <li>{t(HISTORICAL_STATE_NOTE)}</li>
-            <li>{t(RESERVED_ESTIMATE_NOTE)}</li>
-            <li>
-              {t(
-                "จำนวนคงเหลือ (On Hand) แสดงค่าติดลบได้ตามข้อมูลต้นทาง · จำนวนพร้อมใช้งานไม่ติดลบ และเป็น 0 เมื่อสถานะ Stock เป็น HOLD/REJECT · ไม่แสดงราคาทุน",
-              )}
-            </li>
-          </ul>
-        }
-      />
-
       <section className={styles.tableCard}>
         <div className={styles.tableToolbar}>
           <div className={styles.toolbarLeft}>
@@ -501,11 +570,12 @@ export default function InventoryBalanceReportPage() {
             {t("รายการ")}
           </div>
         </div>
-        <Table<InventoryBalanceReportRow>
-          rowKey={(row) => `${row.seq}-${row.itemCode}-${row.warehouseName}-${row.lotNo}`}
+        <Table<DisplayRow>
+          rowKey="key"
+          rowClassName={(row) => (row.isGroup ? styles.groupRow : "")}
           loading={reportQuery.isLoading}
           columns={columns}
-          dataSource={data?.items ?? []}
+          dataSource={tableRows}
           pagination={false}
           className={styles.table}
           scroll={{ x: 1700 }}
@@ -540,6 +610,18 @@ export default function InventoryBalanceReportPage() {
           />
         </div>
       </section>
+
+      <Alert
+        type="info"
+        showIcon
+        title={t("หมายเหตุ")}
+        description={
+          <ul style={{ margin: 0, paddingLeft: 18 }}>
+            <li>{t(HISTORICAL_STATE_NOTE)}</li>
+            <li>{t(RESERVED_ESTIMATE_NOTE)}</li>
+          </ul>
+        }
+      />
     </div>
   );
 }

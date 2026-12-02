@@ -14,6 +14,7 @@ export type GoodsReceiptTypeFilter =
   | "RAW_TIRE_PURCHASE"
   | "PRODUCTION"
   | "CUSTOMER_RETURN"
+  | "OIL_RECEIVING"
   | "OTHER";
 
 export type GoodsReceiptReportQuery = PageQuery & {
@@ -158,6 +159,8 @@ export type InventoryBalanceReportPage = {
   limit: number;
   totals: InventoryUnitTotal[];
   items: InventoryBalanceReportRow[];
+  /** ยอดรวมต่อสินค้า-หน่วย ทุกหน้า — ใช้เป็นแถวหัวกลุ่ม */
+  groups: AvailableFgGroup[];
 };
 export type InventoryBalanceReportExport = Omit<
   InventoryBalanceReportPage,

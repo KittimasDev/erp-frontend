@@ -199,7 +199,7 @@ function formatBeDate(isoDate: string, _lang: Language = "th") {
 }
 
 function rangeLabel(dateFrom: string, dateTo: string) {
-  return `ช่วงวันที่ ${formatBeDate(dateFrom)} – ${formatBeDate(dateTo)}`;
+  return `ช่วงวันที่: ${formatBeDate(dateFrom)} – ${formatBeDate(dateTo)}`;
 }
 
 function qtyValues(row: Record<QtyField, string>): Record<QtyField, string> {
@@ -275,6 +275,7 @@ function toSheet(
   groups: StockMovementSummaryGroup[],
   dateFrom: string,
   dateTo: string,
+  filterLines: string[],
 ): TabularReport {
   const rows: string[][] = [];
   const groupRows: number[] = [];
@@ -293,10 +294,11 @@ function toSheet(
   return {
     title: TITLE,
     filename: `stock-movement-summary-${dateFrom}-${dateTo}`,
+    plainMeta: true,
     meta: [
       rangeLabel(dateFrom, dateTo),
+      ...filterLines,
       `วันที่ออกรายงาน: ${formatBeDate(dayjs().format("YYYY-MM-DD"))} ${dayjs().format("HH:mm")}`,
-      "ยอดยกไป = ยอดยกมา + รับเข้า - จ่ายออก + ปรับปรุง",
     ],
     headers: EXPORT_HEADERS,
     rows,
@@ -427,6 +429,17 @@ export default function StockMovementSummaryReportPage() {
     setApplied({ dateFrom: from.format("YYYY-MM-DD"), dateTo: to.format("YYYY-MM-DD") });
   };
 
+  const filterSummary = () => {
+    const lines: string[] = [];
+    const wh = (warehousesQuery.data?.data ?? []).find((w) => w.id === applied.warehouseId);
+    if (wh) lines.push(`คลังสินค้า: ${wh.warehouseName}`);
+    const cat = (categoriesQuery.data?.data ?? []).find((c) => c.id === applied.itemCategoryId);
+    if (cat) lines.push(`ประเภทสินค้า: ${cat.nameTh}`);
+    if (applied.q) lines.push(`สินค้า: ${applied.q}`);
+    if (applied.lotNo) lines.push(`Lot: ${applied.lotNo}`);
+    return lines;
+  };
+
   const handleExport = async (format: ReportExportFormat) => {
     setExporting(format);
     try {
@@ -444,6 +457,7 @@ export default function StockMovementSummaryReportPage() {
           empty ? SAMPLE_GROUPS : exported.data.items,
           exported.data.dateFrom,
           exported.data.dateTo,
+          filterSummary(),
         ),
       );
     } catch {

@@ -434,24 +434,6 @@ export default function RawMaterialCostReportPage() {
         </div>
       )}
 
-      {tab === "summary" && (totals?.zeroCostMovements ?? 0) > 0 ? (
-        <Alert
-          type="warning"
-          showIcon
-          style={{ marginBottom: 12 }}
-          title={t("มี {n} รายการเคลื่อนไหวในช่วงนี้ที่ต้นทุน 0 บาท", { n: totals!.zeroCostMovements.toLocaleString("th-TH") })}
-          description={t("เช่น ผลผลิตจากการผลิตหรือรับเข้าน้ำมันที่ระบบยังไม่ได้บันทึกต้นทุน — ต้นทุนเฉลี่ยของสินค้านั้นอาจต่ำกว่าจริง ดูรายการได้ที่แท็บรายละเอียด")}
-        />
-      ) : null}
-      {tab === "summary" && applied.movementType ? (
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 12 }}
-          title={t("ตัวกรองประเภทรายการมีผลกับคอลัมน์ต้นทุนรับเข้า / เบิกออก / ปรับปรุงเท่านั้น ยอดยกมาและยอดคงเหลือยังเป็นยอดจริงทุกประเภท")}
-        />
-      ) : null}
-
       <section className={styles.filterCard}>
         <div className={styles.filterGrid}>
           <div className={styles.filterItem}>
@@ -656,6 +638,24 @@ export default function RawMaterialCostReportPage() {
           </div>
         ) : null}
       </section>
+
+      {tab === "summary" && (totals?.zeroCostMovements ?? 0) > 0 ? (
+        <Alert
+          type="warning"
+          showIcon
+          style={{ marginTop: 12 }}
+          title={t("มี {n} รายการเคลื่อนไหวในช่วงนี้ที่ต้นทุน 0 บาท", { n: totals!.zeroCostMovements.toLocaleString("th-TH") })}
+          description={t("เช่น ผลผลิตจากการผลิตหรือรับเข้าน้ำมันที่ระบบยังไม่ได้บันทึกต้นทุน — ต้นทุนเฉลี่ยของสินค้านั้นอาจต่ำกว่าจริง ดูรายการได้ที่แท็บรายละเอียด")}
+        />
+      ) : null}
+      {tab === "summary" && applied.movementType ? (
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginTop: 12 }}
+          title={t("ตัวกรองประเภทรายการมีผลกับคอลัมน์ต้นทุนรับเข้า / เบิกออก / ปรับปรุงเท่านั้น ยอดยกมาและยอดคงเหลือยังเป็นยอดจริงทุกประเภท")}
+        />
+      ) : null}
     </div>
   );
 }

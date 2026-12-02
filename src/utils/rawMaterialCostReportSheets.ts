@@ -77,19 +77,22 @@ export function detailDocLabel(row: RawMaterialCostDetailRow) {
 }
 
 function baseMeta(context: RawMaterialCostExportContext, tab: string) {
-  const meta = [
+  return [
     `แท็บ: ${tab}`,
-    `ช่วงวันที่ ${formatBeDate(context.dateFrom)} – ${formatBeDate(context.dateTo)}`,
+    `ช่วงวันที่: ${formatBeDate(context.dateFrom)} – ${formatBeDate(context.dateTo)}`,
     `วันที่ออกรายงาน: ${formatBeDate(dayjs().format("YYYY-MM-DD"))} ${dayjs().format("HH:mm")}`,
     ...context.filters,
-    "สินค้าหมวด RAW_MATERIAL · ต้นทุนตามที่บันทึก ณ วันเกิดรายการ",
   ];
+}
+
+function baseNotes(context: RawMaterialCostExportContext) {
+  const notes = ["สินค้าหมวด RAW_MATERIAL · ต้นทุนตามที่บันทึก ณ วันเกิดรายการ"];
   if (context.truncated) {
-    meta.push(
+    notes.push(
       `แสดงเฉพาะ ${REPORT_EXPORT_ROW_CAP.toLocaleString("th-TH")} รายการแรก จากทั้งหมด ${(context.total ?? 0).toLocaleString("th-TH")} รายการ — กรองช่วงวันที่ให้แคบลงเพื่อดูครบ (ยอดรวมท้ายตารางเป็นของทั้งชุด)`,
     );
   }
-  return meta;
+  return notes;
 }
 
 const stamp = (context: RawMaterialCostExportContext) =>
@@ -179,7 +182,9 @@ export function toSummarySheet(
   return {
     title: "รายงานต้นทุนวัตถุดิบ — สรุปต้นทุน",
     filename: `raw-material-cost-summary-${stamp(context)}`,
+    plainMeta: true,
     meta: baseMeta(context, "สรุปต้นทุนวัตถุดิบ"),
+    notes: baseNotes(context),
     headers: SUMMARY_HEADERS,
     rows,
     groupRows: [rows.length - 1],
@@ -249,7 +254,9 @@ export function toDetailSheet(
   return {
     title: "รายงานต้นทุนวัตถุดิบ — รายละเอียดรายการเคลื่อนไหว",
     filename: `raw-material-cost-detail-${stamp(context)}`,
+    plainMeta: true,
     meta: baseMeta(context, "รายละเอียดต้นทุนวัตถุดิบ"),
+    notes: baseNotes(context),
     headers: DETAIL_HEADERS,
     rows,
     groupRows: [totalStart, totalStart + 1],

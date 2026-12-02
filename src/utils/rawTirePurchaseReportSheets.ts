@@ -68,26 +68,29 @@ const sum = (values: Array<string | number | null | undefined>) =>
   values.reduce<number>((acc, value) => acc + (Number(value ?? 0) || 0), 0);
 
 function baseMeta(context: RawTirePurchaseExportContext, mode: "รายวัน" | "รายเดือน") {
-  const meta = [
+  return [
     `รูปแบบ: ${mode}`,
     context.dateFrom && context.dateTo
-      ? `ช่วงวันที่ ${formatBeDate(context.dateFrom)} – ${formatBeDate(context.dateTo)}`
+      ? `ช่วงวันที่: ${formatBeDate(context.dateFrom)} – ${formatBeDate(context.dateTo)}`
       : context.dateFrom
-        ? `ตั้งแต่วันที่ ${formatBeDate(context.dateFrom)}`
+        ? `ตั้งแต่วันที่: ${formatBeDate(context.dateFrom)}`
         : context.dateTo
-          ? `ถึงวันที่ ${formatBeDate(context.dateTo)}`
-          : "ทุกช่วงวันที่",
+          ? `ถึงวันที่: ${formatBeDate(context.dateTo)}`
+          : "ช่วงวันที่: ทุกช่วงวันที่",
     `วันที่ออกรายงาน: ${formatBeDate(dayjs().format("YYYY-MM-DD"))} ${dayjs().format("HH:mm")}`,
     ...context.filters,
-    "เฉพาะใบรับซื้อที่ยืนยันแล้ว",
-    `รวม ${context.summary.totalReceipts.toLocaleString("th-TH")} ใบ · น้ำหนักสุทธิ ${money(context.summary.totalNetWeightKg)} กก. · ยอดสุทธิ ${money(context.summary.totalAmount)} บาท`,
+    `สรุปยอด: ${context.summary.totalReceipts.toLocaleString("th-TH")} ใบ · น้ำหนักสุทธิ ${money(context.summary.totalNetWeightKg)} กก. · ยอดสุทธิ ${money(context.summary.totalAmount)} บาท`,
   ];
+}
+
+function baseNotes(context: RawTirePurchaseExportContext) {
+  const notes = ["เฉพาะใบรับซื้อที่ยืนยันแล้ว"];
   if (context.truncated) {
-    meta.push(
+    notes.push(
       `แสดงเฉพาะ ${REPORT_EXPORT_ROW_CAP.toLocaleString("th-TH")} ใบแรก จากทั้งหมด ${context.total.toLocaleString("th-TH")} ใบ — กรองช่วงวันที่ให้แคบลงเพื่อดูครบ (ยอดรวมด้านบนเป็นของทั้งชุด)`,
     );
   }
-  return meta;
+  return notes;
 }
 
 function stamp(context: RawTirePurchaseExportContext) {
@@ -227,7 +230,9 @@ export function toDailySheet(
   return {
     title: "รายงานรับซื้อรายวัน",
     filename: `raw-tire-purchase-daily-${stamp(context)}`,
+    plainMeta: true,
     meta: baseMeta(context, "รายวัน"),
+    notes: baseNotes(context),
     headers: DAILY_HEADERS,
     rows: body,
     groupRows: grouped ? groupRows : undefined,
@@ -285,10 +290,13 @@ export function toMonthlySheet(
     money(sum(rows.map((r) => r.deductionAmount))),
     money(sum(rows.map((r) => r.totalAmount))),
   ];
+  const monthlyContext = { ...context, truncated: false };
   return {
     title: "รายงานรับซื้อรายเดือน",
     filename: `raw-tire-purchase-monthly-${stamp(context)}`,
-    meta: baseMeta({ ...context, truncated: false }, "รายเดือน"),
+    plainMeta: true,
+    meta: baseMeta(monthlyContext, "รายเดือน"),
+    notes: baseNotes(monthlyContext),
     headers: MONTHLY_HEADERS,
     rows: [...body, total],
     groupRows: [body.length],

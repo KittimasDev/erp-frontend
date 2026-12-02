@@ -16,6 +16,7 @@ import dayjs, { type Dayjs } from "dayjs";
 
 import PageHeader from "@/components/common/PageHeader";
 import { ITEM_TYPE_OPTIONS } from "@/components/masters/items/item-type-options";
+import { itemTypeThaiLabel } from "./inventoryReportCommon";
 import ReportExportButtons, {
   type ReportExportFormat,
 } from "@/components/reports/ReportExportButtons";
@@ -56,6 +57,7 @@ const RECEIPT_TYPE_OPTIONS: { value: GoodsReceiptTypeFilter; label: string }[] =
     { value: "RAW_TIRE_PURCHASE", label: "รับซื้อยาง" },
     { value: "PRODUCTION", label: "รับจากการผลิต" },
     { value: "CUSTOMER_RETURN", label: "รับคืนจากลูกค้า" },
+    { value: "OIL_RECEIVING", label: "รับน้ำมันเข้าถัง" },
     { value: "OTHER", label: "อื่น ๆ" },
   ];
 
@@ -135,6 +137,7 @@ function toSheet(
     title: TITLE,
     subtitle: "Goods Receipt Report",
     filename: `goods-receipt-${dateFrom}_${dateTo}`,
+    plainMeta: true,
     meta: sheetMeta([
       `ช่วงวันที่รับเข้า: ${formatDate(dateFrom)} - ${formatDate(dateTo)}`,
       ...filterLines,
@@ -254,7 +257,9 @@ export default function GoodsReceiptReportPage() {
     const lines: string[] = [];
     const wh = warehousesQuery.data?.data.find((w) => w.id === applied.warehouseId);
     if (wh) lines.push(`คลังสินค้า: ${wh.warehouseName}`);
-    if (applied.itemType) lines.push(`ประเภทสินค้า: ${applied.itemType}`);
+    if (applied.itemType) {
+      lines.push(`ประเภทสินค้า: ${itemTypeThaiLabel(applied.itemType)}`);
+    }
     const cat = categoriesQuery.data?.data.find(
       (c) => c.id === applied.itemCategoryId,
     );

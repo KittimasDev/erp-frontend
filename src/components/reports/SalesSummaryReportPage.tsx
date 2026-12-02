@@ -326,7 +326,7 @@ function deliveryStatusLabel(value: SalesDeliveryStatusFilter, thai: string, lan
 const cancelledWord = (lang: Language) => (lang === "en" ? "Cancelled" : "ยกเลิก");
 
 function rangeLabel(dateFrom: string, dateTo: string) {
-  return `ช่วงวันที่ ${formatBeDate(dateFrom)} – ${formatBeDate(dateTo)}`;
+  return `ช่วงวันที่: ${formatBeDate(dateFrom)} – ${formatBeDate(dateTo)}`;
 }
 
 function hasCancelledQty(row: SummaryRow) {
@@ -443,6 +443,7 @@ function toSheet(
   dateFrom: string,
   dateTo: string,
   includeCancelled: boolean,
+  filterLines: string[],
 ): TabularReport {
   const rows: string[][] = [];
   const groupRows: number[] = [];
@@ -471,17 +472,18 @@ function toSheet(
   return {
     title: TITLE,
     filename: `sales-summary-${dateFrom}-${dateTo}`,
+    plainMeta: true,
     meta: [
       rangeLabel(dateFrom, dateTo),
       `วันที่ออกรายงาน: ${formatBeDate(dayjs().format("YYYY-MM-DD"))} ${dayjs().format("HH:mm")}`,
-      includeCancelled
-        ? "แสดงรายการที่ยกเลิกด้วย (ไม่นับในยอด)"
-        : "เฉพาะรายการที่มียอดขาย",
+      ...filterLines,
+      `รายการที่ยกเลิก: ${includeCancelled ? "แสดงรายการที่ยกเลิกด้วย" : "เฉพาะรายการที่มียอดขาย"}`,
       `มูลค่ายอดขาย: ${formatMoney(summary.salesAmount)} บาท`,
       `มูลค่าส่งมอบแล้ว: ${formatMoney(summary.deliveredAmount)} บาท`,
       `มูลค่าค้างส่ง: ${formatMoney(summary.outstandingAmount)} บาท`,
       `จำนวนใบสั่งขาย: ${summary.salesOrderCount.toLocaleString("th-TH")} ใบ`,
     ],
+    notes: includeCancelled ? ["รายการที่ยกเลิกไม่นำมารวมในยอดขาย"] : undefined,
     headers: EXPORT_HEADERS,
     rows,
     groupRows,
@@ -678,6 +680,23 @@ export default function SalesSummaryReportPage() {
     });
   };
 
+  const filterSummary = () => {
+    const lines: string[] = [];
+    const customer = (customersQuery.data?.data ?? []).find((c) => c.id === applied.customerId);
+    if (customer) lines.push(`ลูกค้า: ${customer.customerCode} ${customer.nameTh}`);
+    const item = (itemsQuery.data?.data ?? []).find((i) => i.id === applied.itemId);
+    if (item) lines.push(`สินค้า: ${item.itemCode} ${item.itemNameTh}`);
+    const cat = (categoriesQuery.data?.data ?? []).find((c) => c.id === applied.itemCategoryId);
+    if (cat) lines.push(`ประเภทสินค้า: ${cat.nameTh}`);
+    if (applied.soStatus) {
+      const label = SALES_ORDER_STATUS_LABEL[applied.soStatus as SalesOrderStatus];
+      lines.push(`สถานะ SO: ${label ? tSoStatus(label, "th") : applied.soStatus}`);
+    }
+    const deliv = DELIVERY_STATUS_OPTIONS.find((o) => o.value === applied.deliveryStatus);
+    if (deliv && deliv.value !== "ALL") lines.push(`สถานะการส่งมอบ: ${deliv.label}`);
+    return lines;
+  };
+
   const handleExport = async (format: ReportExportFormat) => {
     setExporting(format);
     try {
@@ -697,6 +716,7 @@ export default function SalesSummaryReportPage() {
           exported.data.dateFrom,
           exported.data.dateTo,
           includeCancelled,
+          filterSummary(),
         ),
       );
     } catch {

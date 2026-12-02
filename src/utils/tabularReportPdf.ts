@@ -500,6 +500,65 @@ async function measure(
   }
 }
 
+const TEXT_FONT_NAME = "Kanit";
+let fontBase64Promise: Promise<string> | null = null;
+
+function loadTextFontBase64(): Promise<string> {
+  fontBase64Promise ??= fetch("/fonts/Kanit-Regular.ttf")
+    .then((res) => {
+      if (!res.ok) throw new Error("font load failed");
+      return res.arrayBuffer();
+    })
+    .then((buf) => {
+      const bytes = new Uint8Array(buf);
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      }
+      return btoa(binary);
+    })
+    .catch((error) => {
+      fontBase64Promise = null;
+      throw error;
+    });
+  return fontBase64Promise;
+}
+
+/**
+ * ชั้นข้อความล่องหน (render mode 3) วางทับภาพของแต่ละหน้า — หน้าตาไม่เปลี่ยน
+ * แต่ค้นหา/คัดลอกข้อความได้ ตำแหน่งอ่านจากข้อความจริงใน DOM ที่เพิ่งวาดเป็นภาพ
+ */
+async function addInvisibleTextLayer(ctx: {
+  pdf: import("jspdf").jsPDF;
+  target: HTMLElement;
+  pageWidthMm: number;
+}) {
+  const { pdf, target, pageWidthMm } = ctx;
+  const base64 = await loadTextFontBase64();
+  if (!pdf.getFontList()[TEXT_FONT_NAME]) {
+    pdf.addFileToVFS("Kanit-Regular.ttf", base64);
+    pdf.addFont("Kanit-Regular.ttf", TEXT_FONT_NAME, "normal");
+  }
+  pdf.setFont(TEXT_FONT_NAME, "normal");
+
+  const box = target.getBoundingClientRect();
+  const mmPerPx = pageWidthMm / box.width;
+  const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = (node.textContent ?? "").replace(/\s+/g, " ").trim();
+    if (!text) continue;
+    range.selectNodeContents(node);
+    const rect = range.getClientRects()[0];
+    if (!rect || rect.width === 0) continue;
+    pdf.setFontSize(rect.height * mmPerPx * 2.83465 * 0.8);
+    pdf.text(text, (rect.left - box.left) * mmPerPx, (rect.top - box.top) * mmPerPx, {
+      baseline: "top",
+      renderingMode: "invisible",
+    });
+  }
+}
+
 export async function openTabularReportPdf(report: TabularReport) {
   /*
     ต้องโหลดก่อนสร้าง HTML — companyHeaderHtml() อ่านจาก snapshot ที่ตัวนี้เติมให้
@@ -559,5 +618,6 @@ export async function openTabularReportPdf(report: TabularReport) {
     wrapperWidth: `${pageWidth}px`,
     includeBaseStyles: false,
     orientation,
+    afterPage: addInvisibleTextLayer,
   });
 }

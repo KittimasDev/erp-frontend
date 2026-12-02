@@ -140,6 +140,7 @@ export default function ArAgingReportPage() {
           filters: [
             ...(customer ? [`ลูกค้า: ${customer.customerCode} — ${customer.nameTh}`] : []),
             ...(paymentTermType ? [`ประเภทการชำระเงิน: ${PAYMENT_TERM_TYPE_LABEL[paymentTermType]}`] : []),
+            ...(includeAdjustments ? ["เอกสารปรับหนี้: แสดงใบลดหนี้และใบเพิ่มหนี้ใต้ใบแจ้งหนี้"] : []),
           ],
           total: all.total,
           truncated: all.truncated,

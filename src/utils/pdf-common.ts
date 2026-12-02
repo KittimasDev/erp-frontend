@@ -675,6 +675,17 @@ export async function openMultiPagePdfFromHtml(
      * แนวนอน: หน้าแต่ละหน้าต้องตรึงขนาด 1123×794px ผู้เรียกจัดเอง
      */
     orientation?: "portrait" | "landscape";
+    /**
+     * เรียกหลังวาดภาพหน้านั้นลง PDF — ใช้เพิ่มชั้นข้อความล่องหนให้ค้น/คัดลอกได้
+     * (ไม่ส่ง = ไม่ทำอะไร เอกสารอื่นทั้งหมดไม่กระทบ)
+     */
+    afterPage?: (ctx: {
+      pdf: jsPDF;
+      pageIndex: number;
+      target: HTMLElement;
+      pageWidthMm: number;
+      pageHeightMm: number;
+    }) => void | Promise<void>;
   },
 ) {
   if (pagesHtml.length === 0) {
@@ -685,6 +696,7 @@ export async function openMultiPagePdfFromHtml(
     wrapperWidth = "794px",
     includeBaseStyles = true,
     orientation = "portrait",
+    afterPage,
   } = options ?? {};
 
   const wrapper = document.createElement("div");
@@ -736,6 +748,14 @@ export async function openMultiPagePdfFromHtml(
         pageWidthMm,
         pageHeightMm,
       );
+      if (afterPage) {
+        try {
+          await afterPage({ pdf, pageIndex: index, target, pageWidthMm, pageHeightMm });
+        } catch (error) {
+          console.warn("afterPage failed", error);
+          // ชั้นข้อความเป็นส่วนเสริม — พังแล้วยังต้องได้ PDF ภาพตามปกติ
+        }
+      }
     }
 
     deliverPdf(pdf);

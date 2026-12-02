@@ -193,6 +193,7 @@ function toTableRows(
 function toSheet(
   groups: StockBalanceGroup[],
   asOfDate: string,
+  filterLines: string[],
 ): TabularReport {
   const rows: string[][] = [];
   const groupRows: number[] = [];
@@ -226,8 +227,10 @@ function toSheet(
   return {
     title: TITLE,
     filename: `stock-balance-${asOfDate}`,
+    plainMeta: true,
     meta: [
       `วันที่รายงาน: ${dayjs(asOfDate).format("DD/MM/BBBB")}`,
+      ...filterLines,
       `วันที่ออกรายงาน: ${dayjs().format("DD/MM/BBBB HH:mm")}`,
     ],
     headers: EXPORT_HEADERS,
@@ -351,6 +354,19 @@ export default function StockBalanceReportPage() {
     setApplied({ asOfDate: today.format("YYYY-MM-DD"), stockStatus: "ALL" });
   };
 
+  const filterSummary = () => {
+    const lines: string[] = [];
+    const wh = (warehousesQuery.data?.data ?? []).find((w) => w.id === applied.warehouseId);
+    if (wh) lines.push(`คลังสินค้า: ${wh.warehouseName}`);
+    const cat = (categoriesQuery.data?.data ?? []).find((c) => c.id === applied.itemCategoryId);
+    if (cat) lines.push(`ประเภทสินค้า: ${cat.nameTh}`);
+    if (applied.q) lines.push(`สินค้า: ${applied.q}`);
+    if (applied.lotNo) lines.push(`Lot: ${applied.lotNo}`);
+    const st = STATUS_OPTIONS.find((o) => o.value === (applied.stockStatus ?? "ALL"));
+    if (st && st.value !== "ALL") lines.push(`สถานะสินค้า: ${st.label}`);
+    return lines;
+  };
+
   const handleExport = async (format: ReportExportFormat) => {
     setExporting(format);
     try {
@@ -365,7 +381,7 @@ export default function StockBalanceReportPage() {
       }
       await downloadTabularReport(
         format,
-        toSheet(groups, exported.data.asOfDate || applied.asOfDate || ""),
+        toSheet(groups, exported.data.asOfDate || applied.asOfDate || "", filterSummary()),
       );
     } catch {
       message.error(t("ดาวน์โหลดรายงานไม่สำเร็จ"));

@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { ITEM_TYPE_OPTIONS } from "@/components/masters/items/item-type-options";
 
 /** ตัวช่วยร่วมของรายงานคลังสินค้า 3 ตัว (รับเข้า / พร้อมขาย / ยอดคงเหลือ) */
 
@@ -26,4 +27,12 @@ export const RESERVED_ESTIMATE_NOTE =
 
 export function sheetMeta(lines: string[]) {
   return [...lines, `วันที่ออกรายงาน: ${dayjs().format("DD/MM/BBBB HH:mm")}`];
+}
+
+/** ชื่อไทยของประเภทสินค้า (ไม่เอารหัสอังกฤษ) — ใช้ในบรรทัดตัวกรองของไฟล์ export */
+export function itemTypeThaiLabel(code: string): string {
+  const option = ITEM_TYPE_OPTIONS.find((o) => o.value === code);
+  if (!option) return code;
+  const [, thai] = option.label.split(" — ");
+  return thai ?? option.label;
 }

@@ -52,20 +52,22 @@ function sum(values: Array<string | number | null | undefined>) {
 }
 
 function baseMeta(context: SalesReportExportContext, unit: string) {
-  const meta = [
+  return [
     context.dateFrom && context.dateTo
-      ? `ช่วงวันที่ ${formatBeDate(context.dateFrom)} – ${formatBeDate(context.dateTo)}`
-      : "ทุกช่วงวันที่",
+      ? `ช่วงวันที่: ${formatBeDate(context.dateFrom)} – ${formatBeDate(context.dateTo)}`
+      : "ช่วงวันที่: ทุกช่วงวันที่",
     `วันที่ออกรายงาน: ${formatBeDate(dayjs().format("YYYY-MM-DD"))} ${dayjs().format("HH:mm")}`,
     ...context.filters,
-    `จำนวน ${context.total.toLocaleString("th-TH")} ${unit}`,
+    `จำนวนทั้งหมด: ${context.total.toLocaleString("th-TH")} ${unit}`,
   ];
-  if (context.truncated) {
-    meta.push(
-      `แสดงเฉพาะ ${REPORT_EXPORT_ROW_CAP.toLocaleString("th-TH")} รายการแรก — กรองช่วงวันที่ให้แคบลงเพื่อดูครบทุกรายการ`,
-    );
-  }
-  return meta;
+}
+
+function baseNotes(context: SalesReportExportContext) {
+  return context.truncated
+    ? [
+        `แสดงเฉพาะ ${REPORT_EXPORT_ROW_CAP.toLocaleString("th-TH")} รายการแรก — กรองช่วงวันที่ให้แคบลงเพื่อดูครบทุกรายการ`,
+      ]
+    : [];
 }
 
 function stamp(context: SalesReportExportContext) {
@@ -164,17 +166,20 @@ export function toArAgingSheet(
     "",
     "",
   ];
+  const notes = baseNotes(context);
   return {
     // ชื่อเดียวกับหน้าจอ / เมนู
     title: "รายงานสถานะลูกหนี้",
     subtitle: "Accounts Receivable Status Report",
     filename: `ar-aging-report-${stamp(context)}`,
+    plainMeta: true,
     meta: [
       ...baseMeta(context, "ใบ"),
       `ยอดค้างตามอายุหนี้: ยังไม่ครบกำหนด ${formatMoney(summary.notDueAmount)} · 1-30 วัน ${formatMoney(summary.bucket1To30)} · 31-60 วัน ${formatMoney(summary.bucket31To60)} · 61-90 วัน ${formatMoney(summary.bucket61To90)} · เกิน 90 วัน ${formatMoney(summary.bucketOver90)}${
         Number(summary.noDueDateAmount ?? 0) ? ` · ไม่ระบุวันครบกำหนด ${formatMoney(summary.noDueDateAmount)}` : ""
       } บาท`,
     ],
+    notes: notes.length ? notes : undefined,
     headers: AR_HEADERS,
     rows: [...body, totalRow],
     groupRows: [body.length],
