@@ -61,7 +61,7 @@ export const EN_PURCHASING: Record<string, string> = {
   "สั่งซื้อบางส่วนแล้ว": "Partially ordered",
   "รอ Confirm": "Awaiting confirmation",
   "โพสต์สต๊อกแล้ว": "Stock posted",
-  "ยังไม่โพสต์": "Not posted",
+  "ยังไม่รับเข้าคลัง": "Not yet received into warehouse",
   "ล่าช้า": "Late",
   /* ---------- Procurement flow ---------- */
   "ขอซื้อ": "Request",

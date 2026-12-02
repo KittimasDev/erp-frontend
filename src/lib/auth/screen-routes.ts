@@ -428,6 +428,15 @@ const SCREEN_ROUTE_RULES: ScreenRouteRule[] = [
     screenCodes: ["REPORTS_RAW_MATERIAL_COST"],
   },
   { prefix: "/reports/stock-balance", screenCodes: ["REPORTS_STOCK_BALANCE"] },
+  { prefix: "/reports/goods-receipt", screenCodes: ["REPORTS_GOODS_RECEIPT"] },
+  {
+    prefix: "/reports/available-finished-goods",
+    screenCodes: ["REPORTS_AVAILABLE_FG"],
+  },
+  {
+    prefix: "/reports/inventory-balance",
+    screenCodes: ["REPORTS_INVENTORY_BALANCE"],
+  },
   {
     prefix: "/reports/stock-movements",
     screenCodes: ["REPORTS_STOCK_MOVEMENTS"],
@@ -764,6 +773,9 @@ export const SCREEN_CODE_HUB_HREF: Record<string, string> = {
   REPORTS_RECEIVING: "/reports/receiving",
   REPORTS_RAW_MATERIAL_COST: "/reports/raw-material-cost",
   REPORTS_STOCK_BALANCE: "/reports/stock-balance",
+  REPORTS_GOODS_RECEIPT: "/reports/goods-receipt",
+  REPORTS_AVAILABLE_FG: "/reports/available-finished-goods",
+  REPORTS_INVENTORY_BALANCE: "/reports/inventory-balance",
   REPORTS_STOCK_MOVEMENTS: "/reports/stock-movements",
   REPORTS_SALES_BY_ITEM: "/reports/sales-by-item",
   REPORTS_AR_AGING: "/reports/ar-aging",

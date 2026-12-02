@@ -1,0 +1,29 @@
+import dayjs from "dayjs";
+
+/** ตัวช่วยร่วมของรายงานคลังสินค้า 3 ตัว (รับเข้า / พร้อมขาย / ยอดคงเหลือ) */
+
+export function formatQty(value: string | number) {
+  return Number(value).toLocaleString("th-TH", {
+    minimumFractionDigits: 3,
+    maximumFractionDigits: 3,
+  });
+}
+
+export function formatDate(value: string | null | undefined) {
+  return value ? dayjs(value).format("DD/MM/BBBB") : "—";
+}
+
+export function formatDateTime(value: string | null | undefined) {
+  return value ? dayjs(value).format("DD/MM/BBBB HH:mm") : "—";
+}
+
+/** หมายเหตุข้อจำกัดข้อมูลย้อนหลัง — แสดงบนหน้ารายงานและใส่ในไฟล์ Export */
+export const HISTORICAL_STATE_NOTE =
+  "ยอดคงเหลือและยอดจองคำนวณย้อนหลังตามวันที่เลือก แต่สถานะ QC ของ Lot และ isSellable ของคลังใช้ค่าปัจจุบัน (ระบบไม่มีประวัติการเปลี่ยนสถานะ) — ยอดพร้อมขาย/สถานะ Stock ย้อนหลังจึงเป็นยอดคำนวณจากจำนวนย้อนหลังร่วมกับเงื่อนไขปัจจุบัน ไม่ใช่สถานะจริง ณ วันนั้น";
+
+export const RESERVED_ESTIMATE_NOTE =
+  "ยอดจองรายแถว (Lot) เป็น “ยอดจองประมาณการ” — ระบบเก็บยอดจองระดับสินค้า-คลัง-ตำแหน่ง ไม่ผูกกับ Lot จึงกระจายแบบ FIFO (Lot เก่าก่อน)";
+
+export function sheetMeta(lines: string[]) {
+  return [...lines, `วันที่ออกรายงาน: ${dayjs().format("DD/MM/BBBB HH:mm")}`];
+}

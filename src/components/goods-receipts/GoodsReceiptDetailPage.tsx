@@ -278,7 +278,7 @@ export default function GoodsReceiptDetailPage({ id }: Props) {
                 <div className={styles.metaValue}>
                   {data.postedAt
                     ? dayjs(data.postedAt).format("DD/MM/BBBB HH:mm")
-                    : t("ยังไม่โพสต์")}
+                    : t("ยังไม่รับเข้าคลัง")}
                 </div>
               </div>
             </div>
