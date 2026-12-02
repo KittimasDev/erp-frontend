@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
+  App,
   Button,
   DatePicker,
   Input,
@@ -21,7 +22,14 @@ import {
 } from "@ant-design/icons";
 import dayjs, { type Dayjs } from "dayjs";
 
+import ReportExportButtons, {
+  type ReportExportFormat,
+} from "@/components/reports/ReportExportButtons";
 import { tNow, useT } from "@/lib/i18n/useT";
+import {
+  hasPermission,
+  isMatrixPermissionMode,
+} from "@/lib/auth/permissions-access";
 import { useStockMovementsQuery } from "@/hooks/inventory/useInventoryQueries";
 import { useWarehousesQuery } from "@/hooks/warehouses/useWarehousesQuery";
 import { formatErpDate, formatErpTime } from "@/lib/datetime/erp-timezone";
@@ -38,7 +46,11 @@ import {
   describeStockMovement,
   isSalesOutMovement,
 } from "@/utils/stock-movement-display";
-import { getInventoryPageScope, inventoryScopeApiFilter } from "./inventory-page-copy";
+import {
+  getInventoryPageScope,
+  inventoryScopeApiFilter,
+  isFgInventoryScope,
+} from "./inventory-page-copy";
 import styles from "./StockMovementsPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 
@@ -102,9 +114,16 @@ function pageCopy(
 
 export default function StockMovementsPage() {
   const t = useT();
+  const { message } = App.useApp();
   const searchParams = useSearchParams();
   const scopeFilter = inventoryScopeApiFilter(searchParams);
   const copy = pageCopy(searchParams, scopeFilter.itemCategoryCode);
+  const [exporting, setExporting] = useState<ReportExportFormat | null>(null);
+  const screenCode = isFgInventoryScope(searchParams)
+    ? "FG_STOCK_MOVEMENTS"
+    : "STOCK_MOVEMENTS";
+  const canExport =
+    !isMatrixPermissionMode() || hasPermission(`${screenCode}.EXPORT`);
 
   const [draft, setDraft] = useState<DraftFilters>({
     q: "",
@@ -368,6 +387,43 @@ export default function StockMovementsPage() {
     setFilters({ ...scopeFilter });
   };
 
+  const handleExport = async (format: ReportExportFormat) => {
+    setExporting(format);
+    try {
+      const [
+        { downloadTabularReport },
+        { resolveInventoryScopeTag, toStockMovementsSheet },
+      ] = await Promise.all([
+        import("@/utils/downloadTabularReport"),
+        import("@/utils/inventoryExportSheets"),
+      ]);
+      const scopeTag = resolveInventoryScopeTag(scopeFilter.isFinishedGood);
+      const warehouseLabel = filters.warehouseId
+        ? warehouseOptions.find((o) => o.value === filters.warehouseId)?.label
+        : null;
+      const meta = [
+        warehouseLabel ? `คลัง: ${warehouseLabel}` : "คลัง: ทุกคลัง",
+        filters.movementType
+          ? `ประเภท: ${STOCK_MOVEMENT_TYPE_LABEL[filters.movementType] ?? filters.movementType}`
+          : null,
+        filters.from || filters.to
+          ? `ช่วงวันที่: ${filters.from ? dayjs(filters.from).format("DD/MM/BBBB") : "…"} – ${filters.to ? dayjs(filters.to).format("DD/MM/BBBB") : "…"}`
+          : null,
+        filters.q ? `ค้นหา: "${filters.q}"` : null,
+      ].filter((v): v is string => Boolean(v));
+      const sheet = toStockMovementsSheet(rows, {
+        title: copy.title,
+        scopeTag,
+        meta,
+      });
+      await downloadTabularReport(format, sheet);
+    } catch {
+      message.error(t("ดาวน์โหลดรายงานไม่สำเร็จ"));
+    } finally {
+      setExporting(null);
+    }
+  };
+
   if (movementsQuery.isLoading && !movementsQuery.data) {
     return (
       <div className={styles.page} style={{ padding: 48, textAlign: "center" }}>
@@ -390,6 +446,13 @@ export default function StockMovementsPage() {
           <span className={styles.headerMetaValue}>{summary.total}</span>
         </div>
           </>
+        }
+        actions={
+          <ReportExportButtons
+            canExport={canExport}
+            downloading={exporting}
+            onExport={(format) => void handleExport(format)}
+          />
         }
       />
 

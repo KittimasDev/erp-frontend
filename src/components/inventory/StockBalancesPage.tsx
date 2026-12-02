@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Input, Select, Switch, Table, Tabs, Typography, Alert } from "antd";
+import { Alert, App, Input, Select, Switch, Table, Tabs, Typography } from "antd";
 import {
   AppstoreOutlined,
   SearchOutlined,
@@ -13,7 +13,14 @@ import type { ColumnsType } from "antd/es/table";
 
 import FilterCard, { FilterField } from "@/components/common/FilterCard";
 import MasterPageGate from "@/components/common/MasterPageGate";
+import ReportExportButtons, {
+  type ReportExportFormat,
+} from "@/components/reports/ReportExportButtons";
 import { tNow, useT } from "@/lib/i18n/useT";
+import {
+  hasPermission,
+  isMatrixPermissionMode,
+} from "@/lib/auth/permissions-access";
 import {
   useStockBalanceSummaryQuery,
   useStockBalancesByItemQuery,
@@ -26,7 +33,11 @@ import type {
   StockBalanceQueryParams,
   StockBalanceRow,
 } from "@/types/inventory";
-import { getInventoryPageScope, inventoryScopeApiFilter } from "./inventory-page-copy";
+import {
+  getInventoryPageScope,
+  inventoryScopeApiFilter,
+  isFgInventoryScope,
+} from "./inventory-page-copy";
 import styles from "./StockBalancesPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 
@@ -72,6 +83,7 @@ function pageCopy(
 
 export default function StockBalancesPage() {
   const t = useT();
+  const { message } = App.useApp();
   const [page, setPage] = useState(1);
   const router = useRouter();
   const pathname = usePathname();
@@ -82,6 +94,12 @@ export default function StockBalancesPage() {
     () => resolveView(searchParams.get("view")),
     [searchParams],
   );
+  const [exporting, setExporting] = useState<ReportExportFormat | null>(null);
+  const screenCode = isFgInventoryScope(searchParams)
+    ? "FG_STOCK_BALANCES"
+    : "STOCK_BALANCES";
+  const canExport =
+    !isMatrixPermissionMode() || hasPermission(`${screenCode}.EXPORT`);
 
   const [draft, setDraft] = useState<{
     warehouseId?: string;
@@ -385,6 +403,42 @@ export default function StockBalancesPage() {
     setPage(1);
   };
 
+  const handleExport = async (format: ReportExportFormat) => {
+    setExporting(format);
+    try {
+      const [
+        { downloadTabularReport },
+        {
+          resolveInventoryScopeTag,
+          toStockBalancesByItemSheet,
+          toStockBalancesDetailSheet,
+        },
+      ] = await Promise.all([
+        import("@/utils/downloadTabularReport"),
+        import("@/utils/inventoryExportSheets"),
+      ]);
+      const scopeTag = resolveInventoryScopeTag(scopeFilter.isFinishedGood);
+      const meta = filterHint ? [`ตัวกรอง: ${filterHint}`] : [];
+      const sheet =
+        activeView === "detail"
+          ? toStockBalancesDetailSheet(detailRows, {
+              title: copy.title,
+              scopeTag,
+              meta,
+            })
+          : toStockBalancesByItemSheet(byItemRows, {
+              title: copy.title,
+              scopeTag,
+              meta,
+            });
+      await downloadTabularReport(format, sheet);
+    } catch {
+      message.error(t("ดาวน์โหลดรายงานไม่สำเร็จ"));
+    } finally {
+      setExporting(null);
+    }
+  };
+
   const filterBar = (
     <FilterCard onSearch={handleSearch} onClear={handleClear} loading={isFetching}>
       <FilterField label={t("คลัง")}>
@@ -448,7 +502,18 @@ export default function StockBalancesPage() {
   return (
     <MasterPageGate>
       <section className={styles.page}>
-        <PageHeader eyebrow={copy.eyebrow} title={copy.title} subtitle={copy.subtitle} />
+        <PageHeader
+          eyebrow={copy.eyebrow}
+          title={copy.title}
+          subtitle={copy.subtitle}
+          actions={
+            <ReportExportButtons
+              canExport={canExport}
+              downloading={exporting}
+              onExport={(format) => void handleExport(format)}
+            />
+          }
+        />
 
         {pageError ? (
           <Alert

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Alert,
+  App,
   Button,
   DatePicker,
   Input,
@@ -22,7 +23,14 @@ import dayjs, { type Dayjs } from "dayjs";
 
 import FilterCard, { FilterField } from "@/components/common/FilterCard";
 import MasterPageGate from "@/components/common/MasterPageGate";
+import ReportExportButtons, {
+  type ReportExportFormat,
+} from "@/components/reports/ReportExportButtons";
 import { tNow, useT } from "@/lib/i18n/useT";
+import {
+  hasPermission,
+  isMatrixPermissionMode,
+} from "@/lib/auth/permissions-access";
 import LotQcModal from "./LotQcModal";
 import { useInventoryLotsQuery } from "@/hooks/inventory/useInventoryQueries";
 import { useWarehousesQuery } from "@/hooks/warehouses/useWarehousesQuery";
@@ -35,7 +43,11 @@ import type {
 import {
   LOT_EXPIRY_STATUS_LABEL,
 } from "@/types/inventory";
-import { getInventoryPageScope, inventoryScopeApiFilter } from "./inventory-page-copy";
+import {
+  getInventoryPageScope,
+  inventoryScopeApiFilter,
+  isFgInventoryScope,
+} from "./inventory-page-copy";
 import styles from "./InventoryLotsPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 
@@ -150,10 +162,17 @@ function pageCopy(
 
 export default function InventoryLotsPage() {
   const t = useT();
+  const { message } = App.useApp();
   const [page, setPage] = useState(1);
   const searchParams = useSearchParams();
   const scopeFilter = inventoryScopeApiFilter(searchParams);
   const copy = pageCopy(searchParams, scopeFilter.itemCategoryCode);
+  const [exporting, setExporting] = useState<ReportExportFormat | null>(null);
+  const screenCode = isFgInventoryScope(searchParams)
+    ? "FG_INVENTORY_LOTS"
+    : "INVENTORY_LOTS";
+  const canExport =
+    !isMatrixPermissionMode() || hasPermission(`${screenCode}.EXPORT`);
 
   const [draft, setDraft] = useState<{
     warehouseId?: string;
@@ -474,10 +493,45 @@ export default function InventoryLotsPage() {
     setPage(1);
   };
 
+  const handleExport = async (format: ReportExportFormat) => {
+    setExporting(format);
+    try {
+      const [
+        { downloadTabularReport },
+        { resolveInventoryScopeTag, toInventoryLotsSheet },
+      ] = await Promise.all([
+        import("@/utils/downloadTabularReport"),
+        import("@/utils/inventoryExportSheets"),
+      ]);
+      const scopeTag = resolveInventoryScopeTag(scopeFilter.isFinishedGood);
+      const sheet = toInventoryLotsSheet(rows, {
+        title: copy.title,
+        scopeTag,
+        meta: filterHint ? [`ตัวกรอง: ${filterHint}`] : [],
+      });
+      await downloadTabularReport(format, sheet);
+    } catch {
+      message.error(t("ดาวน์โหลดรายงานไม่สำเร็จ"));
+    } finally {
+      setExporting(null);
+    }
+  };
+
   return (
     <MasterPageGate isLoading={lotsQuery.isLoading}>
       <section className={styles.page}>
-        <PageHeader eyebrow={copy.eyebrow} title={copy.title} subtitle={copy.subtitle} />
+        <PageHeader
+          eyebrow={copy.eyebrow}
+          title={copy.title}
+          subtitle={copy.subtitle}
+          actions={
+            <ReportExportButtons
+              canExport={canExport}
+              downloading={exporting}
+              onExport={(format) => void handleExport(format)}
+            />
+          }
+        />
 
         {pageError ? (
           <Alert
