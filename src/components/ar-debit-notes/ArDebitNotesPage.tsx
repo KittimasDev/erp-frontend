@@ -133,7 +133,7 @@ export default function ArDebitNotesPage() {
       <Modal
         open={open}
         title={t("สร้างใบเพิ่มหนี้")}
-        okText={t("สร้างใบเพิ่มหนี้ (ร่าง)")}
+        okText={t("สร้างใบเพิ่มหนี้")}
         cancelText={t("ยกเลิก")}
         confirmLoading={createMutation.isPending}
         mask={{ closable: false }}
