@@ -196,6 +196,15 @@ function styles(pageWidth: number, pageHeight: number, tableWidth: number) {
         color: #6b7280;
       }
       .tr-metaline { margin-top: 3px; font-size: 12px; line-height: 1.5; }
+      .tr-metagrid { margin-top: 6px; display: flex; align-items: stretch; }
+      .tr-metagrid .tr-metacol { flex: 0 0 auto; min-width: 0; }
+      .tr-metagrid .tr-metacol + .tr-metacol {
+        flex: 1 1 0;
+        margin-left: 28px;
+        padding-left: 28px;
+        border-left: 1.5px solid #c9ced6;
+      }
+      .tr-metagrid .tr-metaline { margin-top: 0; }
       .tr-metaline b { font-weight: 700; margin-right: 4px; }
       .tr-notes {
         flex: 0 0 auto;
@@ -205,11 +214,11 @@ function styles(pageWidth: number, pageHeight: number, tableWidth: number) {
         font-size: 9px;
         line-height: 1.5;
         color: #374151;
-        display: flex;
-        gap: 10px;
+        display: block;
       }
       .tr-notes b { font-weight: 700; white-space: nowrap; }
-      .tr-notes ul { margin: 0; padding-left: 14px; }
+      .tr-note { display: flex; gap: 6px; padding-left: 4px; }
+      .tr-note span:first-child { flex: 0 0 auto; }
       .tr-meta {
         margin-top: 3px;
         display: flex;
@@ -349,6 +358,31 @@ function styles(pageWidth: number, pageHeight: number, tableWidth: number) {
       .tr-table tr.sub td.first { box-shadow: inset 2px 0 0 #c3d49b; }
       .tr-table tr.sub td.lead { padding-left: 13px; }
 
+      /* หัวกลุ่มแบบแถบสี (pdfGroup) — ป้ายใหญ่ ตัวเลขหนา เว้นระยะด้านบนด้วยเส้นขาวหนา */
+      .tr-table tr.card td {
+        background: #eef4e4;
+        border: 0;
+        border-top: 8px solid #fff;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 6px 6px;
+        vertical-align: middle;
+        color: #1f2430;
+      }
+      .tr-table tr.card td.first { box-shadow: none; text-align: center; }
+      .tr-table tr.card td.num { font-size: 10.5px; font-weight: 700; padding: 6px 4px; }
+      .tr-table tr.card td.glabel { font-size: 12.5px; }
+      .tr-chev {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        border-right: 1.6px solid #1f2430;
+        border-bottom: 1.6px solid #1f2430;
+        transform: rotate(45deg);
+        margin-top: -3px;
+      }
+      .tr-chev.right { transform: rotate(-45deg); margin-top: 0; }
+
       .tr-table td.neg,
       .tr-table tr.detail td.neg { color: #d4380d; }
       .tr-table .code { font-weight: 600; color: #1f2430; }
@@ -408,31 +442,59 @@ function buildParts(report: TabularReport, tableWidth: number): PageParts {
       return `<th${align ? ` class="${align}"` : ""}>${escapeHtml(col.header)}</th>`;
     })
     .join("");
-  const rows = report.rows.map(
-    (row, index) =>
-      `<tr class="${rowClass(index)}">${columns
-        .map((col, colIndex) =>
-          cellHtml(row, col, colIndex === lead, colIndex === 0),
-        )
-        .join("")}</tr>`,
+  const pg = report.pdfGroup;
+  const firstNumeric = columns.findIndex((c) => c.numeric);
+  const expandable = new Set(pg?.expandable ?? []);
+  const collapsedRows = new Set(pg?.collapsed ?? []);
+  const cardRow = (row: string[], index: number) => {
+    const label = (pg?.labelCells ?? [])
+      .map((i) => row[i] ?? "")
+      .filter((v) => v.trim() !== "")
+      .join(" ");
+    const chev = expandable.has(index)
+      ? `<span class="tr-chev${collapsedRows.has(index) ? " right" : ""}"></span>`
+      : "";
+    const span = Math.max(firstNumeric - 1, 1);
+    const rest = columns
+      .slice(firstNumeric)
+      .map((col) => cellHtml(row, col, false, false))
+      .join("");
+    return `<tr class="group card"><td class="first">${chev}</td><td class="glabel" colspan="${span}">${escapeHtml(label)}</td>${rest}</tr>`;
+  };
+  const rows = report.rows.map((row, index) =>
+    pg && groupRows.has(index) && firstNumeric > 1
+      ? cardRow(row, index)
+      : `<tr class="${rowClass(index)}">${columns
+          .map((col, colIndex) =>
+            cellHtml(row, col, colIndex === lead, colIndex === 0),
+          )
+          .join("")}</tr>`,
   );
   /* เงื่อนไขรายงานเป็นป้ายแยกชิ้น — เดิมต่อกันเป็นประโยคยาวคั่นด้วย " · " */
   const metaChips = (report.meta ?? [])
     .map((item) => `<span class="tr-chip">${escapeHtml(item)}</span>`)
     .join("");
   const brand = escapeHtml(companyBrandName() ?? "");
-  const plainMeta = (report.meta ?? [])
-    .map((item) => {
+  const metaLine = (item: string) => {
       const at = item.indexOf(":");
       return at > 0
         ? `<div class="tr-metaline"><b>${escapeHtml(item.slice(0, at).trim())} :</b>${escapeHtml(item.slice(at + 1).trim())}</div>`
         : `<div class="tr-metaline">${escapeHtml(item)}</div>`;
-    })
-    .join("");
+  };
+  const plainMeta = report.metaRight?.length
+    ? `<div class="tr-metagrid"><div class="tr-metacol">${(report.meta ?? [])
+        .map(metaLine)
+        .join("")}</div><div class="tr-metacol">${report.metaRight
+        .map(metaLine)
+        .join("")}</div></div>`
+    : (report.meta ?? []).map(metaLine).join("");
   const notesHtml = report.notes?.length
-    ? `<div class="tr-notes"><b>หมายเหตุ :</b><ul>${report.notes
-        .map((note) => `<li>${escapeHtml(note)}</li>`)
-        .join("")}</ul></div>`
+    ? `<div class="tr-notes"><b>หมายเหตุ :</b>${report.notes
+        .map(
+          (note, i) =>
+            `<div class="tr-note"><span>${i + 1}.</span><span>${escapeHtml(note)}</span></div>`,
+        )
+        .join("")}</div>`
     : "";
 
   return {
@@ -559,7 +621,37 @@ async function addInvisibleTextLayer(ctx: {
   }
 }
 
-export async function openTabularReportPdf(report: TabularReport) {
+/** ตัดแถวรายละเอียดของกลุ่มที่ยุบอยู่ออก แล้วเลื่อน index ของแถวกลุ่มให้ตรง */
+function applyCollapsedGroups(report: TabularReport): TabularReport {
+  const collapsed = new Set(report.pdfGroup?.collapsed ?? []);
+  if (!report.pdfGroup || collapsed.size === 0) return report;
+  const groupSet = new Set(report.groupRows ?? []);
+  const rows: string[][] = [];
+  const map = new Map<number, number>();
+  let skipping = false;
+  report.rows.forEach((row, index) => {
+    if (groupSet.has(index)) skipping = collapsed.has(index);
+    else if (skipping) return;
+    map.set(index, rows.length);
+    rows.push(row);
+  });
+  const remap = (list?: number[]) =>
+    (list ?? []).filter((i) => map.has(i)).map((i) => map.get(i)!);
+  return {
+    ...report,
+    rows,
+    groupRows: remap(report.groupRows),
+    subGroupRows: remap(report.subGroupRows),
+    pdfGroup: {
+      ...report.pdfGroup,
+      expandable: remap(report.pdfGroup.expandable),
+      collapsed: remap(report.pdfGroup.collapsed),
+    },
+  };
+}
+
+export async function openTabularReportPdf(rawReport: TabularReport) {
+  const report = applyCollapsedGroups(rawReport);
   /*
     ต้องโหลดก่อนสร้าง HTML — companyHeaderHtml() อ่านจาก snapshot ที่ตัวนี้เติมให้
     ถ้าไม่เรียก หัวจดหมายจะว่างเปล่าแบบไม่มี error (เหมือน PDF ใบอื่นในระบบ)

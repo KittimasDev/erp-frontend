@@ -44,6 +44,18 @@ export type TabularReport = {
   excelColumns?: TabularExcelColumn[];
   /** true = PDF แสดง meta เป็นข้อความธรรมดา "ชื่อ : ค่า" (ไม่ใช้ป้าย/Badge) */
   plainMeta?: boolean;
+  /** plainMeta: รายการฝั่งขวา (แยกเป็นสองคอลัมน์มีเส้นกั้นแนวตั้ง) — ไม่ส่ง = คอลัมน์เดียว */
+  metaRight?: string[];
+  /**
+   * PDF: แถวหัวกลุ่มแบบแถบสี — ป้ายกลุ่ม (รวมจาก labelCells) กินหลายคอลัมน์ก่อนช่องตัวเลข
+   * expandable = แถวหัวกลุ่มที่มีลูกศร (ยุบอยู่ → ">" และไม่พิมพ์แถวรายละเอียดของกลุ่มนั้น)
+   * ใช้เฉพาะ PDF — Excel/CSV ยังได้ครบทุกแถว
+   */
+  pdfGroup?: {
+    labelCells: number[];
+    expandable?: number[];
+    collapsed?: number[];
+  };
   /** หมายเหตุท้ายรายงาน — PDF วางด้านล่างสุดของกระดาษ · Excel/CSV ต่อท้ายตาราง */
   notes?: string[];
 };
@@ -65,11 +77,12 @@ export function downloadBlob(filename: string, blob: Blob) {
 }
 
 function downloadCsv(report: TabularReport) {
-  const metaLines = report.meta?.length
+  const allMeta = [...(report.meta ?? []), ...(report.metaRight ?? [])];
+  const metaLines = allMeta.length
     ? [
         csvCell(report.title),
         ...(report.subtitle ? [csvCell(report.subtitle)] : []),
-        ...report.meta.map(csvCell),
+        ...allMeta.map(csvCell),
         "",
       ]
     : [];
@@ -150,10 +163,11 @@ async function downloadExcel(report: TabularReport) {
     return row;
   };
 
-  if (report.meta?.length || report.subtitle) {
+  const allMeta = [...(report.meta ?? []), ...(report.metaRight ?? [])];
+  if (allMeta.length || report.subtitle) {
     addMergedLine(report.title, { bold: true, size: 14 });
     if (report.subtitle) addMergedLine(report.subtitle, { bold: true, size: 10, color: { argb: "FF6B7280" } });
-    for (const line of report.meta ?? []) {
+    for (const line of allMeta) {
       // บรรทัดยาว (เช่น สรุปยอดตามอายุหนี้) ให้สูงพอกับจำนวนบรรทัดที่ตัด
       const row = addMergedLine(line, { size: 10 });
       const widthHint = Math.max(columnCount * 14, 60);

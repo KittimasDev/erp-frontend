@@ -291,6 +291,14 @@
   color: var(--rp-ink);
 }
 
+/* แถววัดความกว้างคอลัมน์ของ antd (ซ่อนอยู่) ไม่ควรรับ padding ของแถวข้อมูล — ไม่งั้นเกิดช่องว่างใต้หัวตาราง */
+.table :global(.ant-table-tbody > tr.ant-table-measure-row > td) {
+  padding: 0 !important;
+  border-bottom: 0 !important;
+  height: 0;
+}
+
+
 .actionBtn {
   width: 32px;
   height: 32px;

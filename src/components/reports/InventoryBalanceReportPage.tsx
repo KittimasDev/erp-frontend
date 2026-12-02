@@ -13,7 +13,12 @@ import {
   Tag,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import { InboxOutlined, SearchOutlined } from "@ant-design/icons";
+import {
+  InboxOutlined,
+  MinusSquareOutlined,
+  PlusSquareOutlined,
+  SearchOutlined,
+} from "@ant-design/icons";
 import dayjs, { type Dayjs } from "dayjs";
 
 import PageHeader from "@/components/common/PageHeader";
@@ -52,7 +57,6 @@ import {
   formatDate,
   formatDateTime,
   formatQty,
-  sheetMeta,
 } from "./inventoryReportCommon";
 
 const TITLE = "รายงานยอดคงเหลือสินค้าคงคลัง";
@@ -101,6 +105,7 @@ function toSheet(
   totals: InventoryUnitTotal[],
   asOfDate: string,
   filterLines: string[],
+  collapsedKeys: Set<string>,
 ): TabularReport {
   const detail = (row: InventoryBalanceReportRow) => [
     String(row.seq),
@@ -122,6 +127,8 @@ function toSheet(
   );
   const sheetRows: string[][] = [];
   const groupRows: number[] = [];
+  const expandable: number[] = [];
+  const collapsedRows: number[] = [];
   let currentKey = "";
   for (const row of rows) {
     const key = `${row.itemCode}|${row.unitCode}`;
@@ -129,6 +136,8 @@ function toSheet(
       currentKey = key;
       const group = groupByKey.get(key);
       groupRows.push(sheetRows.length);
+      expandable.push(sheetRows.length);
+      if (collapsedKeys.has(key)) collapsedRows.push(sheetRows.length);
       sheetRows.push([
         "",
         "",
@@ -170,7 +179,15 @@ function toSheet(
     subtitle: "Inventory Balance Report",
     filename: `inventory-balance-${asOfDate}`,
     plainMeta: true,
-    meta: sheetMeta([`วันที่ข้อมูล: ${formatDate(asOfDate)}`, ...filterLines]),
+    meta: [
+      `วันที่ข้อมูล: ${formatDate(asOfDate)}`,
+      "จำนวนคงเหลือ (On Hand): แสดงค่าติดลบได้ตามข้อมูลต้นทาง",
+    ],
+    metaRight: [
+      `วันที่ออกรายงาน: ${dayjs().format("DD/MM/BBBB HH:mm")}`,
+      ...filterLines,
+    ],
+    pdfGroup: { labelCells: [3, 4], expandable, collapsed: collapsedRows },
     notes: [HISTORICAL_STATE_NOTE, RESERVED_ESTIMATE_NOTE],
     headers: EXPORT_HEADERS,
     rows: sheetRows,
@@ -188,9 +205,13 @@ function toSheet(
   };
 }
 
-type DisplayRow = InventoryBalanceReportRow & { key: string; isGroup?: boolean };
+type DisplayRow = InventoryBalanceReportRow & {
+  key: string;
+  isGroup?: boolean;
+  children?: DisplayRow[];
+};
 
-/** แทรกแถวหัวกลุ่ม (ยอดรวมต่อสินค้าทุกหน้า) ก่อนแถวแรกของแต่ละสินค้าในหน้านี้ */
+/** แถวหัวกลุ่ม (ยอดรวมต่อสินค้าทุกหน้า) พร้อมแถวราย คลัง × Lot เป็น children */
 function withGroupRows(
   rows: InventoryBalanceReportRow[],
   groups: AvailableFgGroup[],
@@ -199,13 +220,14 @@ function withGroupRows(
     groups.map((g) => [`${g.itemCode}|${g.unitCode}`, g]),
   );
   const out: DisplayRow[] = [];
+  let current: DisplayRow | null = null;
   let currentKey = "";
   for (const row of rows) {
     const key = `${row.itemCode}|${row.unitCode}`;
-    if (key !== currentKey) {
+    if (!current || key !== currentKey) {
       currentKey = key;
       const group = groupByKey.get(key);
-      out.push({
+      current = {
         ...row,
         key: `group-${key}-${row.seq}`,
         isGroup: true,
@@ -221,9 +243,11 @@ function withGroupRows(
         quantityReserved: group?.quantityReserved ?? "0",
         quantityAvailable: group?.quantityAvailable ?? "0",
         lastMovementAt: null,
-      });
+        children: [],
+      };
+      out.push(current);
     }
-    out.push({ ...row, key: `row-${row.seq}` });
+    current.children!.push({ ...row, key: `row-${row.seq}` });
   }
   return out;
 }
@@ -264,6 +288,10 @@ export default function InventoryBalanceReportPage() {
     () => withGroupRows(data?.items ?? [], data?.groups ?? []),
     [data],
   );
+  // กลุ่มที่ยุบอยู่ — ยุบแล้วเหลือแต่แถวหัวกลุ่ม (ยอดรวม) · ไอคอน + / − เป็นของ antd เหมือนรายงานอื่น
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
+  const groupKeys = useMemo(() => tableRows.map((r) => r.key), [tableRows]);
+  const expandedRowKeys = groupKeys.filter((k) => !collapsed.has(k));
   const total = data?.total ?? 0;
   const asOfDate = data?.asOfDate || applied.asOfDate || "";
 
@@ -403,6 +431,11 @@ export default function InventoryBalanceReportPage() {
           exported.data.totals,
           exported.data.asOfDate || applied.asOfDate || "",
           filterSummary(),
+          new Set(
+            tableRows
+              .filter((r) => collapsed.has(r.key))
+              .map((r) => `${r.itemCode}|${r.unitCode}`),
+          ),
         ),
       );
     } catch {
@@ -569,6 +602,22 @@ export default function InventoryBalanceReportPage() {
             {t("พบทั้งหมด")} <strong>{total.toLocaleString("th-TH")}</strong>{" "}
             {t("รายการ")}
           </div>
+          <div className={styles.toolbarActions}>
+            <Button
+              icon={<PlusSquareOutlined />}
+              disabled={expandedRowKeys.length === groupKeys.length}
+              onClick={() => setCollapsed(new Set())}
+            >
+              {t("ขยายทั้งหมด")}
+            </Button>
+            <Button
+              icon={<MinusSquareOutlined />}
+              disabled={expandedRowKeys.length === 0}
+              onClick={() => setCollapsed(new Set(groupKeys))}
+            >
+              {t("ยุบทั้งหมด")}
+            </Button>
+          </div>
         </div>
         <Table<DisplayRow>
           rowKey="key"
@@ -579,6 +628,18 @@ export default function InventoryBalanceReportPage() {
           pagination={false}
           className={styles.table}
           scroll={{ x: 1700 }}
+          expandable={{
+            expandedRowKeys,
+            expandRowByClick: true,
+            onExpand: (expanded, row) => {
+              setCollapsed((prev) => {
+                const next = new Set(prev);
+                if (expanded) next.delete(row.key);
+                else next.add(row.key);
+                return next;
+              });
+            },
+          }}
           locale={{
             emptyText: (
               <div className={styles.emptyState}>
