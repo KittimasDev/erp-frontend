@@ -104,8 +104,8 @@ const PAGE_PAD_TOP = 34;
 const PAGE_PAD_BOTTOM = 36;
 const CONTENT_HEIGHT = PAGE_HEIGHT - PAGE_PAD_TOP - PAGE_PAD_BOTTOM;
 
-/** `.table` กิน margin-top 14px + เส้นขอบบนล่างอีกด้านละ 1px */
-const TABLE_CHROME = 16;
+/** `.table` กิน margin-top 6px + เส้นขอบบนล่างอีกด้านละ 1px */
+const TABLE_CHROME = 8;
 
 /** เผื่อกันฟอนต์ไทยดันความสูงเกินค่าที่วัดได้เศษหนึ่ง */
 const SAFETY = 8;
@@ -116,6 +116,12 @@ const MAX_PAGES = 200;
 function dash(value?: string) {
   const text = value?.trim();
   return text ? text : "—";
+}
+
+/** ตัดคำนำหน้า "ภาษีหัก ณ ที่จ่าย" ออก เหลือแต่อัตรา เพื่อรวมกับ VAT ในบรรทัดเดียว */
+function withholdingShort(label: string) {
+  const text = label.replace(/^ภาษีหัก\s*ณ\s*ที่จ่าย\s*/, "").trim();
+  return text || label;
 }
 
 function infoRow(label: string, value?: string) {
@@ -146,6 +152,7 @@ function headHtml() {
         <div class="doc-title">
           <strong>ใบสั่งขาย</strong>
           <small>SALES ORDER</small>
+          <small>สกุลเงิน: บาท (THB)</small>
         </div>
       </header>`;
 }
@@ -170,8 +177,7 @@ function firstBlockHtml(data: PurchaseOrderPdfData) {
         <section class="info-panel">
           <h2>ข้อมูลลูกค้า</h2>
           <div class="kv">
-            ${infoRow("ลูกค้า", data.vendorName)}
-            ${infoRow("รหัสลูกค้า", data.vendorCode)}
+            ${infoRow("ลูกค้า / รหัส", `${dash(data.vendorName)} / ${dash(data.vendorCode)}`)}
             ${infoRow("เลขผู้เสียภาษี", data.vendorTaxId)}
             ${infoRow("ที่อยู่", data.vendorAddress)}
             ${infoRow("โทรศัพท์", data.vendorPhone)}
@@ -183,12 +189,10 @@ function firstBlockHtml(data: PurchaseOrderPdfData) {
           <div class="kv">
             ${infoRow("เงื่อนไขชำระเงิน", data.paymentTerm)}
             ${infoRow("วิธีชำระเงิน", data.paymentMethodLabel)}
-            ${infoRow("รูปแบบ VAT", data.taxRateLabel)}
-            ${infoRow("ภาษีหัก ณ ที่จ่าย", data.withholdingTaxLabel)}
+            ${infoRow("VAT / หัก ณ ที่จ่าย", `${dash(data.taxRateLabel)} / ${withholdingShort(dash(data.withholdingTaxLabel))}`)}
             ${infoRow("ผู้ติดต่อภายใน", data.createdBy)}
             ${infoRow("เบอร์โทร", data.createdByPhone)}
-            ${infoRow("เลข PO ลูกค้า", data.customerPoNo)}
-            ${infoRow("วันที่เอกสาร PO", data.customerPoDate)}
+            ${infoRow("เลข PO ลูกค้า / วันที่", `${dash(data.customerPoNo)} / ${dash(data.customerPoDate)}`)}
             ${infoRow("อ้างอิง QT", data.quotationNo)}
             ${infoRow("ครบกำหนดชำระ", data.paymentDueDate)}
           </div>
@@ -196,7 +200,6 @@ function firstBlockHtml(data: PurchaseOrderPdfData) {
       </div>
       <div class="section-heading">
         <h2>รายการสินค้า</h2>
-        <span>สกุลเงิน: บาท (THB)</span>
       </div>`;
 }
 
@@ -302,6 +305,7 @@ function chargeRowsHtml(data: PurchaseOrderPdfData) {
 function totalsHtml(data: PurchaseOrderPdfData) {
   return `
       <div class="totals">
+        <h2 class="tot-title">สรุปยอดเงิน</h2>
         <div class="tot-row">
           <div class="k">ยอดรวมก่อนส่วนลด:</div>
           <div class="v">${formatMoney(data.subtotalAmount)}</div>
@@ -334,6 +338,32 @@ ${chargeRowsHtml(data)}
           <div class="k">ยอดสุทธิ</div>
           <div class="v">${formatMoney(data.totalAmount)} บาท</div>
         </div>
+      </div>`;
+}
+
+/** รายการส่งไม่เกิน 4 แถว: กำหนดการจัดส่ง (ซ้าย) คู่กับสรุปยอดเงิน (ขวา) เหมือนใบสั่งขายแบบกระชับ */
+const LOWER_SIDE_BY_SIDE_MAX_ROWS = 4;
+
+function scheduleRowCount(data: PurchaseOrderPdfData) {
+  return activeDeliveryRounds(data).reduce(
+    (sum, round) => sum + round.items.length,
+    0,
+  );
+}
+
+function isSideBySide(data: PurchaseOrderPdfData) {
+  const count = scheduleRowCount(data);
+  return count > 0 && count <= LOWER_SIDE_BY_SIDE_MAX_ROWS;
+}
+
+function lowerHtml(data: PurchaseOrderPdfData) {
+  const rows = activeDeliveryRounds(data).flatMap((round) =>
+    round.items.map((item) => scheduleRowHtml(round, item)),
+  );
+  return `
+      <div class="lower">
+        <section class="delivery">${scheduleSectionHeadHtml()}${scheduleTableHtml(rows)}</section>
+        ${totalsHtml(data)}
       </div>`;
 }
 
@@ -442,7 +472,7 @@ function createStyle() {
         align-items: center;
         gap: 12px;
         border-bottom: 1.5px solid #6ba83f;
-        padding-bottom: 8px;
+        padding-bottom: 5px;
         flex-shrink: 0;
       }
 
@@ -454,9 +484,9 @@ function createStyle() {
       }
 
       .logo {
-        height: 56px;
+        height: 40px;
         width: auto;
-        max-width: 96px;
+        max-width: 80px;
         object-fit: contain;
         display: block;
         flex: 0 0 auto;
@@ -499,7 +529,7 @@ function createStyle() {
 
       .doc-title strong {
         display: block;
-        font-size: 18px;
+        font-size: 16px;
         color: #315e24;
         line-height: 1.15;
       }
@@ -514,19 +544,13 @@ function createStyle() {
       .doc-meta {
         display: grid;
         grid-template-columns: 1.3fr 1fr 1fr;
-        border: 1px solid #d5dce1;
-        border-radius: 5px;
-        overflow: hidden;
+        border-bottom: 1px solid #d5dce1;
         margin-top: 10px;
+        padding-bottom: 8px;
         flex-shrink: 0;
       }
 
-      .meta-cell {
-        padding: 6px 8px;
-        border-right: 1px solid #d5dce1;
-      }
-
-      .meta-cell:last-child { border-right: 0; }
+      .meta-cell { padding: 0 8px 0 0; }
 
       .label {
         color: #66727d;
@@ -536,6 +560,7 @@ function createStyle() {
       }
 
       .meta-cell .value {
+        display: block;
         font-weight: 700;
         font-size: 10px;
         color: #263039;
@@ -563,30 +588,32 @@ function createStyle() {
       .info {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 8px;
-        margin-top: 10px;
+        gap: 10px;
+        margin-top: 12px;
         flex-shrink: 0;
       }
 
+      /* การ์ดมีเส้นขอบเหมือนเทมเพลตอื่น */
       .info-panel {
+        min-width: 0;
         border: 1px solid #d5dce1;
         border-radius: 6px;
-        padding: 8px 9px;
+        padding: 8px 10px 9px;
       }
 
       .info-panel h2,
       .section-heading h2,
       .sched-section-head h2 {
         font-size: 10px;
-        margin: 0 0 6px;
+        margin: 0 0 5px;
         color: #253626;
         font-weight: 700;
       }
 
       .kv {
         display: grid;
-        grid-template-columns: 100px 1fr;
-        gap: 2px 6px;
+        grid-template-columns: 82px 1fr;
+        gap: 3px 6px;
         font-size: 8.5px;
       }
 
@@ -601,7 +628,7 @@ function createStyle() {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin: 12px 0 0;
+        margin: 14px 0 0;
         flex-shrink: 0;
       }
 
@@ -614,7 +641,7 @@ function createStyle() {
 
       .table {
         width: 100%;
-        margin-top: 14px;
+        margin-top: 8px;
         border: 1px solid #D8DCE0;
         border-radius: 5px;
         overflow: hidden;
@@ -635,14 +662,14 @@ function createStyle() {
 
       .thead {
         background: #edf0ee;
-        min-height: 26px;
+        min-height: 20px;
         font-size: 7.6px;
         color: #35413b;
         font-weight: 700;
       }
 
       .tbody {
-        min-height: 24px;
+        min-height: 18px;
         font-size: 8px;
         color: #263039;
         border-top: 1px solid #d5dce1;
@@ -651,11 +678,11 @@ function createStyle() {
       .code { font-size: 7.5px; color: #66727d; }
 
       .cell {
-        padding: 8px 7px;
+        padding: 5px 6px;
       }
 
       .thead .cell {
-        padding: 10px 4px 9px;
+        padding: 5px 4px;
         white-space: nowrap;
       }
 
@@ -666,14 +693,14 @@ function createStyle() {
       }
 
       .sched-section-head {
-        margin-top: 12px;
+        margin-top: 14px;
         flex-shrink: 0;
       }
 
       .sched-section-head h2 { margin: 0; }
 
       .table.schedule-table {
-        margin-top: 6px;
+        margin-top: 4px;
       }
 
       .tr.sched {
@@ -683,17 +710,39 @@ function createStyle() {
       .totals {
         width: 229px;
         margin-left: auto;
-        margin-top: 20px;
-        border: 1px solid #D8DCE0;
-        border-radius: 5px;
-        padding: 10px 8px 9px;
+        margin-top: 8px;
         flex-shrink: 0;
+      }
+
+      .tot-title {
+        font-size: 10px;
+        margin: 0 0 3px;
+        color: #253626;
+        font-weight: 700;
+      }
+
+      /* กำหนดการจัดส่ง (ซ้าย) + สรุปยอดเงิน (ขวา) */
+      .lower {
+        display: grid;
+        grid-template-columns: 1.65fr 1fr;
+        gap: 12px;
+        align-items: start;
+        margin-top: 8px;
+        flex-shrink: 0;
+      }
+
+      .lower .delivery { min-width: 0; }
+      .lower .sched-section-head { margin-top: 0; }
+      .lower .totals {
+        width: auto;
+        margin: 0;
+        min-width: 0;
       }
 
       .tot-row {
         display: grid;
-        grid-template-columns: 1fr 78px;
-        min-height: 18px;
+        grid-template-columns: 1fr 70px;
+        min-height: 15px;
         align-items: center;
         font-size: 7.5px;
         line-height: 1;
@@ -715,11 +764,11 @@ function createStyle() {
       }
 
       .grand {
-        margin: 4px -4px -2px;
+        margin: 4px 0 0;
         background: #f1f7ed;
         color: #315e24;
         border-radius: 4px;
-        padding: 5px 4px;
+        padding: 3px 4px 8px;
         font-size: 10px;
         font-weight: 800;
       }
@@ -733,7 +782,7 @@ function createStyle() {
       .note-rule {
         height: 1px;
         background: #D8DCE0;
-        margin: 14px 0;
+        margin: 8px 0;
         flex-shrink: 0;
       }
 
@@ -839,7 +888,7 @@ function createStyle() {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: 12px;
-        margin-top: 18px;
+        margin-top: 12px;
         text-align: center;
       }
 
@@ -900,6 +949,7 @@ type Metrics = {
   thead: number;
   rows: number[];
   totals: number;
+  lower: number;
   noteHead: number;
   paragraphs: number[];
   pageEnd: number;
@@ -980,6 +1030,7 @@ function buildProbe(data: PurchaseOrderPdfData, chunks: string[]): Probe {
       <div class="table" id="po-probe-table">
         ${theadHtml()}${data.items.map(rowHtml).join("")}
       </div>
+      ${isSideBySide(data) ? `${mark(8)}${lowerHtml(data)}${mark(9)}` : ""}
       <div id="po-probe-notes">
         ${chunks.map((html) => noteChunkHtml(html)).join("")}
       </div>
@@ -1023,6 +1074,7 @@ function buildProbe(data: PurchaseOrderPdfData, chunks: string[]): Probe {
       first: span(1, 2),
       cont: span(2, 3),
       totals: span(3, 4),
+      lower: isSideBySide(data) ? span(8, 9) : 0,
       noteHead: span(4, 5),
       pageEnd: span(5, 6),
       foot: span(6, 7),
@@ -1030,7 +1082,7 @@ function buildProbe(data: PurchaseOrderPdfData, chunks: string[]): Probe {
       rows: Array.from(table.querySelectorAll(".tr.tbody")).map(height),
       paragraphs: Array.from(notes.children).map(height),
       noteLine,
-      schedSection: schedHead ? height(schedHead) + 12 : 0,
+      schedSection: schedHead ? height(schedHead) + 8 : 0,
       schedRoundHeads: [],
       schedThead: schedTable
         ? height(schedTable.querySelector(".tr.thead")!)
@@ -1111,55 +1163,65 @@ function buildPages(
     page.used += rowHeight;
   }
 
-  // 2) ยอดรวม — ยกทั้งก้อน ห้ามตัดครึ่ง
-  if (page.used > 0 && m.totals > free()) {
-    nextPage();
-  }
-  page.tail.push(totalsHtml(data));
-  page.used += m.totals;
-
+  // 2) ยอดรวม + กำหนดการจัดส่ง
+  //    รายการส่ง ≤ 4 แถว: วางคู่กันเป็นก้อนเดียว (ยกทั้งก้อน)
+  //    มากกว่านั้น: กำหนดการจัดส่งเต็มความกว้างก่อน แล้วยอดรวมชิดขวาตามหลัง
   const rounds = activeDeliveryRounds(data);
-  if (rounds.length) {
-    let openSchedRows: string[] = [];
-    let schedRowIndex = 0;
-
-    const flushScheduleTable = () => {
-      if (!openSchedRows.length) {
-        return;
-      }
-      page.tail.push(scheduleTableHtml(openSchedRows));
-      openSchedRows = [];
-    };
-
-    const nextSchedulePage = () => {
-      flushScheduleTable();
+  if (isSideBySide(data)) {
+    if (page.used > 0 && m.lower > free()) {
       nextPage();
-    };
-
-    if (page.used > 0 && m.schedSection > free()) {
-      nextSchedulePage();
     }
-    page.tail.push(scheduleSectionHeadHtml());
-    page.used += m.schedSection;
+    page.tail.push(lowerHtml(data));
+    page.used += m.lower;
+  } else {
+    if (rounds.length) {
+      let openSchedRows: string[] = [];
+      let schedRowIndex = 0;
 
-    for (const round of rounds) {
-      for (const item of round.items) {
-        const rowHeight = m.schedRows[schedRowIndex] ?? 0;
-        const tableCost = openSchedRows.length
-          ? 0
-          : m.schedThead + TABLE_CHROME;
-        if (page.used > 0 && tableCost + rowHeight > free()) {
-          nextSchedulePage();
-        }
+      const flushScheduleTable = () => {
         if (!openSchedRows.length) {
-          page.used += m.schedThead + TABLE_CHROME;
+          return;
         }
-        openSchedRows.push(scheduleRowHtml(round, item));
-        page.used += rowHeight;
-        schedRowIndex += 1;
+        page.tail.push(scheduleTableHtml(openSchedRows));
+        openSchedRows = [];
+      };
+
+      const nextSchedulePage = () => {
+        flushScheduleTable();
+        nextPage();
+      };
+
+      if (page.used > 0 && m.schedSection > free()) {
+        nextSchedulePage();
       }
+      page.tail.push(scheduleSectionHeadHtml());
+      page.used += m.schedSection;
+
+      for (const round of rounds) {
+        for (const item of round.items) {
+          const rowHeight = m.schedRows[schedRowIndex] ?? 0;
+          const tableCost = openSchedRows.length
+            ? 0
+            : m.schedThead + TABLE_CHROME;
+          if (page.used > 0 && tableCost + rowHeight > free()) {
+            nextSchedulePage();
+          }
+          if (!openSchedRows.length) {
+            page.used += m.schedThead + TABLE_CHROME;
+          }
+          openSchedRows.push(scheduleRowHtml(round, item));
+          page.used += rowHeight;
+          schedRowIndex += 1;
+        }
+      }
+      flushScheduleTable();
     }
-    flushScheduleTable();
+
+    if (page.used > 0 && m.totals > free()) {
+      nextPage();
+    }
+    page.tail.push(totalsHtml(data));
+    page.used += m.totals;
   }
 
   // 3) หมายเหตุ — หัวข้อต้องมีอย่างน้อยหนึ่งบรรทัดตามหลัง ไม่งั้นยกไปหน้าใหม่
