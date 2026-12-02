@@ -704,6 +704,9 @@ function SalesInvoiceDetailView({ data }: { data: SalesInvoice }) {
                       {formatDate(p.paidAt)}
                     </div>
                   </div>
+                  {/* ใบลดหนี้/ใบเพิ่มหนี้ไม่ใช่การรับชำระจริง — ไม่มีใบรับชำระ ดูเลขเอกสารที่ช่อง «อ้างอิง» */}
+                  {p.paymentMethod !== "CREDIT_NOTE" &&
+                  p.paymentMethod !== "DEBIT_NOTE" ? (
                   <div className={styles.metaItem}>
                     <span className={styles.metaLabel}>{t("เลขที่ใบรับชำระ")}</span>
                     <div className={styles.metaValue}>
@@ -716,6 +719,7 @@ function SalesInvoiceDetailView({ data }: { data: SalesInvoice }) {
                       )}
                     </div>
                   </div>
+                  ) : null}
                   <div className={styles.metaItem}>
                     <span className={styles.metaLabel}>{t("อ้างอิง")}</span>
                     <div className={styles.metaValue}>
