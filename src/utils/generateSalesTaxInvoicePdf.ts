@@ -1,3 +1,5 @@
+import dayjs from "dayjs";
+
 import { vatAmountLabel } from "@/lib/money/vat-totals";
 import type { SalesTaxInvoice } from "@/types/sales-tax-invoices";
 import { advanceDeductionTotalLines } from "@/utils/advance-deduction-totals";
@@ -34,7 +36,8 @@ export async function generateSalesTaxInvoicePdf(doc: SalesTaxInvoice) {
     titleTh: "ใบกำกับภาษี",
     titleEn: "TAX INVOICE",
     docNo: doc.taxInvoiceNo,
-    docDate: doc.taxInvoiceDate,
+    // พ.ศ. รูปแบบ DD/MM/BBBB เดียวกับเอกสาร ERP อื่น (ปีใน PDF ต้องไม่เป็น ค.ศ.) — ค่าวันที่จริงไม่เปลี่ยน
+    docDate: doc.taxInvoiceDate ? dayjs(doc.taxInvoiceDate).format("DD/MM/BBBB") : "",
     infoRows: [
       { label: "ผู้ขาย", value: doc.sellerName },
       { label: "เลขผู้เสียภาษีผู้ขาย", value: doc.sellerTaxId },

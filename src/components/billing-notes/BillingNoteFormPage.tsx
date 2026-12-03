@@ -209,6 +209,7 @@ export default function BillingNoteFormPage({ id }: { id?: string }) {
   const [addOpen, setAddOpen] = useState(false);
 
   const total = round2(rows.reduce((s, r) => s + (amountOf(r) || 0), 0));
+  const queued = detail?.queuedPvAmount ?? 0;
   const issued = detail?.issuedPvAmount ?? 0;
   const invalid = (r: Row) => !(amountOf(r) > 0) || amountOf(r) > r.billable + 0.004;
 
@@ -402,8 +403,9 @@ export default function BillingNoteFormPage({ id }: { id?: string }) {
       <Card title={t("สรุปยอด")}>
         <Descriptions column={{ xs: 1, md: 3 }} bordered size="small">
           <Descriptions.Item label={t("ยอดวางบิลรวม")}>{money.format(total)}</Descriptions.Item>
+          <Descriptions.Item label={t("ยอดส่งเข้าคิวแล้ว")}>{money.format(queued)}</Descriptions.Item>
           <Descriptions.Item label={t("ยอดออก PV แล้ว")}>{money.format(issued)}</Descriptions.Item>
-          <Descriptions.Item label={t("ยอดที่ออก PV เพิ่มได้")}>{money.format(Math.max(total - issued, 0))}</Descriptions.Item>
+          <Descriptions.Item label={t("ยอดที่ส่งเข้าคิวเพิ่มได้")}>{money.format(Math.max(total - queued, 0))}</Descriptions.Item>
         </Descriptions>
         <Typography.Text type="secondary" style={{ display: "block", marginTop: 8 }}>
           {t("ออกใบสำคัญจ่ายได้หลังยืนยันใบวางบิล (จากหน้ารายละเอียด)")}

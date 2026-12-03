@@ -135,7 +135,7 @@ export default function DispatchOrdersListPage() {
             <label>{t("เลขที่")}</label>
             <Input
               allowClear
-              placeholder="DO-..."
+              placeholder="DP-..."
               value={dispatchNo}
               onChange={(e) => setDispatchNo(e.target.value)}
               onPressEnter={applyFilters}

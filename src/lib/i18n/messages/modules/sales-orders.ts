@@ -157,8 +157,8 @@ export const EN_SALES_ORDERS: Record<string, string> = {
   "มีใบเบิกสินค้าแล้ว — กดเปิดใบเบิกเพื่อดำเนินการต่อ": "A picking list exists — open it to continue",
   "ขั้นตอนตรวจสต๊อกเสร็จแล้ว — สร้างใบเบิกสินค้าเพื่อไปขั้นถัดไป":
     "Stock verification is done — create a picking list to move to the next step",
-  "หน้านี้เป็นรายงานอ่านอย่างเดียว — ขั้นถัดไปคือคลังเปิดใบเบิกสินค้าของรอบที่ถึงกำหนด (ใช้ของที่จองไว้แล้ว ไม่จองซ้ำ)":
-    "This page is a read-only report — next, the warehouse opens the picking list for the round that is due (it uses stock already reserved, with no double reservation)",
+  "หน้านี้เป็นรายงานอ่านอย่างเดียว — ขั้นถัดไปคือคลังเปิดใบเบิกสินค้าของรอบที่ถึงกำหนด (สินค้าที่จองไว้กับ SO แล้วจะถูกนำมาใช้ ส่วนที่ยังไม่ได้จองจะจองตอนสร้างใบเบิก)":
+    "This page is a read-only report — next, the warehouse opens the picking list for the round that is due (stock already reserved for the SO is used; the rest is reserved when the picking list is created)",
   "มีใบขอผลิตคุมยอดที่ขาดอยู่แล้ว — เปิดใบเบิกไม่ได้จนกว่าของจะเข้าคลัง":
     "A production request already covers the shortage — the picking list cannot be opened until stock arrives",
   "ของไม่พอ — สร้างใบเบิกไม่ได้จนกว่าของจะเข้าคลัง กดไปหน้าใบสั่งขายใบนี้เพื่อออกใบขอผลิต":
@@ -175,7 +175,7 @@ export const EN_SALES_ORDERS: Record<string, string> = {
   "เพื่อไปขั้นถัดไป": "to go to the next step",
   "ตรวจสต๊อกเสร็จแล้ว — กด": "Stock verification is done — click",
   "ขั้นถัดไป: กด": "Next step: click",
-  "— ของจะถูกจองตอนสร้างใบเบิก ไม่ใช่ตอนนี้": "— stock is reserved when the picking list is created, not now",
+  "— สินค้าที่จองไว้กับ SO แล้วจะถูกนำมาใช้ ส่วนที่ยังไม่ได้จองจะจองตอนสร้างใบเบิก": "— stock already reserved for the SO is used; the rest is reserved when the picking list is created",
   "ของพอแล้ว — ขั้นถัดไปเป็นงานของคลัง (เปิดใบเบิกสินค้าของรอบที่ถึงกำหนด)":
     "Stock is sufficient — the next step is the warehouse's job (opening the picking list for the round that is due)",
   "รอผลผลิตเข้าคลัง — กด": "Awaiting production output — click",

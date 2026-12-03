@@ -58,6 +58,8 @@ function creditDueFrom(base: Dayjs | undefined, creditDays: number): Dayjs | und
 
 type LineValues = {
   goodsReceiptItemId?: string;
+  /** รหัสสินค้า (id) — ส่งกลับตอนบันทึกทุกบรรทัดเพื่อให้ AP แสดงรหัส/หน่วยตรงกับ PO/GR */
+  itemId?: string;
   itemCode?: string;
   description?: string;
   quantity?: number;
@@ -224,12 +226,13 @@ export default function ApInvoiceFormPage({ id }: { id?: string }) {
           const g = item.goodsReceiptItemId ? byItem.get(item.goodsReceiptItemId) : undefined;
           return {
             goodsReceiptItemId: item.goodsReceiptItemId ?? undefined,
-            itemCode: item.itemCode ?? undefined,
+            itemId: item.itemId ?? g?.itemId ?? undefined,
+            itemCode: item.itemCode ?? g?.itemCode ?? undefined,
             description: item.description,
             quantity: item.quantity,
             receivedQuantity: g?.receivedQuantity,
             remainingQuantity: g?.remainingQuantity,
-            unitLabel: item.unitLabel ?? undefined,
+            unitLabel: item.unitLabel ?? g?.unitLabel ?? undefined,
             unitPrice: item.unitPrice,
             discountAmount: item.discountAmount ?? 0,
           };
@@ -265,6 +268,7 @@ export default function ApInvoiceFormPage({ id }: { id?: string }) {
       taxRateId: grn.taxRateId,
       items: grn.items.map((item) => ({
         goodsReceiptItemId: item.goodsReceiptItemId,
+        itemId: item.itemId,
         itemCode: item.itemCode,
         description: item.description,
         quantity: item.quantity,
@@ -350,6 +354,7 @@ export default function ApInvoiceFormPage({ id }: { id?: string }) {
     charges: chargeRows.filter((r) => r.amount > 0).map((r) => ({ poChargeId: r.opt.poChargeId, amount: r.amount })),
     items: (isChargeOnly ? [] : values.items).map((line) => ({
       goodsReceiptItemId: line.goodsReceiptItemId,
+      itemId: line.itemId,
       description: (line.description ?? "").trim(),
       quantity: Number(line.quantity),
       unitLabel: line.unitLabel?.trim() || undefined,

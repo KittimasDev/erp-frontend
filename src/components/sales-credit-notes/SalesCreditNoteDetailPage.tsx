@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, App, Button, Card, DatePicker, Descriptions, Input, InputNumber, Select, Space, Table, Typography, Upload } from "antd";
 import type { ColumnsType } from "antd/es/table";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 import dayjs, { type Dayjs } from "dayjs";
 
 import {
@@ -428,7 +429,7 @@ function ReadOnlyNote({ note }: { note: SalesCreditNote }) {
         <Descriptions.Item label={t("ผู้อนุมัติ")}>
           {note.approvedByName || "—"}
           {note.approvedAt
-            ? ` · ${dayjs(note.approvedAt).format("DD/MM/BBBB HH:mm")}`
+            ? ` · ${formatErpDateTime(note.approvedAt)}`
             : ""}
         </Descriptions.Item>
       </Descriptions>

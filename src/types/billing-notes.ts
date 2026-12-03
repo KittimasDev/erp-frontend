@@ -46,6 +46,12 @@ export const BILLING_PV_STATUS_LABEL: Record<string, string> = {
   PARTIAL: "ออก PV บางส่วน",
   ALL: "ออก PV ครบแล้ว",
 };
+/** สถานะการส่งเข้าคิว (แยกจากสถานะออก PV จริง) */
+export const BILLING_QUEUE_PROGRESS_LABEL: Record<string, string> = {
+  NONE: "ยังไม่ส่งเข้าคิว",
+  PARTIAL: "ส่งเข้าคิวบางส่วน",
+  ALL: "ส่งเข้าคิวครบแล้ว",
+};
 export const BILLING_PV_STATUS_COLOR: Record<string, string> = {
   NONE: "default",
   PARTIAL: "gold",
@@ -95,10 +101,14 @@ export type BillingNoteListItem = {
   creditorName: string;
   apCount: number;
   totalAmount: number;
+  /** ยอดที่ออก PV จริงแล้ว (ไม่นับที่ยังรอในคิว) */
   issuedPvAmount: number;
+  /** ยอดที่ส่งเข้าคิวแล้ว (รอสร้าง PV + สร้างแล้ว) */
+  queuedPvAmount: number;
   remainingAmount: number;
   status: BillingNoteStatus;
   pvStatus: BillingPvStatus;
+  queueStatus: BillingPvStatus;
   createdAt: string;
 };
 
@@ -175,9 +185,13 @@ export type BillingNoteDetail = {
   paymentTerm?: string;
   remark?: string;
   totalAmount: number;
+  /** ยอดที่ออก PV จริงแล้ว (ไม่นับที่ยังรอในคิว) */
   issuedPvAmount: number;
+  /** ยอดที่ส่งเข้าคิวแล้ว (รอสร้าง PV + สร้างแล้ว) */
+  queuedPvAmount: number;
   remainingAmount: number;
   pvStatus: BillingPvStatus;
+  queueStatus: BillingPvStatus;
   items: BillingNoteDetailItem[];
   pvs: BillingNotePv[];
   createdByName?: string;

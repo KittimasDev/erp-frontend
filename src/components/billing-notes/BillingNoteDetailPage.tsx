@@ -21,6 +21,7 @@ import {
   BILLING_NOTE_STATUS_COLOR,
   billingNoteStatusLabel,
   BILLING_PV_STATUS_COLOR,
+  BILLING_QUEUE_PROGRESS_LABEL,
   BILLING_PV_STATUS_LABEL,
   billingQueueStatusColor,
   billingQueueStatusLabel,
@@ -258,7 +259,10 @@ export default function BillingNoteDetailPage({ id }: { id: string }) {
           <>
 <Tag color={BILLING_NOTE_STATUS_COLOR[n.status] ?? "default"}>{billingNoteStatusLabel(n.status)}</Tag>
 {isConfirmed ? (
-            <Tag color={BILLING_PV_STATUS_COLOR[n.pvStatus] ?? "default"}>{BILLING_PV_STATUS_LABEL[n.pvStatus] ? tFin(BILLING_PV_STATUS_LABEL[n.pvStatus]) : n.pvStatus}</Tag>
+            <>
+              <Tag color={BILLING_PV_STATUS_COLOR[n.queueStatus] ?? "default"}>{t(BILLING_QUEUE_PROGRESS_LABEL[n.queueStatus] ?? n.queueStatus)}</Tag>
+              <Tag color={BILLING_PV_STATUS_COLOR[n.pvStatus] ?? "default"}>{BILLING_PV_STATUS_LABEL[n.pvStatus] ? tFin(BILLING_PV_STATUS_LABEL[n.pvStatus]) : n.pvStatus}</Tag>
+            </>
           ) : null}
           </>
         }
@@ -290,8 +294,8 @@ export default function BillingNoteDetailPage({ id }: { id: string }) {
               </Popconfirm>
             </>
           ) : null}
-          {isConfirmed && perms.canEdit ? (
-            <Button type="primary" disabled={n.remainingAmount <= 0} onClick={() => setModal("issue")}>
+          {isConfirmed && perms.canEdit && n.remainingAmount > 0 ? (
+            <Button type="primary" onClick={() => setModal("issue")}>
               {t("ออกใบสำคัญจ่าย")}
             </Button>
           ) : null}
@@ -346,8 +350,9 @@ export default function BillingNoteDetailPage({ id }: { id: string }) {
       <Card title={t("สรุปยอด")}>
         <Descriptions column={{ xs: 1, md: 3 }} bordered size="small">
           <Descriptions.Item label={t("ยอดวางบิลรวม")}>{money.format(n.totalAmount)}</Descriptions.Item>
+          <Descriptions.Item label={t("ยอดส่งเข้าคิวแล้ว")}>{money.format(n.queuedPvAmount)}</Descriptions.Item>
           <Descriptions.Item label={t("ยอดออก PV แล้ว")}>{money.format(n.issuedPvAmount)}</Descriptions.Item>
-          <Descriptions.Item label={t("ยอดที่ออก PV เพิ่มได้")}>{money.format(isConfirmed ? n.remainingAmount : 0)}</Descriptions.Item>
+          <Descriptions.Item label={t("ยอดที่ส่งเข้าคิวเพิ่มได้")}>{money.format(isConfirmed ? n.remainingAmount : 0)}</Descriptions.Item>
         </Descriptions>
       </Card>
 

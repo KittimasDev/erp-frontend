@@ -242,6 +242,20 @@ type SalesOrderHeaderDraft = {
   taxRateId?: string;
 };
 
+function headerDraftFromOrder(data: SalesOrder): SalesOrderHeaderDraft {
+  const method = data.paymentMethod as SalesOrderPaymentMethod | undefined;
+  return {
+    contactName: data.contactName ?? data.customer?.contactName ?? "",
+    paymentMethod:
+      method && method in SALES_ORDER_PAYMENT_METHOD_LABEL ? method : undefined,
+    paymentDueDate: data.paymentDueDate ?? "",
+    customerPoDate: data.customerPoDate ?? "",
+    remark: data.remark ?? "",
+    vatMode: resolveVatMode(data.vatMode),
+    taxRateId: data.taxRateId,
+  };
+}
+
 function lineAmount(qty: number, price: number, discount: number) {
   return Math.max(0, Number((qty * price - discount).toFixed(2)));
 }
@@ -619,19 +633,15 @@ export default function SalesOrderDetailPage({ id }: Props) {
     if (!data) {
       return;
     }
-    const method = data.paymentMethod as SalesOrderPaymentMethod | undefined;
-    setHeaderDraft({
-      contactName: data.contactName ?? data.customer?.contactName ?? "",
-      paymentMethod:
-        method && method in SALES_ORDER_PAYMENT_METHOD_LABEL
-          ? method
-          : undefined,
-      paymentDueDate: data.paymentDueDate ?? "",
-      customerPoDate: data.customerPoDate ?? "",
-      remark: data.remark ?? "",
-      vatMode: resolveVatMode(data.vatMode),
-      taxRateId: data.taxRateId,
-    });
+    /*
+      ผู้ใช้กำลังแก้หัวเอกสารค้างอยู่ (baseline ถูกตั้งตอนแตะฟอร์ม) → ห้าม reset ทับ
+      เพราะ refetch จากการบันทึกอย่างอื่น (เช่น เลข PO / แนบไฟล์) หรือ refocus จะทำให้
+      วันที่ PO / หมายเหตุที่พิมพ์ไว้หาย · ล้าง baseline เมื่อบันทึกสำเร็จหรือกดโหลดใหม่
+    */
+    if (headerBaselineVersionRef.current !== null) {
+      return;
+    }
+    setHeaderDraft(headerDraftFromOrder(data));
   }, [
     data,
     data?.id,
@@ -896,8 +906,19 @@ export default function SalesOrderDetailPage({ id }: Props) {
         expectedVersion: data.editVersion,
       },
       {
-        onSuccess: () => {
+        onSuccess: (res) => {
           setPoModalOpen(false);
+          /*
+            การบันทึกเลข PO ของเราเองทำให้ version +1 — ถ้าผู้ใช้แก้หัวเอกสารค้างอยู่
+            ต้องเลื่อน baseline ตามไปด้วย ไม่งั้นกดบันทึกหัวเอกสารต่อแล้วโดน 409 จาก version เก่า
+            เลื่อนเฉพาะกรณีเพิ่มขึ้น 1 พอดี (= เราเองเป็นคนแก้) ถ้ากระโดดมากกว่านั้นแปลว่ามีคนอื่นแก้
+            ปล่อย baseline เดิมไว้ให้ 409 จริงเตือนตามปกติ
+          */
+          const next = res?.data?.editVersion;
+          const base = headerBaselineVersionRef.current;
+          if (typeof next === "number" && base !== null && next === base + 1) {
+            headerBaselineVersionRef.current = next;
+          }
         },
         onError: (error) => {
           promptStaleDocument(error, reloadSalesOrder);
@@ -922,7 +943,8 @@ export default function SalesOrderDetailPage({ id }: Props) {
       void uploadAttachmentMutation
         .mutateAsync({ documentId: data.id, file })
         .then(() => {
-          openCustomerPoModal(data.customerPoNo);
+          // เปิด modal ต่อโดยคงเลข PO ที่พิมพ์ไว้ (อย่า reset กลับเป็นค่าเดิมใน DB)
+          setPoModalOpen(true);
         });
       return false;
     },
@@ -1121,8 +1143,9 @@ export default function SalesOrderDetailPage({ id }: Props) {
         },
       },
       {
-        onSuccess: () => {
+        onSuccess: (res) => {
           headerBaselineVersionRef.current = null;
+          if (res?.data) setHeaderDraft(headerDraftFromOrder(res.data));
           setSelectedPdfVersion("current");
         },
         onError: (error) => promptStaleDocument(error, reloadSalesOrder),

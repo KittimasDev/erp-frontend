@@ -196,7 +196,7 @@ export default function CreateCreditNoteModal({
       if (bad) {
         message.error(
           reasonCode === "GOODS_RETURN"
-            ? t("ระบุจำนวนที่คืนของบรรทัดที่เลือก")
+            ? t("ระบุจำนวนที่คืนของแต่ละรายการสินค้าที่เลือก (จำนวนเฉพาะรายการนั้น ไม่ใช่จำนวนรวมทั้งใบ)")
             : t("ระบุยอดที่ลดของบรรทัดที่เลือก"),
         );
         return;
@@ -372,7 +372,7 @@ export default function CreateCreditNoteModal({
               { title: t("รหัส"), dataIndex: "itemCode", width: 110 },
               { title: t("สินค้า"), dataIndex: "itemName" },
               {
-                title: t("ลดได้สูงสุด"),
+                title: t("ลดได้สูงสุด (ของรายการนี้)"),
                 width: 150,
                 align: "right" as const,
                 render: (_, line) => {
@@ -387,14 +387,15 @@ export default function CreateCreditNoteModal({
                 },
               },
               {
-                title: t("จำนวนที่ลด"),
-                width: 120,
+                title: t("จำนวนที่ลด (ของรายการนี้)"),
+                width: 170,
                 render: (_, line) => (
                   <InputNumber
                     min={0}
                     max={maxQuantity(line, reasonCode === "GOODS_RETURN")}
                     disabled={reasonCode !== "GOODS_RETURN" || billedAcceptedOnly(line)}
                     value={line.quantity}
+                    suffix={line.unitName}
                     style={{ width: "100%" }}
                     onChange={(value) => patchLine(line.salesInvoiceItemId, { quantity: Number(value ?? 0) })}
                   />

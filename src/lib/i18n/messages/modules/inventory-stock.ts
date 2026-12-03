@@ -187,7 +187,7 @@ export const EN_INVENTORY_STOCK: Record<string, string> = {
   "สร้างใบเบิก (DRAFT) แล้วส่งให้หัวหน้าคลังอนุมัติเพื่อตัดสต๊อกจริง": "Create an issue note (DRAFT) and send it to the warehouse supervisor to approve the actual stock deduction",
   "สร้างใบเบิกของ": "Create issue note",
   "ตัดสต๊อกแล้ว": "Stock issued",
-  "เช่น SI-20260721-001": "e.g. SI-20260721-001",
+  "เช่น ISS-20260721-001": "e.g. ISS-20260721-001",
   "ยังไม่มีใบเบิกของ": "No issue notes yet",
   "สร้างใบเบิกใหม่ผ่านปุ่ม “สร้างใบเบิกของ”": "Create a new issue note with the “Create issue note” button",
   "ไม่พบใบเบิกของ": "Issue note not found",

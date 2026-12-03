@@ -21,6 +21,7 @@ import {
   BILLING_NOTE_STATUS_LABEL,
   billingNoteStatusLabel,
   BILLING_PV_STATUS_COLOR,
+  BILLING_QUEUE_PROGRESS_LABEL,
   BILLING_PV_STATUS_LABEL,
   type BillingNoteListItem,
   type BillingNoteQuery,
@@ -239,6 +240,13 @@ export default function BillingNotesPage() {
     { title: t("จำนวน AP"), dataIndex: "apCount", align: "right", width: 100 },
     { title: t("ยอดวางบิล"), dataIndex: "totalAmount", align: "right", width: 130, render: (v: number) => money.format(v) },
     {
+      title: t("ยอดส่งเข้าคิวแล้ว"),
+      dataIndex: "queuedPvAmount",
+      align: "right",
+      width: 140,
+      render: (v: number) => money.format(v),
+    },
+    {
       title: t("ยอดออก PV แล้ว"),
       dataIndex: "issuedPvAmount",
       align: "right",
@@ -251,6 +259,17 @@ export default function BillingNotesPage() {
       dataIndex: "status",
       width: 120,
       render: (v: string) => <Tag color={BILLING_NOTE_STATUS_COLOR[v] ?? "default"}>{billingNoteStatusLabel(v)}</Tag>,
+    },
+    {
+      title: t("สถานะส่งเข้าคิว"),
+      dataIndex: "queueStatus",
+      width: 150,
+      render: (v: string, r) =>
+        r.status === "CANCELLED" ? (
+          "—"
+        ) : (
+          <Tag color={BILLING_PV_STATUS_COLOR[v] ?? "default"}>{t(BILLING_QUEUE_PROGRESS_LABEL[v] ?? v)}</Tag>
+        ),
     },
     {
       title: t("สถานะออก PV"),

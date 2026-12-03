@@ -250,7 +250,7 @@ export default function MaterialIssuesListPage() {
             <label>{t("เลขที่ใบเบิก")}</label>
             <Input
               allowClear
-              placeholder={t("เช่น SI-20260721-001")}
+              placeholder={t("เช่น ISS-20260721-001")}
               value={issueNo}
               onChange={(e) => setIssueNo(e.target.value)}
               onPressEnter={applySearch}
