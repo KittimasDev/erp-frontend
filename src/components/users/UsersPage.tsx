@@ -25,7 +25,6 @@ import {
   TeamOutlined,
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
-import dayjs from "dayjs";
 
 import MasterPageGate from "@/components/common/MasterPageGate";
 import RowActionsMenu from "@/components/common/RowActionsMenu";
@@ -58,6 +57,7 @@ import masterStyles from "@/components/masters/shared/master-page.module.css";
 import { canAccessScreen } from "@/lib/auth/permissions-access";
 import styles from "./UsersPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 type FilterFormValues = {
   q?: string;
@@ -365,7 +365,7 @@ export default function UsersPage({ embedded = false }: UsersPageProps) {
       width: 170,
       render: (value?: string) => (
         <span className={masterStyles.updatedText}>
-          {value ? dayjs(value).format("DD/MM/BBBB HH:mm") : t("ยังไม่เคยเข้า")}
+          {value ? formatErpDateTime(value) : t("ยังไม่เคยเข้า")}
         </span>
       ),
     },

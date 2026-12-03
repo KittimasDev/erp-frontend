@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { Card, Descriptions, Table, Tag, Timeline, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import dayjs from "dayjs";
 
 import { VOUCHER_EVENT_LABEL, type VoucherApDocument, type VoucherPersonAction, type VoucherSourceInfo, type WhtLine } from "@/types/payment-vouchers";
 import { useT } from "@/lib/i18n/useT";
 import { tFin, fmtMoney, sourceHref, sourceLabel } from "./paymentVoucherUtils";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
-const dt = (v?: string) => (v ? dayjs(v).format("DD/MM/BBBB HH:mm") : "—");
+const dt = (v?: string) => (v ? formatErpDateTime(v) : "—");
 
 /** 2.2 เอกสารอ้างอิง — ใบวางบิลที่รวมหลาย AP/PO แสดงเลขที่ทั้งหมด */
 export function ReferenceCard({

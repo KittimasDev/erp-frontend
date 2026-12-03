@@ -45,6 +45,7 @@ import { ADVANCE_BASE_PATH, ADVANCE_SCREEN } from "./AdvanceRequestsListPage";
 import { tFin } from "@/components/payment-vouchers/paymentVoucherUtils";
 import { useT } from "@/lib/i18n/useT";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
@@ -396,7 +397,7 @@ export default function AdvanceRequestFormPage({ id }: Props) {
                 type="success"
                 showIcon
                 style={{ marginBottom: 12 }}
-                title={t("ตรวจสอบแล้วโดย {name} เมื่อ {at}", { name: request.whtVerifiedByName ?? "-", at: request.whtVerifiedAt ? dayjs(request.whtVerifiedAt).format("DD/MM/BBBB HH:mm") : "-" })}
+                title={t("ตรวจสอบแล้วโดย {name} เมื่อ {at}", { name: request.whtVerifiedByName ?? "-", at: request.whtVerifiedAt ? formatErpDateTime(request.whtVerifiedAt) : "-" })}
               />
             )}
             <Form.Item name="whtApplicable" label={t("มีภาษีหัก ณ ที่จ่ายหรือไม่")}>

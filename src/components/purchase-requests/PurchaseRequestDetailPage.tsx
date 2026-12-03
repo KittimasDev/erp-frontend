@@ -55,6 +55,7 @@ import styles from "./PurchaseRequestDetailPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import DocumentPaper from "@/components/common/DocumentPaper";
 import paper from "@/components/common/document-paper.module.css";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 type Props = {
   id: string;
@@ -211,7 +212,7 @@ export default function PurchaseRequestDetailPage({ id }: Props) {
               { label: t("วันที่เอกสาร"), value: formatDate(data.prDate) },
               {
                 label: t("อัปเดตล่าสุด"),
-                value: dayjs(data.updatedAt).format("DD/MM/BBBB HH:mm"),
+                value: formatErpDateTime(data.updatedAt),
               },
             ]}
             panels={[

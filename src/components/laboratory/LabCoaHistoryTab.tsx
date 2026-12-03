@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button, DatePicker, Input, Select, Table, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import Link from "next/link";
-import dayjs, { type Dayjs } from "dayjs";
+import { type Dayjs } from "dayjs";
 
 import { useLabCoaHistoryQuery } from "@/hooks/laboratory/useLaboratoryQuery";
 import { useT } from "@/lib/i18n/useT";
@@ -15,6 +15,7 @@ import {
   type LabCoaQueryParams,
 } from "@/types/laboratory";
 import styles from "./LabSamplesListPage.module.css";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 /** ประวัติ COA ที่ออกทั้งหมด (M8.6) — เลขที่ ฉบับ ตัวอย่าง Lot สถานะ (ยกเลิกพร้อมเหตุผล) */
 export default function LabCoaHistoryTab() {
@@ -56,7 +57,7 @@ export default function LabCoaHistoryTab() {
       title: t("ออกเมื่อ"),
       dataIndex: "issuedAt",
       width: 150,
-      render: (v: string) => dayjs(v).format("DD/MM/BBBB HH:mm"),
+      render: (v: string) => formatErpDateTime(v),
     },
     {
       title: t("ผู้ออก"),

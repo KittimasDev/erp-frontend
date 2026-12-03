@@ -23,7 +23,7 @@ import {
   SearchOutlined,
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
-import dayjs, { type Dayjs } from "dayjs";
+import { type Dayjs } from "dayjs";
 
 import MasterPageGate from "@/components/common/MasterPageGate";
 import { isAdministrator } from "@/lib/auth/session";
@@ -35,6 +35,7 @@ import { canAccessScreen } from "@/lib/auth/permissions-access";
 import { useT } from "@/lib/i18n/useT";
 import styles from "./AuditLogsPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTimeSeconds } from "@/lib/datetime/erp-timezone";
 
 const { RangePicker } = DatePicker;
 
@@ -115,7 +116,7 @@ export default function AuditLogsPage() {
       width: 170,
       render: (value: string) => (
         <span className={masterStyles.updatedText}>
-          {dayjs(value).format("DD/MM/BBBB HH:mm:ss")}
+          {formatErpDateTimeSeconds(value)}
         </span>
       ),
     },

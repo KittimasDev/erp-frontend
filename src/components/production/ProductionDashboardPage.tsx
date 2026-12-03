@@ -38,6 +38,7 @@ import PageHeader from "@/components/common/PageHeader";
 import { getStoredLanguage } from "@/lib/i18n/language";
 import { tProductionStatus } from "@/types/production-request";
 import { tNow, useT } from "@/lib/i18n/useT";
+import { formatErpTimeSeconds } from "@/lib/datetime/erp-timezone";
 
 /** ชุดสีเดียวกับ ProcurementDashboardPage ซึ่งเป็น dashboard ที่ทำเสร็จจริงหน้าเดียวในโปรเจกต */
 const GREEN = "#739816";
@@ -460,7 +461,7 @@ export default function ProductionDashboardPage() {
             <p>
               {t("อัปเดตอัตโนมัติทุก 30 วินาที")}
               {wip?.asOf
-                ? ` · ${t("ข้อมูล ณ {time}", { time: dayjs(wip.asOf).format("HH:mm:ss") })}`
+                ? ` · ${t("ข้อมูล ณ {time}", { time: formatErpTimeSeconds(wip.asOf) })}`
                 : ""}
             </p>
           </div>

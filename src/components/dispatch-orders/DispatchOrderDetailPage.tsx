@@ -33,6 +33,7 @@ import styles from "./DispatchOrderDetailPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import { useT } from "@/lib/i18n/useT";
 import { statusT } from "@/lib/i18n/fulfillmentStatus";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 type Props = { id: string };
 
@@ -43,7 +44,7 @@ function formatDate(value?: string) {
 
 function formatDateTime(value?: string) {
   if (!value) return "—";
-  return dayjs(value).format("DD/MM/BBBB HH:mm");
+  return formatErpDateTime(value);
 }
 
 function statusClass(status: string) {

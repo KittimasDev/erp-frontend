@@ -57,14 +57,14 @@ import {
 import ApDebitNoteSheet from "./ApDebitNoteSheet";
 import { AP_DOCUMENT_CONFIG, apEventLabel, apShortLabel, formatThaiDate, money } from "./apDocumentConfig";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 type Props = { kind: ApDocumentKind; id: string };
 
 /** 11/10/2569 10:30 — พ.ศ. เหมือนวันที่อื่นในหน้า */
 const formatDateTime = (value?: string | null) => {
   if (!value) return "—";
-  const d = dayjs(value);
-  return d.format("DD/MM/BBBB HH:mm");
+  return formatErpDateTime(value);
 };
 
 const errorText = (error: unknown, fallback: string) =>

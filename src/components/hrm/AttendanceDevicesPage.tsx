@@ -18,7 +18,6 @@ import {
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { CopyOutlined, PlusOutlined, ScanOutlined } from "@ant-design/icons";
-import dayjs from "dayjs";
 
 import { useT } from "@/lib/i18n/useT";
 import FilterCard, { FilterField } from "@/components/common/FilterCard";
@@ -39,8 +38,9 @@ import {
 } from "@/types/attendance-devices";
 import styles from "@/components/masters/shared/master-page.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTimeSeconds } from "@/lib/datetime/erp-timezone";
 
-const fmt = (iso?: string | null) => (iso ? dayjs(iso).format("DD/MM/BBBB HH:mm:ss") : "—");
+const fmt = (iso?: string | null) => (iso ? formatErpDateTimeSeconds(iso) : "—");
 
 const STATUS_COLOR: Record<DeviceScanStatus, string> = {
   PROCESSED: "green",

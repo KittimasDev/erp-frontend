@@ -1,5 +1,6 @@
 import dayjs from "dayjs";
 import { ITEM_TYPE_OPTIONS } from "@/components/masters/items/item-type-options";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 /** ตัวช่วยร่วมของรายงานคลังสินค้า 3 ตัว (รับเข้า / พร้อมขาย / ยอดคงเหลือ) */
 
@@ -15,7 +16,7 @@ export function formatDate(value: string | null | undefined) {
 }
 
 export function formatDateTime(value: string | null | undefined) {
-  return value ? dayjs(value).format("DD/MM/BBBB HH:mm") : "—";
+  return value ? formatErpDateTime(value) : "—";
 }
 
 /** หมายเหตุข้อจำกัดข้อมูลย้อนหลัง — แสดงบนหน้ารายงานและใส่ในไฟล์ Export */

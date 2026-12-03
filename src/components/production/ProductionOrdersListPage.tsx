@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Button, Input, Popconfirm, Select, Table, Tag } from "antd";
 import { PlusOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
-import dayjs from "dayjs";
 
 import FilterCard, { FilterField } from "@/components/common/FilterCard";
 import MasterPageGate from "@/components/common/MasterPageGate";
@@ -24,6 +23,7 @@ import masterStyles from "@/components/masters/shared/master-page.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import { useT } from "@/lib/i18n/useT";
 import { useLanguage } from "@/lib/i18n/language";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 export default function ProductionOrdersListPage() {
   const t = useT();
@@ -127,14 +127,14 @@ export default function ProductionOrdersListPage() {
       dataIndex: "startedAt",
       key: "startedAt",
       render: (value?: string) =>
-        value ? dayjs(value).format("DD/MM/BBBB HH:mm") : "-",
+        value ? formatErpDateTime(value) : "-",
     },
     {
       title: t("เสร็จสิ้น"),
       dataIndex: "completedAt",
       key: "completedAt",
       render: (value?: string) =>
-        value ? dayjs(value).format("DD/MM/BBBB HH:mm") : "-",
+        value ? formatErpDateTime(value) : "-",
     },
     {
       title: "",

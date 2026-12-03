@@ -44,6 +44,7 @@ import {
   type PoDeliveryScheduleItem,
 } from "@/types/po-delivery-schedules";
 import styles from "./PurchaseOrderDetailPage.module.css";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 const ATTACHMENT_GROUP_PO_RESCHEDULE = "PO_RESCHEDULE";
 const RESCHEDULE_FORM_ID = "po-delivery-reschedule-form";
@@ -420,7 +421,7 @@ export default function PoDeliverySchedulesSection({
             <div>{row.reason}</div>
             <div>
               {row.createdByName ?? ""}{" "}
-              {row.createdAt ? dayjs(row.createdAt).format("DD/MM/BBBB HH:mm") : ""}
+              {row.createdAt ? formatErpDateTime(row.createdAt) : ""}
             </div>
           </div>
         ))}

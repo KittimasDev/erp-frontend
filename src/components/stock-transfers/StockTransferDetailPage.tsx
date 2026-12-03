@@ -32,6 +32,7 @@ import { STOCK_TRANSFER_STATUS_LABEL, STOCK_TRANSFER_STATUS_COLOR } from "@/type
 import { tStockLabel } from "@/types/stock-adjustments";
 import styles from "./StockTransferDetailPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 type Props = { id: string };
 
@@ -127,7 +128,7 @@ export default function StockTransferDetailPage({ id }: Props) {
                 <span className={styles.metaLabel}>{t("ตัด/เพิ่มสต๊อกเมื่อ")}</span>
                 <div className={styles.metaValue}>
                   {data.postedAt
-                    ? dayjs(data.postedAt).format("DD/MM/BBBB HH:mm")
+                    ? formatErpDateTime(data.postedAt)
                     : t("ยังไม่โอนย้าย")}
                 </div>
               </div>

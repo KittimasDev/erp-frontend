@@ -71,6 +71,7 @@ import styles from "./ProductionOutputStockRequestCreatePage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import { tNow, useT } from "@/lib/i18n/useT";
 import { appLocale, tLabel } from "@/components/weighbridge/receiving-i18n";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 type LineValues = {
   itemId?: string;
@@ -1372,7 +1373,7 @@ export default function ProductionOutputStockRequestCreatePage({
                                     : null,
                                   t("ผลิต {date}", { date: dayjs(selectedProductionOrder.productionDate).format("DD/MM/BBBB") }),
                                   selectedProductionOrder.completedAt
-                                    ? t("เสร็จ {date}", { date: dayjs(selectedProductionOrder.completedAt).format("DD/MM/BBBB HH:mm") })
+                                    ? t("เสร็จ {date}", { date: formatErpDateTime(selectedProductionOrder.completedAt) })
                                     : null,
                                   tLabel(
                                     PRODUCTION_ORDER_STATUS_LABEL[

@@ -22,6 +22,7 @@ import type {
 } from "@/types/control-room";
 
 import styles from "./ControlRoomPage.module.css";
+import { formatErpDateTime, formatErpTimeSeconds } from "@/lib/datetime/erp-timezone";
 
 const REFRESH_OPTIONS = [1, 2, 3, 5] as const;
 const DEFAULT_REFRESH_MIN = 1;
@@ -210,7 +211,7 @@ export default function ControlRoomPage() {
         </div>
         <div className={styles.controls}>
           <span className={styles.updated}>
-            {t("อัปเดต {time} · รีเฟรชอีก {n} วินาที", { time: dayjs(data.asOf).format("HH:mm:ss"), n: secondsLeft })}
+            {t("อัปเดต {time} · รีเฟรชอีก {n} วินาที", { time: formatErpTimeSeconds(data.asOf), n: secondsLeft })}
           </span>
           <Select
             aria-label={t("รอบรีเฟรชอัตโนมัติ")}
@@ -237,7 +238,7 @@ export default function ControlRoomPage() {
         <Alert
           type="warning"
           showIcon
-          title={t("รีเฟรชไม่สำเร็จ — กำลังแสดงข้อมูลเมื่อ {time} (จะลองใหม่ตามรอบ)", { time: dayjs(data.asOf).format("HH:mm:ss") })}
+          title={t("รีเฟรชไม่สำเร็จ — กำลังแสดงข้อมูลเมื่อ {time} (จะลองใหม่ตามรอบ)", { time: formatErpTimeSeconds(data.asOf) })}
         />
       ) : null}
 
@@ -268,7 +269,7 @@ export default function ControlRoomPage() {
             {feed.source === "LIVE"
               ? t("ค่าสดจากอุปกรณ์")
               : feed.source === "SHIFT"
-                ? `${t("จากบันทึกกะล่าสุด")}${feed.recordedAt ? ` (${dayjs(feed.recordedAt).format("DD/MM HH:mm")})` : ""}`
+                ? `${t("จากบันทึกกะล่าสุด")}${feed.recordedAt ? ` (${formatErpDateTime(feed.recordedAt)})` : ""}`
                 : t("ยังไม่มีข้อมูล")}
             {feed.cycleAvg ? ` · ${t("เฉลี่ยรอบ")} ${num.format(feed.cycleAvg)}` : ""}
           </div>

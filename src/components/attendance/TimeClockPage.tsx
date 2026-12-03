@@ -37,6 +37,7 @@ import {
 } from "@/types/shifts";
 
 import styles from "./TimeClockPage.module.css";
+import { formatErpTime } from "@/lib/datetime/erp-timezone";
 
 const THAI_MONTHS = [
   "มกราคม",
@@ -71,7 +72,7 @@ function formatThaiFullDate(value: dayjs.Dayjs, lang: "th" | "en") {
 }
 
 function formatTime(value?: string) {
-  return value ? dayjs(value).format("HH:mm") : "--:--";
+  return formatErpTime(value, "--:--");
 }
 
 function formatDuration(t: TFunction, hours?: number) {

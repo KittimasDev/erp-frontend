@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Button, Progress, Table, Tabs, Tag, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { ExperimentOutlined, PlusOutlined } from "@ant-design/icons";
-import dayjs from "dayjs";
 
 import MasterPageGate from "@/components/common/MasterPageGate";
 import { useCreateOilTankMutation, useOilTanksQuery, useUpdateOilTankMutation } from "@/hooks/oil-tank-farm/useOilTankFarm";
@@ -18,6 +17,7 @@ import TankBalanceReportTab from "./TankBalanceReportTab";
 import TankFormModal from "./TankFormModal";
 import TankReadingsDrawer from "./TankReadingsDrawer";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 const n = (v?: string | number) => Number(v ?? 0).toLocaleString("th-TH", { maximumFractionDigits: 3 });
 const STATUS_COLOR: Record<string, string> = { ACTIVE: "green", MAINTENANCE: "orange", INACTIVE: "default" };
@@ -76,7 +76,7 @@ export default function TanksPage() {
       render: (_v, t) =>
         t.lastReading ? (
           <div style={{ fontSize: 12 }}>
-            {dayjs(t.lastReading.measuredAt).format("DD/MM HH:mm")} · {n(t.lastReading.measuredLiters)}
+            {formatErpDateTime(t.lastReading.measuredAt)} · {n(t.lastReading.measuredLiters)}
             {Number(t.lastReading.varianceLiters) !== 0 ? (
               <Tag color={t.lastReading.status === "RECORDED" ? "orange" : "default"} style={{ marginLeft: 4 }}>
                 {tr("ต่าง")} {Number(t.lastReading.varianceLiters) > 0 ? "+" : ""}{n(t.lastReading.varianceLiters)}

@@ -54,6 +54,7 @@ import { LEAVE_TYPE_LABEL } from "@/types/leave";
 
 import styles from "./AttendancePage.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpTime } from "@/lib/datetime/erp-timezone";
 
 /** สีกราฟ — ใช้ร่วมกับสี Tag ในตารางให้อ่านง่ายเป็นชุดเดียวกัน */
 const GREEN = "#8ab933";
@@ -79,7 +80,7 @@ const MODE_OPTIONS = [
 ];
 
 function formatTime(value?: string) {
-  return value ? dayjs(value).format("HH:mm") : "—";
+  return formatErpTime(value, "—");
 }
 
 function formatHours(value?: number) {

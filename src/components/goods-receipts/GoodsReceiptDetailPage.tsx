@@ -43,6 +43,7 @@ import styles from "./GoodsReceiptDetailPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import DocumentPaper from "@/components/common/DocumentPaper";
 import { computeGoodsReceiptTotals } from "@/utils/goodsReceiptTotals";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 type Props = { id: string };
 
@@ -277,7 +278,7 @@ export default function GoodsReceiptDetailPage({ id }: Props) {
                 <span className={styles.metaLabel}>{t("รับเข้าคลัง")}</span>
                 <div className={styles.metaValue}>
                   {data.postedAt
-                    ? dayjs(data.postedAt).format("DD/MM/BBBB HH:mm")
+                    ? formatErpDateTime(data.postedAt)
                     : t("ยังไม่รับเข้าคลัง")}
                 </div>
               </div>

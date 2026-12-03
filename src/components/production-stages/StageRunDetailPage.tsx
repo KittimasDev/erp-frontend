@@ -37,6 +37,7 @@ import PageHeader from "@/components/common/PageHeader";
 import { useT } from "@/lib/i18n/useT";
 import { useLanguage } from "@/lib/i18n/language";
 import { tConvStatusLabel } from "@/types/material-conversion";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 const GREEN = "#739816";
 const AMBER = "#F9BB0C";
@@ -50,7 +51,7 @@ function fmtQty(value?: string) {
 }
 
 function fmtDateTime(value?: string) {
-  return value ? dayjs(value).format("DD/MM/BBBB HH:mm") : "-";
+  return value ? formatErpDateTime(value) : "-";
 }
 
 export default function StageRunDetailPage({

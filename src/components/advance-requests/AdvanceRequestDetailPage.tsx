@@ -7,7 +7,6 @@ import ESignatureHistoryCard from "@/components/esign/ESignatureHistoryCard";
 import { useRouter } from "next/navigation";
 import { Alert, Button, Card, Descriptions, Input, Modal, Space, Tag, Typography } from "antd";
 import { ArrowLeftOutlined } from "@ant-design/icons";
-import dayjs from "dayjs";
 
 import { formatThaiDate, money } from "@/components/ap-documents/apDocumentConfig";
 import DocumentAttachmentsPanel from "@/components/common/DocumentAttachmentsPanel";
@@ -26,6 +25,7 @@ import { ADVANCE_BASE_PATH, ADVANCE_SCREEN } from "./AdvanceRequestsListPage";
 import { tFin } from "@/components/payment-vouchers/paymentVoucherUtils";
 import { useT } from "@/lib/i18n/useT";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 /** หน้าใบสำคัญจ่าย (2 ตาราง) — ปุ่ม "ดูใบสำคัญจ่าย" ไปรายละเอียด PV ที่สร้างจากรายการนี้ ถ้ายังไม่มี id ไปหน้ารายการ */
 const PV_PATH = "/finance/payables/payment-vouchers";
@@ -84,18 +84,18 @@ export default function AdvanceRequestDetailPage({ id }: { id: string }) {
         />
       ) : null}
       {r.status === "PENDING_PV" && !poCancelled ? (
-        <Alert type="success" showIcon title={t("ยืนยันรายการแล้ว — พร้อมนำไปสร้างใบสำคัญจ่าย (PV) ขั้นตอนถัดไป")} description={r.confirmedAt ? t("ยืนยันเมื่อ {at}", { at: dayjs(r.confirmedAt).format("DD/MM/BBBB HH:mm") }) : undefined} />
+        <Alert type="success" showIcon title={t("ยืนยันรายการแล้ว — พร้อมนำไปสร้างใบสำคัญจ่าย (PV) ขั้นตอนถัดไป")} description={r.confirmedAt ? t("ยืนยันเมื่อ {at}", { at: formatErpDateTime(r.confirmedAt) }) : undefined} />
       ) : null}
       {r.status === "PV_CREATED" ? (
         <Alert
           type="success"
           showIcon
           title={`${t("สร้างใบสำคัญจ่ายแล้ว")}${r.paymentVoucherNo ? ` — ${r.paymentVoucherNo}` : ""}`}
-          description={r.pvCreatedAt ? t("สร้างเมื่อ {at} · รายการนี้แก้ไขหรือยกเลิกไม่ได้ (ถ้าต้องยกเลิกให้ทำที่ใบสำคัญจ่าย)", { at: dayjs(r.pvCreatedAt).format("DD/MM/BBBB HH:mm") }) : undefined}
+          description={r.pvCreatedAt ? t("สร้างเมื่อ {at} · รายการนี้แก้ไขหรือยกเลิกไม่ได้ (ถ้าต้องยกเลิกให้ทำที่ใบสำคัญจ่าย)", { at: formatErpDateTime(r.pvCreatedAt) }) : undefined}
         />
       ) : null}
       {r.status === "CANCELLED" ? (
-        <Alert type="error" showIcon title={t("ยกเลิกเมื่อ {at}", { at: r.cancelledAt ? dayjs(r.cancelledAt).format("DD/MM/BBBB HH:mm") : "-" })} description={r.cancelReason} />
+        <Alert type="error" showIcon title={t("ยกเลิกเมื่อ {at}", { at: r.cancelledAt ? formatErpDateTime(r.cancelledAt) : "-" })} description={r.cancelReason} />
       ) : null}
 
       <Card title={t("ข้อมูลรายการ")}>
@@ -125,7 +125,7 @@ export default function AdvanceRequestDetailPage({ id }: { id: string }) {
           <Descriptions.Item label={t("ยอดโอนจริง")}><Typography.Text strong>{money.format(r.netTransferAmount)}</Typography.Text></Descriptions.Item>
           <Descriptions.Item label={t("ตรวจสอบภาษี")} span={2}>
             {r.whtVerified ? (
-              <Tag color="green">{t("ตรวจแล้ว โดย {name} · {at}", { name: r.whtVerifiedByName ?? "-", at: r.whtVerifiedAt ? dayjs(r.whtVerifiedAt).format("DD/MM/BBBB HH:mm") : "-" })}</Tag>
+              <Tag color="green">{t("ตรวจแล้ว โดย {name} · {at}", { name: r.whtVerifiedByName ?? "-", at: r.whtVerifiedAt ? formatErpDateTime(r.whtVerifiedAt) : "-" })}</Tag>
             ) : (
               <Tag color="orange">{t("ยังไม่ได้ตรวจสอบ")}</Tag>
             )}

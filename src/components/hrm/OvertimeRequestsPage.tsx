@@ -58,6 +58,7 @@ import {
 import OtSettingsModal from "./OtSettingsModal";
 import styles from "./OvertimeRequestsPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 const GREEN = "#8ab933";
 const ORANGE = "#fa8c16";
@@ -325,7 +326,7 @@ export default function OvertimeRequestsPage() {
         width: 130,
         render: (value: string, row) => (
           <div className={styles.stackedCell}>
-            <span>{dayjs(value).format("DD/MM/BBBB HH:mm")}</span>
+            <span>{formatErpDateTime(value)}</span>
             <small>
               {row.source ? t(OVERTIME_SOURCE_LABEL[row.source] ?? "") : ""}
             </small>
@@ -362,7 +363,7 @@ export default function OvertimeRequestsPage() {
               <span>{value}</span>
               <small>
                 {row.approvedAt
-                  ? dayjs(row.approvedAt).format("DD/MM/BBBB HH:mm")
+                  ? formatErpDateTime(row.approvedAt)
                   : ""}
               </small>
             </div>

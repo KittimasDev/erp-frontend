@@ -6,6 +6,7 @@ import dayjs from "dayjs";
 import { useEndDowntimeMutation, useRecordDowntimeMutation } from "@/hooks/maintenance/useMaintenance";
 import { useT } from "@/lib/i18n/useT";
 import { ROOT_CAUSE_OPTIONS, type EquipmentDowntime } from "@/types/maintenance";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 type RecordValues = {
   startAt: dayjs.Dayjs;
@@ -113,7 +114,7 @@ export function EndDowntimeModal({
         )
       }
     >
-      <p style={{ marginTop: 0 }}>{t("เริ่มหยุด")} {dayjs(downtime.startAt).format("DD/MM/BBBB HH:mm")} — {downtime.reason}</p>
+      <p style={{ marginTop: 0 }}>{t("เริ่มหยุด")} {formatErpDateTime(downtime.startAt)} — {downtime.reason}</p>
       <Form
         form={form}
         layout="vertical"

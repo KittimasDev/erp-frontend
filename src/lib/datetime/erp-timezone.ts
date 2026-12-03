@@ -50,3 +50,28 @@ export function formatErpDateTime(
   const time = formatErpTime(value, "");
   return date && time ? `${date} ${time}` : fallback;
 }
+
+/** HH:mm:ss ตามเวลาไทย */
+export function formatErpTimeSeconds(
+  value?: string | Date | null,
+  fallback = "—",
+) {
+  return (
+    formatParts(value, {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    }) ?? fallback
+  );
+}
+
+/** DD/MM/BBBB HH:mm:ss ตามเวลาไทย */
+export function formatErpDateTimeSeconds(
+  value?: string | Date | null,
+  fallback = "—",
+) {
+  const date = formatErpDate(value, "");
+  const time = formatErpTimeSeconds(value, "");
+  return date && time ? `${date} ${time}` : fallback;
+}

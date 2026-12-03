@@ -18,6 +18,7 @@ import {
 import masterStyles from "@/components/masters/shared/master-page.module.css";
 import { useT } from "@/lib/i18n/useT";
 import styles from "./MaterialConversionPage.module.css";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 const fmtMinutes = (m: number, t: (s: string) => string) => {
   const h = Math.floor(m / 60);
@@ -90,12 +91,12 @@ export default function RunDowntimePanel({ run, canEdit }: Props) {
         </div>
       ),
     },
-    { title: t("เริ่มหยุด"), dataIndex: "startAt", width: 150, render: (v: string) => dayjs(v).format("DD/MM/BBBB HH:mm") },
+    { title: t("เริ่มหยุด"), dataIndex: "startAt", width: 150, render: (v: string) => formatErpDateTime(v) },
     {
       title: t("กลับมาเดิน"),
       dataIndex: "endAt",
       width: 150,
-      render: (v: string | undefined, r) => (r.isOpen ? <Tag color="orange">{t("ยังหยุดอยู่")}</Tag> : dayjs(v).format("DD/MM/BBBB HH:mm")),
+      render: (v: string | undefined, r) => (r.isOpen ? <Tag color="orange">{t("ยังหยุดอยู่")}</Tag> : formatErpDateTime(v)),
     },
     { title: t("ระยะเวลา"), dataIndex: "durationMinutes", width: 110, align: "right", render: (m: number) => fmtMinutes(m, t) },
     {

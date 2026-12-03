@@ -30,6 +30,7 @@ import {
   type ArBillingNote,
   type ArBillingNoteItem,
 } from "@/types/ar-billing-notes";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 const SCREEN_CODE = "FINANCE_AR_BILLING_NOTES";
 
@@ -344,7 +345,7 @@ function DetailView({
                   {
                     key: "confirmed",
                     label: t("ยืนยันโดย"),
-                    children: `${note.confirmedByName ?? "—"} · ${dayjs(note.confirmedAt).format("DD/MM/BBBB HH:mm")}`,
+                    children: `${note.confirmedByName ?? "—"} · ${formatErpDateTime(note.confirmedAt)}`,
                   },
                 ]
               : []),
@@ -353,7 +354,7 @@ function DetailView({
                   {
                     key: "cancelled",
                     label: t("ยกเลิกโดย"),
-                    children: `${note.cancelledByName ?? "—"}${note.cancelledAt ? ` · ${dayjs(note.cancelledAt).format("DD/MM/BBBB HH:mm")}` : ""}`,
+                    children: `${note.cancelledByName ?? "—"}${note.cancelledAt ? ` · ${formatErpDateTime(note.cancelledAt)}` : ""}`,
                   },
                   {
                     key: "reason",

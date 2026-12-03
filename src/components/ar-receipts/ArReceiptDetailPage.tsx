@@ -7,7 +7,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { App, Breadcrumb, Button, Descriptions, Input, Modal, Table, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import dayjs from "dayjs";
 
 import { formatThaiDate, money } from "@/components/ap-documents/apDocumentConfig";
 import AccessDenied from "@/components/auth/AccessDenied";
@@ -24,6 +23,7 @@ import {
   AR_RECEIPT_STATUS_LABEL,
   type ArReceiptAllocation,
 } from "@/types/ar-receipts";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 export default function ArReceiptDetailPage({ id }: { id: string }) {
   const t = useT();
@@ -133,7 +133,7 @@ export default function ArReceiptDetailPage({ id }: { id: string }) {
             { key: "by", label: t("ผู้บันทึก"), children: r.createdByName ?? "—" },
             ...(r.status === "CANCELLED"
               ? [
-                  { key: "cx", label: t("ยกเลิกโดย"), children: `${r.cancelledByName ?? "—"}${r.cancelledAt ? ` · ${dayjs(r.cancelledAt).format("DD/MM/BBBB HH:mm")}` : ""}` },
+                  { key: "cx", label: t("ยกเลิกโดย"), children: `${r.cancelledByName ?? "—"}${r.cancelledAt ? ` · ${formatErpDateTime(r.cancelledAt)}` : ""}` },
                   { key: "cr", label: t("เหตุผลที่ยกเลิก"), children: r.cancelReason || "—" },
                 ]
               : []),

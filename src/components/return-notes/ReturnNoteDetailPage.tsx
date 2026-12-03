@@ -27,11 +27,12 @@ import styles from "./ReturnNoteDetailPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import DocumentPaper from "@/components/common/DocumentPaper";
 import { useT } from "@/lib/i18n/useT";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 type Props = { id: string };
 
 function formatDateTime(value?: string) {
-  return value ? dayjs(value).format("DD/MM/BBBB HH:mm") : "—";
+  return value ? formatErpDateTime(value) : "—";
 }
 
 function formatQty(value: string) {

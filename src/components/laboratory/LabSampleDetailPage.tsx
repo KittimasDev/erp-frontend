@@ -38,6 +38,7 @@ import { labResultSnapshot } from "./labResultSnapshot";
 import LabSignModal from "./LabSignModal";
 import styles from "./LabSampleDetailPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 type Props = { id: string };
 
@@ -48,7 +49,7 @@ function formatDate(value?: string) {
 
 function formatDateTime(value?: string) {
   if (!value) return "—";
-  return dayjs(value).format("DD/MM/BBBB HH:mm");
+  return formatErpDateTime(value);
 }
 
 export default function LabSampleDetailPage({ id }: Props) {

@@ -544,7 +544,26 @@ export default function ApInvoiceFormPage({ id }: { id?: string }) {
                 scroll={{ x: 1000 }}
                 columns={[
                   { title: "#", key: "no", width: 44, render: (_v, _f, i) => i + 1 },
-                  { title: t("รหัสสินค้า"), key: "code", width: 120, render: (_v, f) => lines[f.name]?.itemCode ?? "—" },
+                  {
+                    title: t("รหัสสินค้า"),
+                    key: "code",
+                    width: 120,
+                    render: (_v, f) => (
+                      <>
+                        {lines[f.name]?.itemCode ?? "—"}
+                        {/* validateFields() คืนเฉพาะฟิลด์ที่ลงทะเบียน — ต้องมี hidden Form.Item ไม่งั้นค่าเหล่านี้ถูกตัดทิ้งตอนบันทึก */}
+                        <Form.Item name={[f.name, "goodsReceiptItemId"]} hidden>
+                          <Input />
+                        </Form.Item>
+                        <Form.Item name={[f.name, "itemId"]} hidden>
+                          <Input />
+                        </Form.Item>
+                        <Form.Item name={[f.name, "itemCode"]} hidden>
+                          <Input />
+                        </Form.Item>
+                      </>
+                    ),
+                  },
                   {
                     title: t("ชื่อสินค้า / รายละเอียด"),
                     key: "desc",
@@ -598,7 +617,19 @@ export default function ApInvoiceFormPage({ id }: { id?: string }) {
                       </Form.Item>
                     ),
                   },
-                  { title: t("หน่วย"), key: "unit", width: 80, render: (_v, f) => lines[f.name]?.unitLabel ?? "—" },
+                  {
+                    title: t("หน่วย"),
+                    key: "unit",
+                    width: 80,
+                    render: (_v, f) => (
+                      <>
+                        {lines[f.name]?.unitLabel ?? "—"}
+                        <Form.Item name={[f.name, "unitLabel"]} hidden>
+                          <Input />
+                        </Form.Item>
+                      </>
+                    ),
+                  },
                   {
                     title: t("ราคา/หน่วย (ตาม PO)"),
                     key: "price",

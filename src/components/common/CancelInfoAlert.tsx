@@ -1,11 +1,11 @@
 "use client";
 
 import { Alert } from "antd";
-import dayjs from "dayjs";
 import type { CSSProperties } from "react";
 
 import { useT } from "@/lib/i18n/useT";
 import type { CancelInfo } from "@/types/cancel-info";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 type Props = {
   /** หัวข้อ เช่น "ใบขอซื้อนี้ถูกยกเลิกแล้ว" */
@@ -34,7 +34,7 @@ export default function CancelInfoAlert({ title, info, style }: Props) {
           {info?.cancelledByName || info?.cancelledAt ? (
             <div>
               {t("ยกเลิกโดย")} {info.cancelledByName ?? "-"}
-              {info.cancelledAt ? ` · ${dayjs(info.cancelledAt).format("DD/MM/BBBB HH:mm")}` : ""}
+              {info.cancelledAt ? ` · ${formatErpDateTime(info.cancelledAt)}` : ""}
             </div>
           ) : null}
         </div>

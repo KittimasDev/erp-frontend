@@ -184,7 +184,7 @@ export default function CreateCreditNoteModal({
       lines.some((line) => line.selected && billedAcceptedOnly(line))
     ) {
       message.error(
-        t("ใบแจ้งหนี้นี้คิดเฉพาะจำนวนที่ลูกค้ารับ — ลดหนี้ด้วยเหตุผลคืนสินค้าไม่ได้ (ของตีกลับไม่ได้ออกบิล) เลือกเหตุผลอื่นถ้าเป็นความเสียหาย/ลดราคาของที่ลูกค้ารับไปแล้ว"),
+        t("รายการที่เลือกบางรายการคิดเงินตามจำนวนที่ลูกค้ารับแล้ว — ลดหนี้ด้วยเหตุผลคืนสินค้าไม่ได้สำหรับรายการนั้น (ของที่ตีกลับไม่ได้ออกบิล) ยกเลิกเลือกรายการนั้น หรือเลือกเหตุผลอื่นถ้าเป็นความเสียหาย/ลดราคาของที่ลูกค้ารับไปแล้ว"),
       );
       return;
     }
@@ -338,7 +338,7 @@ export default function CreateCreditNoteModal({
                   type={reasonCode === "GOODS_RETURN" ? "error" : "warning"}
                   showIcon
                   title={t(
-                    "ใบแจ้งหนี้นี้คิดเฉพาะจำนวนที่ลูกค้ารับ {accepted} {unit} (ตีกลับ {returned} {unit} ไม่ได้ออกบิล) — ลดหนี้ได้เฉพาะของที่ลูกค้ารับไป",
+                    "รายการนี้คิดเงินตามจำนวนที่ลูกค้ารับ {accepted} {unit} (ตีกลับ {returned} {unit} ไม่ได้ออกบิล) — ลดหนี้ได้เฉพาะของที่ลูกค้ารับไปของรายการนี้",
                     {
                       accepted: line.acceptedQuantity,
                       returned: line.returnedQuantity,

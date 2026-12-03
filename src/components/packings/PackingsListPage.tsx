@@ -22,6 +22,7 @@ import { PACKING_STATUS_LABEL, packingStatusColor, packingStatusLabel } from "@/
 import styles from "./PackingsListPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import { useT } from "@/lib/i18n/useT";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 function formatDate(value?: string) {
   if (!value) return "—";
@@ -108,7 +109,7 @@ export default function PackingsListPage() {
         dataIndex: "confirmedAt",
         width: 140,
         render: (v?: string) =>
-          v ? dayjs(v).format("DD/MM/BBBB HH:mm") : "—",
+          v ? formatErpDateTime(v) : "—",
       },
       {
         title: "",

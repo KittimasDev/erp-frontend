@@ -92,6 +92,7 @@ import {
   ensureCompanyInfo,
   type CompanyInfoSnapshot,
 } from "@/lib/company/company-info";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 type Props = { id: string };
 
@@ -192,9 +193,7 @@ function formatBuddhistDate(value?: string) {
 
 function formatDateTime(value?: string) {
   if (!value) return "—";
-  const day = dayjs(value);
-  if (!day.isValid()) return "—";
-  return day.format("DD/MM/BBBB HH:mm");
+  return formatErpDateTime(value);
 }
 
 function formatMoney(value?: string | number) {

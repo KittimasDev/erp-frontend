@@ -40,6 +40,7 @@ import masterStyles from "@/components/masters/shared/master-page.module.css";
 import styles from "./production-formulas.module.css";
 import FormulaFormModal from "./FormulaFormModal";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 type FilterValues = {
   search?: string;
@@ -173,7 +174,7 @@ export default function ProductionFormulasPage() {
             ) : null}
           </div>
           <div className={styles.muted}>
-            {t("สร้าง {date}", { date: dayjs(row.createdAt).format("DD/MM/BBBB HH:mm") })}
+            {t("สร้าง {date}", { date: formatErpDateTime(row.createdAt) })}
           </div>
         </div>
       ),

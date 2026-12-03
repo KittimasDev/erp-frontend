@@ -37,9 +37,9 @@ import { TEMP_CASE_STATUS_LABEL } from "@/types/temp-cases";
 
 import CaseDashboardModal from "./CaseDashboardModal";
 import CaseFormModal, { type CaseFormSubmitPayload } from "./CaseFormModal";
-import dayjs from "dayjs";
 import styles from "@/components/masters/shared/master-page.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTimeSeconds } from "@/lib/datetime/erp-timezone";
 
 type StatusFilter = "ALL" | TempCaseStatus;
 
@@ -256,7 +256,7 @@ export default function CasesPage() {
       width: 160,
       render: (value: string) => (
         <span className={styles.updatedText}>
-          {value ? dayjs(value).format("DD/MM/BBBB HH:mm:ss") : "-"}
+          {value ? formatErpDateTimeSeconds(value) : "-"}
         </span>
       ),
     },

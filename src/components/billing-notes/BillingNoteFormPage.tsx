@@ -37,6 +37,7 @@ import { BILLING_NOTE_STATUS_COLOR, billingNoteStatusLabel, type PendingBillingA
 import { tFin } from "@/components/payment-vouchers/paymentVoucherUtils";
 import { useT } from "@/lib/i18n/useT";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 const SCREEN_CODE = "FINANCE_BILLING_NOTES";
 const BASE_PATH = "/finance/payables/billing-notes";
@@ -444,7 +445,7 @@ export default function BillingNoteFormPage({ id }: { id?: string }) {
           <Descriptions.Item label={t("ผู้สร้าง")}>{detail?.createdByName ?? t("ผู้ใช้ปัจจุบัน (เมื่อบันทึก)")}</Descriptions.Item>
           <Descriptions.Item label={t("ผู้ยืนยัน")}>—</Descriptions.Item>
           <Descriptions.Item label={t("วันที่ดำเนินการ")}>
-            {detail ? dayjs(detail.createdAt).format("DD/MM/BBBB HH:mm") : "—"}
+            {detail ? formatErpDateTime(detail.createdAt) : "—"}
           </Descriptions.Item>
         </Descriptions>
       </Card>

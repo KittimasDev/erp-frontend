@@ -8,7 +8,6 @@ import { useRouter } from "next/navigation";
 import { Alert, App, Button, Card, Descriptions, Input, Modal, Space, Table, Tag, Timeline, Tooltip, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { ArrowLeftOutlined, DownloadOutlined, EyeOutlined, FilePdfOutlined } from "@ant-design/icons";
-import dayjs from "dayjs";
 
 import { formatThaiDate } from "@/components/ap-documents/apDocumentConfig";
 import { useScreenActionPermissions } from "@/hooks/auth/useScreenActionPermissions";
@@ -32,8 +31,9 @@ import WhtCertificateModal, { certToPdfData } from "./WhtCertificateModal";
 import { WhtLinesTable } from "./VoucherSections";
 import { tFin, PV_BASE_PATH, PAYMENT_RECORDS_PATH, fmtMoney, kindLabel, referenceLine, sourceLabel } from "./paymentVoucherUtils";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
-const dt = (v?: string) => (v ? dayjs(v).format("DD/MM/BBBB HH:mm") : "—");
+const dt = (v?: string) => (v ? formatErpDateTime(v) : "—");
 const HISTORY_ACTIONS = ["PAY", "WHT_ISSUE", "PAYMENT_CANCEL"];
 
 const fileTypeLabel = (mime?: string) =>

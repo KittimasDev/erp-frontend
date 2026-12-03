@@ -42,6 +42,7 @@ import ProcurementFlowTimeline from "@/components/procurement/ProcurementFlowTim
 import { useScreenActionPermissions } from "@/hooks/auth/useScreenActionPermissions";
 import styles from "./PurchasePaymentDetailPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 type Props = {
   id: string;
@@ -83,7 +84,7 @@ function attachmentDisplayName(file: DocumentAttachment) {
 
 function formatDateTime(value?: string) {
   if (!value) return "—";
-  return dayjs(value).format("DD/MM/BBBB HH:mm");
+  return formatErpDateTime(value);
 }
 
 function formatFileSize(value?: string | number) {

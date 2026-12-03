@@ -4,7 +4,6 @@ import { App, Button, Popconfirm, Table, Tag, Upload } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { DeleteOutlined, DownloadOutlined, EyeOutlined, UploadOutlined } from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
-import dayjs from "dayjs";
 
 import { ApiError } from "@/lib/api/client";
 import { downloadDocumentAttachment, getDocumentAttachments } from "@/lib/api/document-attachments";
@@ -12,6 +11,7 @@ import { getAccessToken } from "@/lib/auth/token";
 import { useT, tNow } from "@/lib/i18n/useT";
 import { useVoucherAttachmentMutations } from "@/hooks/payment-vouchers/usePaymentVouchers";
 import type { DocumentAttachment } from "@/types/document-attachments";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 export const PV_DOCUMENT_TYPE = "PAYMENT_VOUCHER";
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -108,7 +108,7 @@ export default function PvAttachmentsPanel(props: Props) {
     },
     { title: t("ชื่อไฟล์"), dataIndex: "originalFileName", render: (v?: string) => v || t("ไฟล์") },
     { title: t("ประเภทไฟล์"), dataIndex: "mimeType", width: 100, render: (v?: string) => <Tag>{fileTypeLabel(v)}</Tag> },
-    { title: t("วันที่แนบ"), dataIndex: "createdAt", width: 150, render: (v: string) => dayjs(v).format("DD/MM/BBBB HH:mm") },
+    { title: t("วันที่แนบ"), dataIndex: "createdAt", width: 150, render: (v: string) => formatErpDateTime(v) },
     { title: t("ผู้แนบ"), dataIndex: "uploadedByName", width: 150, render: (v?: string) => v ?? "—" },
     {
       title: "",

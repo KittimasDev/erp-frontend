@@ -42,6 +42,7 @@ import FilterCard, { FilterField } from "@/components/common/FilterCard";
 import { useT } from "@/lib/i18n/useT";
 import { useLanguage } from "@/lib/i18n/language";
 import { appLocale } from "@/components/weighbridge/receiving-i18n";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 const STATUS_FILTERS: {
   key: string | undefined;
@@ -84,7 +85,7 @@ function formatDateTime(value?: string) {
   if (!value) {
     return "—";
   }
-  return dayjs(value).format("DD/MM/BBBB HH:mm");
+  return formatErpDateTime(value);
 }
 
 function StatusPill({ status }: { status: string }) {

@@ -11,6 +11,7 @@ import type {
   SalesDashboard,
 } from "@/types/dashboards";
 import type { ControlRoomOverview } from "@/types/control-room";
+import { formatErpDateTimeSeconds } from "@/lib/datetime/erp-timezone";
 
 /**
  * ส่งออกแดชบอร์ด (Excel / PDF / CSV) — ใช้ข้อมูลชุดเดียวกับที่แสดงบนจอ ไม่เรียก API ซ้ำ
@@ -405,5 +406,5 @@ export function buildControlRoomReport(d: ControlRoomOverview): TabularReport {
   if (d.equipment.length === 0) t.empty("ยังไม่มีทะเบียนเครื่องจักร");
   for (const e of d.equipment) t.row(`${e.code} ${e.name}`, LIGHT_TEXT[e.light], e.reasons.join(" · "));
 
-  return finish("Control Room — ห้องควบคุมการผลิต", "control-room", [`ข้อมูล ณ ${dayjs(d.asOf).format("DD/MM/BBBB HH:mm:ss")}`], t);
+  return finish("Control Room — ห้องควบคุมการผลิต", "control-room", [`ข้อมูล ณ ${formatErpDateTimeSeconds(d.asOf)}`], t);
 }

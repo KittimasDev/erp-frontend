@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Alert, Button, Form, Input, Modal, Popconfirm, Select, Switch, Table, Tag, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { ApiOutlined, PlusOutlined } from "@ant-design/icons";
-import dayjs from "dayjs";
 
 import MasterPageGate from "@/components/common/MasterPageGate";
 import {
@@ -31,8 +30,9 @@ import {
 import styles from "@/components/masters/shared/master-page.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import { useT } from "@/lib/i18n/useT";
+import { formatErpDateTimeSeconds } from "@/lib/datetime/erp-timezone";
 
-const fmtTime = (v?: string) => (v ? dayjs(v).format("DD/MM/BBBB HH:mm:ss") : "—");
+const fmtTime = (v?: string) => (v ? formatErpDateTimeSeconds(v) : "—");
 
 /** key แสดงครั้งเดียว — ปิดแล้วดูย้อนหลังไม่ได้ (ระบบเก็บเฉพาะ hash) */
 function ApiKeyModal({ device, onClose }: { device: MachineDeviceWithKey; onClose: () => void }) {

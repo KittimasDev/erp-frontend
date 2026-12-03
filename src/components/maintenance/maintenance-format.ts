@@ -5,8 +5,9 @@ import { getStoredLanguage, type Language } from "@/lib/i18n/language";
 import { tNow } from "@/lib/i18n/useT";
 import { standardStatusLabel } from "@/lib/status/standard-status";
 import { EQUIPMENT_STATUS_LABEL, WORK_ORDER_STATUS_LABEL } from "@/types/maintenance";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
-export const fmtDateTime = (iso?: string | null) => (iso ? dayjs(iso).format("DD/MM/BBBB HH:mm") : "—");
+export const fmtDateTime = (iso?: string | null) => (iso ? formatErpDateTime(iso) : "—");
 export const fmtDate = (iso?: string | null) => (iso ? dayjs(iso).format("DD/MM/BBBB") : "—");
 
 export const fmtMoney = (v: number) => formatMoney(v, getStoredLanguage());

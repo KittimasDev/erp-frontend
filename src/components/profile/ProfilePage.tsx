@@ -13,6 +13,7 @@ import { useT } from "@/lib/i18n/useT";
 import masterStyles from "@/components/masters/shared/master-page.module.css";
 import styles from "./profile.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 const EMPTY = "—";
 
@@ -28,8 +29,8 @@ function formatDateTime(value?: string | null) {
   if (!value) {
     return EMPTY;
   }
-  const parsed = dayjs(value);
-  return parsed.isValid() ? parsed.format("DD/MM/BBBB HH:mm") : EMPTY;
+  const text = formatErpDateTime(value, "");
+  return text || EMPTY;
 }
 
 function textOr(value?: string | null) {

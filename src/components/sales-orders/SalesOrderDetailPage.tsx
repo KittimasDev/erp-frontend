@@ -92,7 +92,7 @@ import {
   withholdingTaxTypeLabel,
 } from "@/lib/money/vat-totals";
 import { vatAmountLabelT } from "@/types/purchase-orders";
-import { ERP_TIMEZONE } from "@/lib/datetime/erp-timezone";
+import { ERP_TIMEZONE, formatErpDateTime } from "@/lib/datetime/erp-timezone";
 import { salesOrderRevisionStamp } from "@/lib/datetime/thai-buddhist-date";
 import { useQueryClient } from "@tanstack/react-query";
 import { useStaleDocumentPrompt } from "@/hooks/common/useStaleDocumentPrompt";
@@ -181,7 +181,7 @@ function formatDate(value?: string) {
 
 function formatDateTime(value?: string) {
   if (!value) return "—";
-  return dayjs(value).format("DD/MM/BBBB HH:mm");
+  return formatErpDateTime(value);
 }
 
 function todayInErp() {
@@ -1779,7 +1779,7 @@ export default function SalesOrderDetailPage({ id }: Props) {
                 style={{ minWidth: 220 }}
                 options={pdfSnapshots.map((snapshot) => ({
                   value: snapshot.id,
-                  label: t("ประวัติครั้งที่ {no} — {date}", { no: snapshot.versionNo, date: dayjs(snapshot.createdAt).format("DD/MM/BBBB HH:mm") }),
+                  label: t("ประวัติครั้งที่ {no} — {date}", { no: snapshot.versionNo, date: formatErpDateTime(snapshot.createdAt) }),
                 }))}
               />
               {selectedPdfVersion !== "current" ? (

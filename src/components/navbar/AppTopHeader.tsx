@@ -4,7 +4,6 @@ import { formatBuddhistIntl } from "@/lib/datetime/intl-be";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { App, Button, Empty, Popover, Typography } from "antd";
-import dayjs from "dayjs";
 import { GlobalOutlined, LogoutOutlined, UserOutlined } from "@ant-design/icons";
 
 import LanguageFlag from "@/components/common/LanguageFlag";
@@ -29,6 +28,7 @@ import {
 import type { AppNotification } from "@/types/notifications";
 
 import styles from "./AppTopHeader.module.css";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 const PAGE_TITLES: Array<{ href: string; title: string }> = [
   { href: "/", title: "Portal" },
@@ -607,7 +607,7 @@ export default function AppTopHeader() {
                 <span className={styles.notifItemTitle}>{row.title}</span>
                 <span className={styles.notifItemMessage}>{row.message}</span>
                 <span className={styles.notifItemMeta}>
-                  {dayjs(row.createdAt).format("DD/MM/BBBB HH:mm")}
+                  {formatErpDateTime(row.createdAt)}
                 </span>
               </button>
             </li>

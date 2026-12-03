@@ -29,6 +29,7 @@ import { useScreenActionPermissions } from "@/hooks/auth/useScreenActionPermissi
 import styles from "./MaterialIssueDetailPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import DocumentPaper from "@/components/common/DocumentPaper";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 type Props = { id: string };
 
@@ -104,7 +105,7 @@ export default function MaterialIssueDetailPage({ id }: Props) {
                 requestedByName: data.requestedBy?.displayName ?? "—",
                 issuedByName: data.issuedBy?.displayName ?? "—",
                 postedAt: data.postedAt
-                  ? dayjs(data.postedAt).format("DD/MM/BBBB HH:mm")
+                  ? formatErpDateTime(data.postedAt)
                   : "—",
                 remark: data.remark?.trim() || "",
                 items: (data.items ?? []).map((item, index) => ({
@@ -166,7 +167,7 @@ export default function MaterialIssueDetailPage({ id }: Props) {
                 <span className={styles.metaLabel}>{t("ตัดสต๊อกเมื่อ")}</span>
                 <div className={styles.metaValue}>
                   {data.postedAt
-                    ? dayjs(data.postedAt).format("DD/MM/BBBB HH:mm")
+                    ? formatErpDateTime(data.postedAt)
                     : t("ยังไม่ตัดสต๊อก")}
                 </div>
               </div>

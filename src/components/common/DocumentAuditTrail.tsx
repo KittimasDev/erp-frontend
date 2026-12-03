@@ -1,13 +1,13 @@
 "use client";
 
 import { Empty, Spin, Tag, Timeline } from "antd";
-import dayjs from "dayjs";
 
 import {
   canAccessDocumentAuditTrail,
   useAuditLogsQuery,
 } from "@/hooks/audit-logs/useAuditLogsQuery";
 import { useT, type TFunction } from "@/lib/i18n/useT";
+import { formatErpDateTimeSeconds } from "@/lib/datetime/erp-timezone";
 
 type Props = {
   documentId: string;
@@ -122,7 +122,7 @@ export default function DocumentAuditTrail({
                   {log.performedBy?.displayName ?? t("ระบบ")}
                 </span>
                 <div style={{ fontSize: 12, color: "#8a9199" }}>
-                  {dayjs(log.performedAt).format("DD/MM/BBBB HH:mm:ss")}
+                  {formatErpDateTimeSeconds(log.performedAt)}
                 </div>
               </div>
             ),

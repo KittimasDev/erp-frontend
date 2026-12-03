@@ -33,13 +33,14 @@ import { tFin } from "@/components/payment-vouchers/paymentVoucherUtils";
 import { useT } from "@/lib/i18n/useT";
 import PageHeader from "@/components/common/PageHeader";
 import DocumentPaper from "@/components/common/DocumentPaper";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 const SCREEN_CODE = "FINANCE_BILLING_NOTES";
 const BASE_PATH = "/finance/payables/billing-notes";
 const PV_PATH = "/finance/payables/payment-vouchers";
 
 const errText = (e: unknown, fallback: string) => (e instanceof Error && e.message ? e.message : fallback);
-const dateTime = (v?: string) => (v ? dayjs(v).format("DD/MM/BBBB HH:mm") : "—");
+const dateTime = (v?: string) => (v ? formatErpDateTime(v) : "—");
 
 /** Modal ออกใบสำคัญจ่าย — ส่งยอดเข้าคิวรอสร้าง PV (หน้า PV เดิม) */
 function IssuePvModal({ note, onClose }: { note: BillingNoteDetail; onClose: () => void }) {

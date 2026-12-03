@@ -1,7 +1,6 @@
 "use client";
 
 import { Card, Empty, Tag, Timeline, Typography } from "antd";
-import dayjs from "dayjs";
 
 import { useT } from "@/lib/i18n/useT";
 import {
@@ -9,6 +8,7 @@ import {
   SALES_APPROVAL_ACTION_LABEL,
   type SalesApprovalEvent,
 } from "@/types/sales-approval";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 type Props = { events?: SalesApprovalEvent[] };
 
@@ -36,7 +36,7 @@ export default function SalesApprovalHistoryCard({ events }: Props) {
                   </Tag>
                   <strong>{event.performedByName ?? "—"}</strong>{" "}
                   <Typography.Text type="secondary">
-                    {dayjs(event.performedAt).format("DD/MM/BBBB HH:mm")}
+                    {formatErpDateTime(event.performedAt)}
                   </Typography.Text>
                 </div>
                 {event.reason ? (

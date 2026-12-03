@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { Alert, Button, Card, Form, Input, InputNumber, Modal, Radio, Select, Table, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import dayjs from "dayjs";
 
 import { money } from "@/components/ap-documents/apDocumentConfig";
 import {
@@ -16,6 +15,7 @@ import { useScreenActionPermissions } from "@/hooks/auth/useScreenActionPermissi
 import { useT } from "@/lib/i18n/useT";
 import { arRoutes } from "@/lib/sales/ar-routes";
 import type { CreditNoteSettlement } from "@/types/ar-adjustments";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 /**
  * ตัดยอดใบลดหนี้ที่อนุมัติแล้ว — หักยอด AR ของลูกค้าเดียวกัน หรือเข้าเครดิตลูกค้า (คืนเงินทำต่อที่หน้าคืนเงิน)
@@ -39,7 +39,7 @@ export default function CreditNoteSettlementCard({ creditNoteId }: { creditNoteI
   const selectedInvoice = (id?: string) => data.openInvoices.find((i) => i.id === id);
 
   const columns: ColumnsType<CreditNoteSettlement> = [
-    { title: t("วันที่"), dataIndex: "createdAt", width: 130, render: (v: string) => dayjs(v).format("DD/MM/BBBB HH:mm") },
+    { title: t("วันที่"), dataIndex: "createdAt", width: 130, render: (v: string) => formatErpDateTime(v) },
     {
       title: t("วิธีตัดยอด"),
       dataIndex: "settleType",

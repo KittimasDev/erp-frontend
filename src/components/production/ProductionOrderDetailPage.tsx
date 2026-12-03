@@ -91,6 +91,7 @@ import {
 } from "./ProductionOrderRunControlModals";
 import styles from "./ProductionOrderDetailPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 const ProductionOrderDataTab = dynamic(
   () => import("./ProductionOrderDataTab"),
@@ -114,7 +115,7 @@ function fmt(value?: string) {
 }
 
 function fmtDate(value?: string) {
-  return value ? dayjs(value).format("DD/MM/BBBB HH:mm") : "-";
+  return value ? formatErpDateTime(value) : "-";
 }
 
 function outputItemLabel(row: {
@@ -1528,7 +1529,7 @@ export default function ProductionOrderDetailPage({ orderId }: Props) {
                     dataIndex: "movementDate",
                     key: "movementDate",
                     width: 150,
-                    render: (v: string) => dayjs(v).format("DD/MM/BBBB HH:mm"),
+                    render: (v: string) => formatErpDateTime(v),
                   },
                   {
                     title: t("สินค้า"),
@@ -1674,13 +1675,13 @@ export default function ProductionOrderDetailPage({ orderId }: Props) {
                         <div>
                           {t("ขอ:")} {row.requestedByName ?? "—"}
                           {row.requestedAt
-                            ? ` · ${dayjs(row.requestedAt).format("DD/MM/BBBB HH:mm")}`
+                            ? ` · ${formatErpDateTime(row.requestedAt)}`
                             : ""}
                         </div>
                         <div>
                           {t("อนุมัติ:")} {row.approvedByName ?? "—"}
                           {row.approvedAt
-                            ? ` · ${dayjs(row.approvedAt).format("DD/MM/BBBB HH:mm")}`
+                            ? ` · ${formatErpDateTime(row.approvedAt)}`
                             : ""}
                         </div>
                       </div>

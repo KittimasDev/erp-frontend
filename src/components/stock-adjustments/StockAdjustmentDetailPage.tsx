@@ -45,6 +45,7 @@ import {
 import { useScreenActionPermissions } from "@/hooks/auth/useScreenActionPermissions";
 import styles from "./StockAdjustmentDetailPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 type Props = { id: string };
 
@@ -174,7 +175,7 @@ export default function StockAdjustmentDetailPage({ id }: Props) {
                 <span className={styles.metaLabel}>{t("ปรับปรุงสต๊อกเมื่อ")}</span>
                 <div className={styles.metaValue}>
                   {data.postedAt
-                    ? dayjs(data.postedAt).format("DD/MM/BBBB HH:mm")
+                    ? formatErpDateTime(data.postedAt)
                     : t("ยังไม่อนุมัติ")}
                 </div>
               </div>

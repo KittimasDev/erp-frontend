@@ -23,13 +23,14 @@ import PageHeader from "@/components/common/PageHeader";
 import FilterCard, { FilterField } from "@/components/common/FilterCard";
 import { useT } from "@/lib/i18n/useT";
 import { appLocale } from "@/components/weighbridge/receiving-i18n";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 function formatDate(value?: string) {
   return value ? dayjs(value).format("DD/MM/BBBB") : "—";
 }
 
 function formatDateTime(value?: string) {
-  return value ? dayjs(value).format("DD/MM/BBBB HH:mm") : "—";
+  return value ? formatErpDateTime(value) : "—";
 }
 
 function formatQty(value?: string) {

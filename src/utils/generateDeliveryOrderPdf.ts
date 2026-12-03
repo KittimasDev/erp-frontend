@@ -1,10 +1,10 @@
-import dayjs from "dayjs";
 
 import {
   escapeHtml,
   generateSalesCommercialPdf,
   type SalesLinePdfItem,
 } from "./pdf-common";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 export type DeliveryOrderPdfData = {
   deliveryOrderNo: string;
@@ -57,9 +57,8 @@ function formatTon(value?: string) {
 function formatWeighAt(value?: string) {
   const text = value?.trim();
   if (!text || text === "—") return "—";
-  const parsed = dayjs(text);
-  if (!parsed.isValid()) return text;
-  return parsed.format("DD/MM/BBBB HH:mm");
+  const formatted = formatErpDateTime(text, "");
+  return formatted || text;
 }
 
 function pair(label: string, value?: string) {

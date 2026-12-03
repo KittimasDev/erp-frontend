@@ -12,7 +12,6 @@ import type { MenuProps } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { ArrowLeftOutlined, FilePdfOutlined, MoreOutlined } from "@ant-design/icons";
 import { useQueryClient } from "@tanstack/react-query";
-import dayjs from "dayjs";
 
 import { getApInvoiceJournal } from "@/lib/api/ap-documents";
 import { getAccessToken } from "@/lib/auth/token";
@@ -45,6 +44,7 @@ import {
 import AdjustDebtModal from "./AdjustDebtModal";
 import { AP_DOCUMENT_CONFIG, apEventLabel, apShortLabel, formatThaiDate, money, termText } from "./apDocumentConfig";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 const config = AP_DOCUMENT_CONFIG.invoice;
 const BILLING_CREATE_PATH = "/finance/payables/billing-notes/create";
@@ -54,8 +54,7 @@ const PV_PATH = "/finance/payables/payment-vouchers";
 /** 11/10/2569 10:30 — พ.ศ. เหมือนวันที่อื่นในหน้า */
 const dt = (value?: string | null) => {
   if (!value) return "—";
-  const d = dayjs(value);
-  return d.format("DD/MM/BBBB HH:mm");
+  return formatErpDateTime(value);
 };
 
 /**

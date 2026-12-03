@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { Button, Input, Select, Table, Tag, Typography } from "antd";
 import { FileTextOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
-import dayjs from "dayjs";
 
 import { formatThaiDate, money } from "@/components/ap-documents/apDocumentConfig";
 import styles from "@/components/finance/shared/finance-list-page.module.css";
@@ -28,6 +27,7 @@ import type { SupplierPaymentVoucher } from "@/types/purchase-payments";
 import { useT } from "@/lib/i18n/useT";
 import { tFin, PV_BASE_PATH, sourceHref } from "./paymentVoucherUtils";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 export const PAYMENT_VOUCHER_SCREEN = "FINANCE_PAYMENT_VOUCHERS";
 const QUEUE_PAGE_SIZE = 5;
@@ -100,7 +100,7 @@ export default function PaymentVouchersPage() {
       title: t("วันที่รายการ"),
       dataIndex: "queuedAt",
       width: 150,
-      render: (v: string) => dayjs(v).format("DD/MM/BBBB HH:mm"),
+      render: (v: string) => formatErpDateTime(v),
     },
     {
       title: t("ประเภทเอกสาร"),

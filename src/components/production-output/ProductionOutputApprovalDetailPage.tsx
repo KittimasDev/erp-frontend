@@ -37,6 +37,7 @@ import styles from "./ProductionOutputApprovalDetailPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import { useT } from "@/lib/i18n/useT";
 import { appLocale } from "@/components/weighbridge/receiving-i18n";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 type Props = {
   requestId: string;
@@ -69,7 +70,7 @@ function formatDateTime(value?: string) {
   if (!value) {
     return "-";
   }
-  return dayjs(value).format("DD/MM/BBBB HH:mm");
+  return formatErpDateTime(value);
 }
 
 export default function ProductionOutputApprovalDetailPage({

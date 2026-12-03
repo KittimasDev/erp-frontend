@@ -30,6 +30,7 @@ import {
   type ArRefund,
   type CreditLedgerRow,
 } from "@/types/ar-receipts";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 const SCREEN_CODE = "FINANCE_REFUNDS";
 const PAGE_SIZE = 20;
@@ -108,7 +109,7 @@ export default function ArRefundsPage() {
   ];
 
   const ledgerColumns: ColumnsType<CreditLedgerRow> = [
-    { title: t("วันที่"), dataIndex: "createdAt", width: 120, render: (v: string) => dayjs(v).format("DD/MM/BBBB HH:mm") },
+    { title: t("วันที่"), dataIndex: "createdAt", width: 120, render: (v: string) => formatErpDateTime(v) },
     { title: t("รายการ"), dataIndex: "entryType", render: (v: string) => t(CREDIT_ENTRY_LABEL[v] ?? v) },
     { title: t("เอกสารอ้างอิง"), dataIndex: "refNo", render: (v?: string | null) => v ?? "—" },
     {

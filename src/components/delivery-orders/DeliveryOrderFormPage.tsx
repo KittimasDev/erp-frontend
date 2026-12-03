@@ -58,6 +58,7 @@ import DeliveryResultModal from "./DeliveryResultModal";
 import styles from "./DeliveryOrderFormPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import { useT } from "@/lib/i18n/useT";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 function formatWeightKg(value?: string) {
   if (value == null || value === "") return "—";
@@ -712,7 +713,7 @@ export default function DeliveryOrderFormPage({ id, mode }: Props) {
               <div className={styles.fieldValue}>
                 {data.deliveredByName ?? "—"}
                 {data.deliveredAt
-                  ? ` · ${dayjs(data.deliveredAt).format("DD/MM/BBBB HH:mm")}`
+                  ? ` · ${formatErpDateTime(data.deliveredAt)}`
                   : ""}
               </div>
             </div>

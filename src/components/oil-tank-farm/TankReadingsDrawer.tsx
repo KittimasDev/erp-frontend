@@ -13,6 +13,7 @@ import {
 import { getScreenActionPermissions } from "@/lib/auth/permissions-access";
 import { useT } from "@/lib/i18n/useT";
 import type { OilTank, OilTankReading } from "@/types/oil-tank-farm";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 const n = (v: string | number) => Number(v).toLocaleString("th-TH", { maximumFractionDigits: 3 });
 const STATUS: Record<string, { label: string; color: string }> = {
@@ -39,7 +40,7 @@ export default function TankReadingsDrawer({ tank, onClose }: { tank: OilTank | 
       align: "center",
       render: (_: unknown, __: unknown, index: number) => index + 1,
     },
-    { title: t("เวลาที่วัด"), key: "t", width: 150, render: (_v, r) => dayjs(r.measuredAt).format("DD/MM/BBBB HH:mm") },
+    { title: t("เวลาที่วัด"), key: "t", width: 150, render: (_v, r) => formatErpDateTime(r.measuredAt) },
     { title: t("วัดจริง"), key: "m", width: 110, align: "right", render: (_v, r) => n(r.measuredLiters) },
     { title: t("ในระบบ"), key: "b", width: 110, align: "right", render: (_v, r) => n(r.bookLiters) },
     {

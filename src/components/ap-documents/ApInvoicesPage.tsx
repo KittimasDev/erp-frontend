@@ -32,6 +32,7 @@ import { downloadTabularReport } from "@/utils/downloadTabularReport";
 
 import { AP_DOCUMENT_CONFIG, formatThaiDate, money, termText } from "./apDocumentConfig";
 import PageHeader from "@/components/common/PageHeader";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
 const PENDING_PAGE_SIZE = 5;
 const CHARGE_PAGE_SIZE = 5;
@@ -181,7 +182,7 @@ export default function ApInvoicesPage() {
           {formatThaiDate(r.grnDate)}
           <br />
           <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            {t("ยืนยัน {time}", { time: r.confirmedAt ? dayjs(r.confirmedAt).format("DD/MM/BBBB HH:mm") : "—" })}
+            {t("ยืนยัน {time}", { time: r.confirmedAt ? formatErpDateTime(r.confirmedAt) : "—" })}
           </Typography.Text>
         </span>
       ),

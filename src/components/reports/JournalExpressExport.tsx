@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Alert, Checkbox, Drawer, Modal, Popover, Space, Spin, Table, Tag, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import dayjs from "dayjs";
 
 import { useLanguage } from "@/lib/i18n/language";
 import type { Language } from "@/lib/i18n/translate";
@@ -16,8 +15,9 @@ import type {
   ExportHistoryList,
   ExpressExportPreview,
 } from "@/types/journal-export";
+import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 
-const formatDateTime = (value?: string) => (value ? dayjs(value).format("DD/MM/BBBB HH:mm") : "—");
+const formatDateTime = (value?: string) => (value ? formatErpDateTime(value) : "—");
 
 /** "ส่งแล้ว" / "ยังไม่ส่ง" ของสถานะส่งออก Express (ไทยตามเดิม · อังกฤษ Exported / Not exported) */
 export function expressSentLabel(sent: boolean, lang: Language): string {
