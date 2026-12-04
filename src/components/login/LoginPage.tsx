@@ -153,7 +153,10 @@ export default function LoginPage() {
             </div>
 
             <div className={styles.footer}>
-              <span>© 2026 Pyro Carbon Technology Co., Ltd.</span>
+              <span>
+                © 2026 Pyro Carbon Technology Co., Ltd. · v
+                {process.env.NEXT_PUBLIC_APP_VERSION ?? "dev"}
+              </span>
               <a href="#">Privacy & Terms</a>
             </div>
           </div>
