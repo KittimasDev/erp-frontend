@@ -109,7 +109,8 @@ const SAMPLE_GROUPS: StockMovementSummaryGroup[] = [
       {
         lotId: "sample-lot-001",
         lotNo: "LOT-001",
-        warehouseNames: ["คลังวัตถุดิบ"],
+        warehouseId: "sample-wh-12",
+        warehouseName: "คลังวัตถุดิบ",
         openingQty: "2500.000",
         receivedQty: "1500.000",
         issuedQty: "1000.000",
@@ -119,7 +120,8 @@ const SAMPLE_GROUPS: StockMovementSummaryGroup[] = [
       {
         lotId: "sample-lot-002",
         lotNo: "LOT-002",
-        warehouseNames: ["คลังวัตถุดิบ"],
+        warehouseId: "sample-wh-12",
+        warehouseName: "คลังวัตถุดิบ",
         openingQty: "1500.000",
         receivedQty: "1500.000",
         issuedQty: "1000.000",
@@ -142,7 +144,8 @@ const SAMPLE_GROUPS: StockMovementSummaryGroup[] = [
       {
         lotId: "sample-lot-005",
         lotNo: "LOT-005",
-        warehouseNames: ["คลังสำเร็จรูป"],
+        warehouseId: "sample-wh-881",
+        warehouseName: "คลังสำเร็จรูป",
         openingQty: "2000.000",
         receivedQty: "0.000",
         issuedQty: "500.000",
@@ -152,7 +155,8 @@ const SAMPLE_GROUPS: StockMovementSummaryGroup[] = [
       {
         lotId: "sample-lot-006",
         lotNo: "LOT-006",
-        warehouseNames: ["คลัง HOLD"],
+        warehouseId: "sample-wh-345",
+        warehouseName: "คลัง HOLD",
         openingQty: "0.000",
         receivedQty: "500.000",
         issuedQty: "0.000",
@@ -162,7 +166,8 @@ const SAMPLE_GROUPS: StockMovementSummaryGroup[] = [
       {
         lotId: "sample-lot-007",
         lotNo: "LOT-007",
-        warehouseNames: ["คลังสำเร็จรูป"],
+        warehouseId: "sample-wh-881",
+        warehouseName: "คลังสำเร็จรูป",
         openingQty: "0.000",
         receivedQty: "500.000",
         issuedQty: "0.000",
@@ -237,7 +242,7 @@ function lotRows(group: StockMovementSummaryGroup, key: string): MovementRow[] {
     itemCode: "",
     label: `↳ ${lot.lotNo}`,
     itemCategoryName: "",
-    warehouseName: lot.warehouseNames.join(", ") || "–",
+    warehouseName: lot.warehouseName || "–",
     unitCode: group.unitCode,
     ...qtyValues(lot),
   }));
@@ -480,7 +485,7 @@ export default function StockMovementSummaryReportPage() {
         eyebrow="Reports · Stock Movements"
         icon={<SwapOutlined />}
         title={t(TITLE)}
-        subtitle={t("ยอดยกมา รับเข้า จ่ายออก ปรับปรุง และยอดยกไป แยกตามสินค้าและ Lot ในช่วงวันที่ที่เลือก")}
+        subtitle={t("ยอดยกมา รับเข้า จ่ายออก ปรับปรุง และยอดยกไป แยกตามสินค้า Lot และคลังในช่วงวันที่ที่เลือก")}
         actions={
           <>
 

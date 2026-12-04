@@ -50,8 +50,9 @@ export type StockMovementSummaryLot = {
   lotId: string | null;
   /** ไม่มี Lot = "ไม่ระบุ Lot" */
   lotNo: string;
-  /** คลังที่ Lot นี้มียอดหรือเคลื่อนไหวในช่วง */
-  warehouseNames: string[];
+  warehouseId: string;
+  /** 1 แถวต่อ สินค้า × Lot × คลัง */
+  warehouseName: string;
   openingQty: string;
   receivedQty: string;
   issuedQty: string;

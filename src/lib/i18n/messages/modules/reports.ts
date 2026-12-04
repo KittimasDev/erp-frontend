@@ -185,7 +185,7 @@ export const EN_REPORTS: Record<string, string> = {
   "ช่วงวันที่ {from} – {to}": "Date range {from} – {to}",
   "ยอดขายจากใบสั่งขายที่ยืนยันแล้ว แยกตามลูกค้า ใบสั่งขาย และสินค้า พร้อมยอดส่งมอบและยอดค้างส่ง": "Sales from confirmed sales orders by customer, sales order and item, with delivered and outstanding amounts",
   "ยอดคงเหลือ ณ สิ้นวันที่เลือก แยกตามสินค้า Lot และคลัง พร้อมยอดจองและยอดพร้อมใช้": "Balance as of the end of the selected date by item, lot and warehouse, with reserved and available quantities",
-  "ยอดยกมา รับเข้า จ่ายออก ปรับปรุง และยอดยกไป แยกตามสินค้าและ Lot ในช่วงวันที่ที่เลือก": "Opening, received, issued, adjusted and closing balances by item and lot for the selected date range",
+  "ยอดยกมา รับเข้า จ่ายออก ปรับปรุง และยอดยกไป แยกตามสินค้า Lot และคลังในช่วงวันที่ที่เลือก": "Opening, received, issued, adjusted and closing balances by item, lot and warehouse for the selected date range",
   "ยกมา = ก่อนวันเริ่มต้น": "Opening = before the start date",
   "มูลค่ายอดขาย": "Sales value",
   "มูลค่าส่งมอบแล้ว": "Delivered value",
