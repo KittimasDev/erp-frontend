@@ -284,7 +284,7 @@ export default function PickingFormPage({ id, mode }: Props) {
     if (editable) {
       return (
         <span className={styles.lotHint}>
-          {t("สินค้าควบคุม Lot — เลือก Lot หรือกด \"แนะนำ FIFO\"")}
+          {t("สินค้าควบคุม Lot — เลือกได้เฉพาะ Lot ที่ QC ผ่านแล้ว หรือกด \"แนะนำ FIFO\"")}
         </span>
       );
     }
@@ -846,7 +846,7 @@ export default function PickingFormPage({ id, mode }: Props) {
   );
 }
 
-/** Lot ที่มีของอยู่ในคลัง/ตำแหน่งที่จองไว้ของแถวนั้น — backend ตรวจ onHand ซ้ำตอนบันทึก */
+/** Lot ที่ QC ผ่านแล้วและมีของในคลัง/ตำแหน่งที่จองไว้ของแถวนั้น — backend ตรวจ onHand และ QC ซ้ำตอนบันทึก */
 function LotSelect({
   itemId,
   warehouseId,
@@ -867,7 +867,10 @@ function LotSelect({
     { itemId, warehouseId, locationId, hasStock: true },
     { enabled: Boolean(warehouseId && locationId) },
   );
-  const lots = lotsQuery.data?.data ?? [];
+  // เลือกได้เฉพาะ Lot ที่ QC ผ่านแล้ว — Lot รอตรวจ/พัก/ปฏิเสธ ส่งมอบไม่ได้
+  const lots = (lotsQuery.data?.data ?? []).filter(
+    (lot) => lot.qcStatus === "APPROVED",
+  );
   const options = lots.map((lot) => ({
     value: lot.lotId,
     label: t("{lotNo} (คงเหลือ {quantityOnHand})", { lotNo: lot.lotNo, quantityOnHand: formatQty(lot.quantityOnHand) }),

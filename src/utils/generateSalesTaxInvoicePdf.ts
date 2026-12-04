@@ -53,6 +53,7 @@ export async function generateSalesTaxInvoicePdf(doc: SalesTaxInvoice) {
     discountAmount: money(doc.discountAmount),
     vatAmount: money(doc.vatAmount),
     totalAmount: money(doc.totalAmount),
+    bahtTextAmount: money(doc.totalAmount),
     totalsLines: [
       { label: "ยอดก่อน VAT", value: afterDiscount },
       ...advanceDeductionTotalLines(doc.vatMode, advanceLines),

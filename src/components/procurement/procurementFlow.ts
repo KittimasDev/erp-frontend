@@ -239,12 +239,12 @@ export function resolveProcurementFlow(
       summaryLabel = tNow("จ่ายแล้ว รอรับของ");
       badgeLabel = tNow("3/4 · จ่ายแล้ว รอรับของ");
     } else {
-      nextHint = tNow("สร้างและ Confirm ใบรับของเพื่อโพสต์สต๊อก");
+      nextHint = tNow("สร้างและยืนยันใบรับของเพื่อโพสต์สต๊อก");
       summaryLabel = tNow("ขั้นรับของ");
       badgeLabel = tNow("3/4 · รับของ");
     }
   } else if (current === 3) {
-    nextHint = tNow("สร้างใบสำคัญจ่ายและ Confirm การจ่ายเงิน");
+    nextHint = tNow("สร้างใบสำคัญจ่ายและยืนยันการจ่ายเงิน");
     summaryLabel = tNow("ขั้นจ่ายเงิน");
     badgeLabel = tNow("4/4 · จ่ายเงิน");
   }

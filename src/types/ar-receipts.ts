@@ -76,6 +76,12 @@ export type OutstandingArInvoice = {
   paidAmount: string;
   outstandingAmount: string;
   billingNoteNo?: string | null;
+  /** อัตรา WHT (%) ของ AR นี้ — "0.00" = ไม่หัก */
+  whtPercent?: string;
+  /** ฐานภาษี (ก่อน VAT) ของยอดค้างปัจจุบัน */
+  whtBaseAmount?: string;
+  /** WHT ที่ระบบแนะนำสำหรับตัดยอดค้างทั้งก้อน */
+  suggestedWhtAmount?: string;
 };
 
 export type PaymentHistoryRow = {

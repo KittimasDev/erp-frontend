@@ -79,6 +79,7 @@ import PoChargesEditor, {
 import PoDeliverySchedulesEditor, {
   sumScheduledQty,
 } from "./PoDeliverySchedulesEditor";
+import { blockPickerEnterSubmit } from "@/lib/ui/block-picker-enter-submit";
 import styles from "./PurchaseOrderFormPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 
@@ -746,6 +747,7 @@ export default function PurchaseOrderCreateFromPrPage({
         form={form}
         layout="vertical"
         onFinish={onFinish}
+        onKeyDown={blockPickerEnterSubmit}
         disabled={saving}
         initialValues={{
           vatMode: VatMode.EXCLUSIVE,
@@ -1120,7 +1122,7 @@ export default function PurchaseOrderCreateFromPrPage({
 
             <div className={styles.footerBar}>
               <p className={styles.footerHint}>
-                {t("บันทึกแล้วสถานะเป็น DRAFT — Confirm ได้จากหน้ารายละเอียด")}
+                {t("บันทึกแล้วสถานะเป็น DRAFT — กดยืนยันได้จากหน้ารายละเอียด")}
               </p>
               <div className={styles.footerActions}>
                 <Button

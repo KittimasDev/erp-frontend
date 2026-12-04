@@ -8,6 +8,7 @@ import {
 } from "@/lib/company/company-info";
 import { sanitizeDocumentHtml } from "@/lib/html/sanitize-document-html";
 import { reportUserError } from "@/lib/ui/toast-bridge";
+import { numberToThaiBahtText } from "@/utils/numberToThaiBahtText";
 
 /**
  * โหลดข้อมูลบริษัทก่อนประกอบเอกสาร — generator ทุกตัวเรียกตัวนี้เป็นอย่างแรก
@@ -872,6 +873,8 @@ export type SalesCommercialPdfData = {
   discountAmount?: number;
   vatAmount?: number;
   totalAmount?: number;
+  /** ถ้าระบุ จะแสดงยอดเงินตัวอักษรไทยใต้ยอดรวม เช่น (เก้าพันสามร้อยหกสิบบาทถ้วน) — ใช้กับเอกสารภาษี/ใบเสร็จ */
+  bahtTextAmount?: number;
   totalsLines?: SalesCommercialPdfTotalsLine[];
   remark?: string;
   remarkLabel?: string;
@@ -1409,6 +1412,14 @@ function salesStyles() {
         text-align: right;
         color: #7A7A7A;
         font-weight: 700;
+      }
+
+      .baht-text-line {
+        margin-top: 6px;
+        text-align: right;
+        font-size: 9.5px;
+        font-weight: 700;
+        color: #315e24;
       }
 
       .grand {
@@ -2040,6 +2051,11 @@ function buildSalesParts(data: SalesCommercialPdfData): SalesParts {
         </div>`,
           )
           .join("")}
+        ${
+          data.bahtTextAmount != null
+            ? `<div class="baht-text-line">(${escapeHtml(numberToThaiBahtText(data.bahtTextAmount))})</div>`
+            : ""
+        }
       </div>`
     : "";
 

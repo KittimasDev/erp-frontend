@@ -148,6 +148,7 @@ export function buildArReceiptPdfData(r: ArReceipt): SalesCommercialPdfData {
     withPrices: false,
     lineAmountTable: true,
     totalAmount: num(r.receivedAmount),
+    bahtTextAmount: num(r.receivedAmount),
     totalsLines: totals,
     remark: r.remark ?? "",
     signatures: [{ title: "ผู้รับเงิน", name: r.createdByName }, "ผู้ตรวจสอบ", "ลูกค้า"],

@@ -83,11 +83,6 @@ export default function StockTransferFormPage({ mode, id }: Props) {
   const lineItemIds = new Set(
     (detailQuery.data?.data?.items ?? []).map((line) => line.itemId),
   );
-  const items = (itemsQuery.data?.data ?? []).filter((item) => {
-    if (!item.isIssueItem) return false;
-    if (lineItemIds.has(item.id)) return true;
-    return itemInWarehouseGroup(item, warehouseGroup);
-  });
   // dropdown หน่วยต้องเสนอเท่าที่ backend โดเมนนี้รับได้ = หน่วยหลักของสินค้าเท่านั้น
   /*
     เปิดให้เลือกหน่วยอื่นได้เมื่อ backend โดเมนนี้แปลงหน่วยจริงแล้ว **และ**
@@ -95,7 +90,6 @@ export default function StockTransferFormPage({ mode, id }: Props) {
     ปิดอยู่ = dropdown เหลือหน่วยหลักตัวเดียวเหมือนเดิมทุกประการ
   */
   const canPickUnit = useDomainConvertsUnits("STOCK_TRANSFERS");
-  const { resolveUnitField } = useUnitFieldResolver(items, canPickUnit);
   const resolveCeiling = useEnteredUnitCeiling();
   const warehouses = Array.isArray(warehousesQuery.data?.data)
     ? warehousesQuery.data.data
@@ -110,6 +104,14 @@ export default function StockTransferFormPage({ mode, id }: Props) {
   const lots = (lotsQuery.data?.data ?? []).filter(
     (lot) => !scopedWarehouseIds || scopedWarehouseIds.has(lot.warehouseId),
   );
+  // ตัวเลือกสินค้า = สินค้าที่ตั้งค่าให้เบิก/โอนได้ในกลุ่มคลังนี้ + ทุกสินค้าที่มีสต๊อกอยู่จริงในคลังของกลุ่มนี้
+  // (ก่อนหน้านี้กรองเฉพาะธง isIssueItem ทำให้สินค้าที่มีสต๊อกแต่ไม่ติดธงหายจากรายการโอน)
+  const stockItemIds = new Set(lots.map((lot) => lot.itemId));
+  const items = (itemsQuery.data?.data ?? []).filter((item) => {
+    if (lineItemIds.has(item.id) || stockItemIds.has(item.id)) return true;
+    return item.isIssueItem && itemInWarehouseGroup(item, warehouseGroup);
+  });
+  const { resolveUnitField } = useUnitFieldResolver(items, canPickUnit);
   // คลังที่ประเภทตั้ง "รับเข้าเป็นยอดพัก" — backend ตัดโอนออกจาก quantityOnHold แทน quantityAvailable
   const holdTypeCodes = new Set(
     (warehouseTypesQuery.data?.data ?? [])

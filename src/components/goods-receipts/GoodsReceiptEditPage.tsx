@@ -367,7 +367,7 @@ export default function GoodsReceiptEditPage({ id }: Props) {
             <p className={styles.summaryEyebrow}>{t("แก้ไข DRAFT")}</p>
             <h2 className={styles.summaryTitle}>{data.grNo}</h2>
             <p className={styles.summaryLead}>
-              {t("Confirm แล้วยังไม่ได้ — แก้ได้จนกว่าจะโพสต์สต๊อก")}
+              {t("ยืนยันแล้วยังไม่ได้ — แก้ได้จนกว่าจะโพสต์สต๊อก")}
             </p>
           </aside>
         </div>

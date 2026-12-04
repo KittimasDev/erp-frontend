@@ -80,6 +80,7 @@ export async function generateSalesInvoicePdf(data: SalesInvoicePdfData) {
     discountAmount: data.discountAmount,
     vatAmount: data.vatAmount,
     totalAmount: data.totalAmount,
+    bahtTextAmount: data.totalAmount,
     totalsLines: [
       { label: "ยอดรวมก่อนส่วนลด", value: data.subtotalAmount },
       { label: "ส่วนลดท้ายบิล", value: data.discountAmount },

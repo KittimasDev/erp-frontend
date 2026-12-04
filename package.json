@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "i18n:check": "node scripts/check-i18n.mjs",
-    "test": "node --test src/utils/numberToThaiBahtText.test.mjs"
+    "test": "node --test src/utils/numberToThaiBahtText.test.mjs src/lib/sales/ar-receipt-wht.test.mjs"
   },
   "dependencies": {
     "@ant-design/cssinjs": "^2.1.2",

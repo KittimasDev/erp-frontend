@@ -19,6 +19,7 @@ import {
 import { useCompanyBankAccountsQuery } from "@/hooks/company-profile/useCompanyBankAccountsQuery";
 import { useCustomersQuery } from "@/hooks/customers/useCustomersQuery";
 import { useT } from "@/lib/i18n/useT";
+import { fullLine, whtForCash } from "@/lib/sales/ar-receipt-wht";
 import { arReceiptRoutes, arRoutes } from "@/lib/sales/ar-routes";
 import { AR_PAYMENT_METHOD_LABEL, type OutstandingArInvoice } from "@/types/ar-receipts";
 
@@ -26,7 +27,8 @@ type OverpayDisposition = "CREDIT" | "REFUND";
 
 const SCREEN_CODE = "FINANCE_PAYMENT_RECEIPTS";
 
-type Line = { amount: number; wht: number };
+/** whtEdited = ผู้ใช้แก้ WHT เอง → ไม่คำนวณทับอัตโนมัติ */
+type Line = { amount: number; wht: number; whtEdited?: boolean };
 
 const satang = (v: number) => Math.round((v || 0) * 100);
 
@@ -71,6 +73,7 @@ export default function ArReceiptFormPage() {
       return;
     }
     const amount = Number(row.outstandingAmount);
+    const full = fullLine(row);
     if (!Number.isFinite(amount) || amount <= 0) {
       setInvoiceUnavailable(true);
       return;
@@ -78,9 +81,9 @@ export default function ArReceiptFormPage() {
     setInvoiceUnavailable(false);
     setLines((prev) => ({
       ...prev,
-      [row.id]: { amount, wht: prev[row.id]?.wht ?? 0 },
+      [row.id]: { amount: full.amount, wht: full.wht },
     }));
-    setReceived((current) => (current === null ? amount : current));
+    setReceived((current) => (current === null ? full.amount : current));
   }, [invoiceId, customerId, outstanding.isLoading, rows]);
 
   // ใบวางบิลของ AR ที่ค้างอยู่ — เลือกทั้งใบแล้วเติมทุก AR ในใบนั้นให้ (ตัดเต็มยอดค้าง)
@@ -112,22 +115,39 @@ export default function ArReceiptFormPage() {
       [id]: { ...(prev[id] ?? { amount: 0, wht: 0 }), ...patch },
     }));
 
-  // ตัดเต็มยอดค้างของ AR นี้ (เงินสด = ค้าง − WHT ที่ใส่ไว้)
-  const fillFull = (r: OutstandingArInvoice) =>
+  // ตัดเต็มยอดค้างของ AR นี้: WHT ตามที่ระบบคำนวณ (ฐานก่อน VAT × อัตรา) เงินสด = ค้าง − WHT
+  // และเติมช่อง «เงินที่รับจริง» ให้เท่าเงินสดรวม (ถ้ายังไม่กรอก หรือกรอกน้อยกว่า — รับเกินที่ตั้งใจไว้คงเดิม)
+  const fillFull = (r: OutstandingArInvoice) => {
+    const full = fullLine(r);
+    setLine(r.id, { amount: full.amount, wht: full.wht, whtEdited: false });
+    const othersCash = picked.filter((p) => p.id !== r.id).reduce((s, p) => s + satang(lines[p.id].amount), 0);
+    const newCash = (othersCash + satang(full.amount)) / 100;
+    setReceived((cur) => (cur === null || satang(cur) <= satang(newCash) ? newCash : cur));
+  };
+
+  // กรอกเงินสดเอง: ถ้ายังไม่ได้แก้ WHT เอง คิด WHT ตามสัดส่วนให้
+  const changeAmount = (r: OutstandingArInvoice, amount: number) => {
+    const cur = lines[r.id];
     setLine(r.id, {
-      amount: Math.max(0, (satang(Number(r.outstandingAmount)) - satang(lines[r.id]?.wht ?? 0)) / 100),
+      amount,
+      ...(cur?.whtEdited ? {} : { wht: whtForCash(r, amount) }),
     });
+  };
 
   // เลือกทั้งใบวางบิล: ตัดเต็มยอดค้างของทุก AR ในใบนั้น (คง WHT ที่กรอกไว้แล้ว) + ตั้งเงินที่รับให้เท่ายอดเงินสดรวมถ้ายังไม่กรอก
   const pickBillingNote = (no: string) => {
     const group = billingGroups.find(([n]) => n === no)?.[1] ?? [];
     const next: Record<string, Line> = { ...lines };
     for (const r of group) {
-      const wht = next[r.id]?.wht ?? 0;
-      next[r.id] = {
-        wht,
-        amount: Math.max(0, (satang(Number(r.outstandingAmount)) - satang(wht)) / 100),
-      };
+      const prev = next[r.id];
+      if (prev?.whtEdited) {
+        next[r.id] = {
+          ...prev,
+          amount: Math.max(0, (satang(Number(r.outstandingAmount)) - satang(prev.wht)) / 100),
+        };
+      } else {
+        next[r.id] = fullLine(r);
+      }
     }
     setLines(next);
     if (received === null) {
@@ -178,7 +198,7 @@ export default function ArReceiptFormPage() {
             precision={2}
             style={{ width: 120 }}
             value={lines[r.id]?.amount ?? 0}
-            onChange={(v) => setLine(r.id, { amount: Number(v ?? 0) })}
+            onChange={(v) => changeAmount(r, Number(v ?? 0))}
           />
           <Button size="small" onClick={() => fillFull(r)}>
             {t("เต็มยอด")}
@@ -189,14 +209,14 @@ export default function ArReceiptFormPage() {
     {
       title: t("ภาษีที่ลูกค้าหัก (WHT)"),
       key: "wht",
-      width: 150,
+      width: 170,
       render: (_v, r) => (
         <InputNumber
           min={0}
           precision={2}
           style={{ width: 130 }}
           value={lines[r.id]?.wht ?? 0}
-          onChange={(v) => setLine(r.id, { wht: Number(v ?? 0) })}
+          onChange={(v) => setLine(r.id, { wht: Number(v ?? 0), whtEdited: true })}
         />
       ),
     },

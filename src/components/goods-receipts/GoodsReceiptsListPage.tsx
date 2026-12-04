@@ -241,7 +241,7 @@ export default function GoodsReceiptsListPage() {
         eyebrow="Warehouse · Goods Receipt"
         icon={<InboxOutlined />}
         title={t("ใบรับของ")}
-        subtitle={t("รับสินค้าจากใบสั่งซื้อที่ยืนยันแล้ว — Confirm แล้วสต๊อกเข้าคลังจริง")}
+        subtitle={t("รับสินค้าจากใบสั่งซื้อที่ยืนยันแล้ว — ยืนยันแล้วสต๊อกเข้าคลังจริง")}
         actions={
           <>
 <Link href="/purchase-orders">
@@ -275,7 +275,7 @@ export default function GoodsReceiptsListPage() {
         >
           <span className={styles.statLabel}>{t("แบบร่างเอกสาร")}</span>
           <span className={styles.statValue}>{draftTotal}</span>
-          <span className={styles.statHint}>{t("รอ Confirm")}</span>
+          <span className={styles.statHint}>{t("รอยืนยัน")}</span>
         </button>
         <button
           type="button"

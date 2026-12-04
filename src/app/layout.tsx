@@ -29,7 +29,10 @@ export default function RootLayout({
       <body className={kanit.className}>
         <QueryProvider>
           <AntdProvider>
-            <AntdApp>
+            <AntdApp
+              message={{ maxCount: 3, duration: 3 }}
+              notification={{ maxCount: 3, duration: 4, pauseOnHover: false }}
+            >
               {children}
               <ESignProvider />
             </AntdApp>

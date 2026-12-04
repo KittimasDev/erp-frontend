@@ -1135,7 +1135,7 @@ export default function GoodsReceiptCreateFromPoPage({
 
             <div className={styles.footerBar}>
               <p className={styles.footerHint}>
-                {t("บันทึกเป็น DRAFT — Confirm ที่ใบรับของเพื่อเข้าสต๊อกตามคลังที่เลือก")}
+                {t("บันทึกเป็น DRAFT — กดยืนยันที่ใบรับของเพื่อเข้าสต๊อกตามคลังที่เลือก")}
               </p>
               <div className={styles.footerActions}>
                 <Button

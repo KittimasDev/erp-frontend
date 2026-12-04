@@ -392,7 +392,7 @@ export default function GoodsReceiptDetailPage({ id }: Props) {
                     })
                   }
                 >
-                  {t("Confirm รับของ")}
+                  {t("ยืนยันรับของ")}
                 </Button>
                 <Button
                   className={styles.secondaryBtn}

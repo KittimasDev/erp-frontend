@@ -44,6 +44,7 @@ import PoChargesEditor, {
   usePoChargesPreview,
   type ChargeFormRow,
 } from "./PoChargesEditor";
+import { blockPickerEnterSubmit } from "@/lib/ui/block-picker-enter-submit";
 import styles from "./PurchaseOrderFormPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 
@@ -301,7 +302,7 @@ export default function PurchaseOrderEditPage({ id }: Props) {
         }
       />
 
-      <Form form={form} layout="vertical" onFinish={onFinish}>
+      <Form form={form} layout="vertical" onFinish={onFinish} onKeyDown={blockPickerEnterSubmit}>
         <div className={styles.layout}>
           <section className={styles.formCard}>
             <div className={styles.formBody}>
