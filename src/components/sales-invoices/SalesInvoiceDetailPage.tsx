@@ -412,7 +412,7 @@ function SalesInvoiceDetailView({ data }: { data: SalesInvoice }) {
                   });
                 }}
               >
-                Confirm
+                {t("ยืนยัน")}
               </Button>
             </>
           ) : null}
@@ -425,7 +425,7 @@ function SalesInvoiceDetailView({ data }: { data: SalesInvoice }) {
               loading={busy}
               onClick={() => setCancelOpen(true)}
             >
-              Cancel
+              {t("ยกเลิก")}
             </Button>
           ) : null}
           {data.status === "POSTED" && outstandingAmount > 0 ? (

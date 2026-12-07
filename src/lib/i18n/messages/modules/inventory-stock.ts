@@ -203,7 +203,7 @@ export const EN_INVENTORY_STOCK: Record<string, string> = {
   "เลือกสินค้า/Lot ที่มีสต๊อกพอ บันทึกเป็น DRAFT แล้วส่งอนุมัติจากหน้ารายละเอียด": "Select a product / lot with enough stock, save as DRAFT, then submit for approval from the detail page",
   "เลขที่ใบเบิกจะสร้างอัตโนมัติเมื่อบันทึก": "The issue note number is generated automatically on save",
   "กรุณาเลือกวันที่เบิก": "Please select the issue date",
-  "ใบสั่งผลิต (optional)": "Production order (optional)",
+  "ใบสั่งผลิต (ไม่บังคับ)": "Production order (optional)",
   "ผูกกับใบสั่งผลิต (ถ้ามี)": "Link to a production order (if any)",
   "ต้องเลือก Lot ที่มีสต๊อกคงเหลือพอสำหรับแต่ละรายการ": "Select a lot with enough stock for each item",
   "จำนวนเบิก": "Issue quantity",

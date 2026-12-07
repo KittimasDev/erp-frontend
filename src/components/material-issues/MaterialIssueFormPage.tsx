@@ -222,7 +222,7 @@ export default function MaterialIssueFormPage({ mode, id, chemicalOnly = false }
 
                   <Form.Item
                     className={styles.field}
-                    label={t("ใบสั่งผลิต (optional)")}
+                    label={t("ใบสั่งผลิต (ไม่บังคับ)")}
                     name="productionOrderId"
                   >
                     <Select

@@ -56,7 +56,7 @@ export function buildArBillingNotePdfData(n: ArBillingNote): SalesCommercialPdfD
         items: n.items.map((item, index) => ({
           no: index + 1,
           itemCode: item.invoiceNo,
-          itemName: `${item.salesOrderNo ? `SO ${item.salesOrderNo} · ` : ""}ครบกำหนด ${thaiDate(item.dueDate)}`,
+          itemName: `${item.salesOrderNo ? `ใบสั่งขาย ${item.salesOrderNo} · ` : ""}ครบกำหนด ${thaiDate(item.dueDate)}`,
           unit: "",
           qty: 0,
           amount: num(item.amount),
@@ -95,7 +95,7 @@ export function buildArReceiptPdfData(r: ArReceipt): SalesCommercialPdfData {
         .map((a, index) => ({
           no: index + 1,
           itemCode: a.invoiceNo,
-          itemName: `${a.salesOrderNo ? `SO ${a.salesOrderNo}` : "ชำระค่าสินค้า"}${num(a.whtAmount) > 0 ? ` · หัก ณ ที่จ่าย ${num(a.whtAmount).toLocaleString("th-TH", { minimumFractionDigits: 2 })}` : ""}`,
+          itemName: `${a.salesOrderNo ? `ใบสั่งขาย ${a.salesOrderNo}` : "ชำระค่าสินค้า"}${num(a.whtAmount) > 0 ? ` · หัก ณ ที่จ่าย ${num(a.whtAmount).toLocaleString("th-TH", { minimumFractionDigits: 2 })}` : ""}`,
           unit: "",
           qty: 0,
           amount: num(a.amount) + num(a.whtAmount),
