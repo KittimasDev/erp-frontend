@@ -149,7 +149,7 @@ export default function ReceivingsPage() {
     { title: t("ใบรับ"), key: "no", width: 150, render: (_v, r) => <div><strong>{r.receivingNo}</strong><div style={{ fontSize: 12, color: "#8a94a6" }}>{dayjs(r.receivingDate).format("DD/MM/BBBB")}</div></div> },
     { title: t("ถัง"), dataIndex: "tankNo", width: 100 },
     { title: t("ปริมาณ"), key: "q", width: 130, align: "right", render: (_v, r) => `${n(r.quantityLiters)} ${r.unitCode ?? ""}` },
-    { title: t("Batch / ใบสั่งผลิต"), key: "b", render: (_v, r) => <CopyDocNo value={_v}><span>{r.batchNo ?? "—"}{r.productionOrderNo ? ` · ${r.productionOrderNo}` : ""}</span></CopyDocNo> },
+    { title: t("Batch / ใบสั่งผลิต"), key: "b", render: (_v, r) => <span>{r.batchNo ?? "—"}{r.productionOrderNo ? ` · ${r.productionOrderNo}` : ""}</span> },
     {
       title: "QC / Lab",
       key: "qc",

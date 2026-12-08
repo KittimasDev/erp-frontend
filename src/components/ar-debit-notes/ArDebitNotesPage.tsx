@@ -78,7 +78,7 @@ export default function ArDebitNotesPage() {
     { title: t("เหตุผล"), dataIndex: "reason", ellipsis: true },
     { title: t("ยอดรวม"), dataIndex: "totalAmount", width: 140, align: "right", render: (v: string) => money.format(Number(v)) },
     { title: t("สถานะ"), dataIndex: "status", width: 130, align: "center", render: (v: string) => <Tag style={{ marginInlineEnd: 0 }} color={AR_DEBIT_STATUS_COLOR[v] ?? "default"}>{t(AR_DEBIT_STATUS_LABEL[v] ?? v)}</Tag> },
-    { title: "", key: "action", width: 130, align: "center", render: (_v, r) => <CopyDocNo value={_v}><Link href={`${AR_DEBIT_BASE}/${r.id}`}><Button size="small">{t("ดูรายละเอียด")}</Button></Link></CopyDocNo> },
+    { title: "", key: "action", width: 130, align: "center", render: (_v, r) => <Link href={`${AR_DEBIT_BASE}/${r.id}`}><Button size="small">{t("ดูรายละเอียด")}</Button></Link> },
   ];
 
   const apply = () => {

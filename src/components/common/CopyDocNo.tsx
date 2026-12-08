@@ -42,7 +42,7 @@ type Props = {
 export default function CopyDocNo({ value, children, style }: Props) {
   const t = useT();
   const { message } = App.useApp();
-  const text = (value ?? "").trim();
+  const text = typeof value === "string" ? value.trim() : "";
   const shown = children ?? value;
 
   if (!text || text === "—") return <>{shown}</>;
