@@ -25,6 +25,7 @@ import {
 import styles from "./ReturnNotesListPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import { useT } from "@/lib/i18n/useT";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 function StatusPill({ status }: { status: string }) {
   useT();
@@ -131,7 +132,7 @@ export default function ReturnNotesListPage() {
         dataIndex: "returnNoteNo",
         key: "returnNoteNo",
         width: 160,
-        render: (value: string) => <span className={styles.countNo}>{value}</span>,
+        render: (value: string) => <CopyDocNo value={value}><span className={styles.countNo}>{value}</span></CopyDocNo>,
       },
       {
         title: t("วันที่"),

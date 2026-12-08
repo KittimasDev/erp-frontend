@@ -33,6 +33,7 @@ import { downloadTabularReport } from "@/utils/downloadTabularReport";
 import { AP_DOCUMENT_CONFIG, formatThaiDate, money, termText } from "./apDocumentConfig";
 import PageHeader from "@/components/common/PageHeader";
 import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const PENDING_PAGE_SIZE = 5;
 const CHARGE_PAGE_SIZE = 5;
@@ -187,11 +188,11 @@ export default function ApInvoicesPage() {
         </span>
       ),
     },
-    { title: t("เลขที่ GRN"), dataIndex: "grnNo", render: (v: string) => <Typography.Text strong>{v}</Typography.Text> },
+    { title: t("เลขที่ GRN"), dataIndex: "grnNo", render: (v: string) => <CopyDocNo value={v}><Typography.Text strong>{v}</Typography.Text></CopyDocNo> },
     {
       title: t("เลขที่ PO"),
       dataIndex: "poNo",
-      render: (v: string, r) => <Link href={`/purchase-orders/${r.purchaseOrderId}`}>{v}</Link>,
+      render: (v: string, r) => <CopyDocNo value={v}><Link href={`/purchase-orders/${r.purchaseOrderId}`}>{v}</Link></CopyDocNo>,
     },
     { title: t("เลขที่รายการจ่ายเงิน"), dataIndex: "poNo", key: "paymentList", render: (v: string) => v },
     {
@@ -246,7 +247,7 @@ export default function ApInvoicesPage() {
       align: "center",
       render: (_, __, index) => index + 1,
     },
-    { title: t("เลขที่ PO"), dataIndex: "poNo", width: 150, render: (v: string, r) => <Link href={`/purchase-orders/${r.purchaseOrderId}`}>{v}</Link> },
+    { title: t("เลขที่ PO"), dataIndex: "poNo", width: 150, render: (v: string, r) => <CopyDocNo value={v}><Link href={`/purchase-orders/${r.purchaseOrderId}`}>{v}</Link></CopyDocNo> },
     {
       title: t("ผู้ขาย"),
       key: "creditor",
@@ -287,7 +288,7 @@ export default function ApInvoicesPage() {
       align: "center",
       render: (_, __, index) => (cPage - 1) * CREATED_PAGE_SIZE + index + 1,
     },
-    { title: t("เลขที่ AP"), dataIndex: "docNo", width: 170, render: (v: string) => <Typography.Text strong>{v}</Typography.Text> },
+    { title: t("เลขที่ AP"), dataIndex: "docNo", width: 170, render: (v: string) => <CopyDocNo value={v}><Typography.Text strong>{v}</Typography.Text></CopyDocNo> },
     { title: t("วันที่ตั้งหนี้"), dataIndex: "docDate", width: 110, render: (v: string) => formatThaiDate(v) },
     {
       title: t("ผู้ขาย"),

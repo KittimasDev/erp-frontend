@@ -35,6 +35,7 @@ import {
   type ArReceipt,
   type AwaitingOrder,
 } from "@/types/ar-receipts";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const PAGE_SIZE = 20;
 
@@ -95,9 +96,11 @@ function AwaitingPaymentSection() {
       dataIndex: "soNo",
       width: 160,
       render: (v: string, r) => (
+        <CopyDocNo value={v}>
         <Link href={`/sales-orders/${r.salesOrderId}`} className={pageStyles.docNo}>
           <strong>{v}</strong>
         </Link>
+        </CopyDocNo>
       ),
     },
     { title: t("วันที่ SO"), dataIndex: "soDate", width: 128, render: (v: string) => formatThaiDate(v) },
@@ -327,9 +330,11 @@ export default function ArReceiptsListPage({ variant }: Props) {
       dataIndex: "receiptNo",
       width: 170,
       render: (v: string, r) => (
+        <CopyDocNo value={v}>
         <Link href={arReceiptRoutes.detail(r.id)} className={pageStyles.docNo}>
           <strong>{v}</strong>
         </Link>
+        </CopyDocNo>
       ),
     },
     {
@@ -361,9 +366,11 @@ export default function ArReceiptsListPage({ variant }: Props) {
       dataIndex: "receiptNo",
       width: 160,
       render: (v: string, r) => (
+        <CopyDocNo value={v}>
         <Link href={arReceiptRoutes.detail(r.id)} className={pageStyles.docNo}>
           <strong>{v}</strong>
         </Link>
+        </CopyDocNo>
       ),
     },
     { title: t("วันที่"), dataIndex: "receiptDate", width: 128, render: (v: string) => formatThaiDate(v) },

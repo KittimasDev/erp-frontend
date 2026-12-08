@@ -22,6 +22,7 @@ import { useT } from "@/lib/i18n/useT";
 import { fullLine, whtForCash } from "@/lib/sales/ar-receipt-wht";
 import { arReceiptRoutes, arRoutes } from "@/lib/sales/ar-routes";
 import { AR_PAYMENT_METHOD_LABEL, type OutstandingArInvoice } from "@/types/ar-receipts";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 type OverpayDisposition = "CREDIT" | "REFUND";
 
@@ -171,7 +172,7 @@ export default function ArReceiptFormPage() {
     {
       title: t("เลขที่ AR"),
       dataIndex: "invoiceNo",
-      render: (v: string, r) => <Link href={arRoutes.detail(r.id)}>{v}</Link>,
+      render: (v: string, r) => <CopyDocNo value={v}><Link href={arRoutes.detail(r.id)}>{v}</Link></CopyDocNo>,
     },
     { title: t("ใบสั่งขาย"), dataIndex: "salesOrderNo", render: (v?: string) => v ?? "—" },
     { title: t("วันครบกำหนด"), dataIndex: "dueDate", width: 120, render: (v?: string | null) => formatThaiDate(v) },

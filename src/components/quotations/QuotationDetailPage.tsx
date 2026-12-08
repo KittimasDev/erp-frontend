@@ -233,6 +233,7 @@ export default function QuotationDetailPage({ id }: Props) {
         eyebrow={t("ใบเสนอราคา")}
         icon={<FileTextOutlined />}
         title={data.quotationNo}
+        copyValue={data.quotationNo}
         subtitle={<>{data.customer
               ? `${data.customer.customerCode} — ${data.customer.nameTh}`
               : "—"}{" "}

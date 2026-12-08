@@ -137,6 +137,7 @@ export default function PurchasePaymentsListPage({
                 {value}
               </Link>
             }
+            copyValue={value}
             source={{ kind: "payment", status: row.status }}
           />
         ),

@@ -32,6 +32,7 @@ import { WhtLinesTable } from "./VoucherSections";
 import { tFin, PV_BASE_PATH, PAYMENT_RECORDS_PATH, fmtMoney, kindLabel, referenceLine, sourceLabel } from "./paymentVoucherUtils";
 import PageHeader from "@/components/common/PageHeader";
 import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const dt = (v?: string) => (v ? formatErpDateTime(v) : "—");
 const HISTORY_ACTIONS = ["PAY", "WHT_ISSUE", "PAYMENT_CANCEL"];
@@ -171,6 +172,7 @@ export default function PaymentRecordDetailPage({ id }: { id: string }) {
     <Space orientation="vertical" size={16} style={{ width: "100%" }}>
       <PageHeader
         title={<>{d.paymentNo ?? t("รายการจ่าย")}</>}
+        copyValue={d.paymentNo}
         back={
           <>
 <Button icon={<ArrowLeftOutlined />} onClick={() => router.push(PAYMENT_RECORDS_PATH)}>
@@ -229,10 +231,10 @@ export default function PaymentRecordDetailPage({ id }: { id: string }) {
 
       <Card title={t("1. ข้อมูลเอกสาร")} size="small">
         <Descriptions bordered size="small" column={{ xs: 1, md: 2, xl: 3 }}>
-          <Descriptions.Item label={t("เลขที่รายการจ่าย")}>{d.paymentNo ?? "—"}</Descriptions.Item>
+          <Descriptions.Item label={t("เลขที่รายการจ่าย")}><CopyDocNo value={d.paymentNo}>{d.paymentNo ?? "—"}</CopyDocNo></Descriptions.Item>
           <Descriptions.Item label={t("วันที่เอกสาร")}>{formatThaiDate(d.documentDate)}</Descriptions.Item>
           <Descriptions.Item label={t("เลขที่ PV อ้างอิง")}>
-            <Link href={`${PV_BASE_PATH}/${pv.id}`}>{pv.voucherNo}</Link>
+            <CopyDocNo value={pv.voucherNo}><Link href={`${PV_BASE_PATH}/${pv.id}`}>{pv.voucherNo}</Link></CopyDocNo>
           </Descriptions.Item>
           <Descriptions.Item label={t("เลขที่เอกสารต้นทาง")}>
             {info.sources.length === 0
@@ -301,7 +303,7 @@ export default function PaymentRecordDetailPage({ id }: { id: string }) {
         <div style={{ marginTop: 6 }}>
           {cert ? (
             <Descriptions bordered size="small" column={{ xs: 1, md: 2 }}>
-              <Descriptions.Item label={t("เลขที่")}>{cert.certNo}</Descriptions.Item>
+              <Descriptions.Item label={t("เลขที่")}><CopyDocNo value={cert.certNo}>{cert.certNo}</CopyDocNo></Descriptions.Item>
               <Descriptions.Item label={t("แบบยื่น")}>{WHT_TAX_FORM_LABEL[cert.taxForm] ? t(WHT_TAX_FORM_LABEL[cert.taxForm]) : cert.taxForm}</Descriptions.Item>
               {(cert.lines?.length ?? 0) > 1 ? (
                 <Descriptions.Item label={t("รายการภาษีที่หัก")} span="filled">

@@ -27,6 +27,7 @@ import {
 } from "@/types/stock-posting-request";
 import styles from "@/components/weighbridge/WeighbridgeDashboardPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const STATUS_FILTERS: {
   key: string;
@@ -134,7 +135,7 @@ export default function StockPostingApprovalsPage() {
         dataIndex: "requestNo",
         key: "requestNo",
         width: 160,
-        render: (value: string) => <strong>{value}</strong>,
+        render: (value: string) => <CopyDocNo value={value}><strong>{value}</strong></CopyDocNo>,
       },
       {
         title: t("ใบรับซื้อ"),

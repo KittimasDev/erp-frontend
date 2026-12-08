@@ -630,6 +630,7 @@ export default function ProductionOrderDetailPage({ orderId }: Props) {
         <PageHeader
           eyebrow="PRODUCTION · PYROLYSIS"
           title={order?.orderNo ?? t("ใบสั่งผลิต")}
+          copyValue={order?.orderNo}
           subtitle={<>{order
                 ? PRODUCTION_ORDER_STATUS_LABEL[order.status]
                   ? tPoLabel(PRODUCTION_ORDER_STATUS_LABEL[order.status], lang)

@@ -38,6 +38,7 @@ import {
 } from "@/utils/quotation-flow";
 import styles from "./QuotationsListPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const PAGE_SIZE = 10;
 
@@ -308,7 +309,7 @@ export default function QuotationsListPage() {
         title: t("เลขที่ใบเสนอราคา"),
         dataIndex: "quotationNo",
         width: 170,
-        render: (value: string) => <span className={styles.prNo}>{value}</span>,
+        render: (value: string) => <CopyDocNo value={value}><span className={styles.prNo}>{value}</span></CopyDocNo>,
       },
       {
         title: t("วันที่เอกสาร"),

@@ -166,6 +166,7 @@ export default function PurchaseRequestsListPage() {
             <div className={styles.prNoCell}>
               <DocNoWithFlowBadge
                 no={<span className={styles.prNo}>{value}</span>}
+            copyValue={value}
                 source={
                   fullyOrdered && row.linkedPurchaseOrder
                     ? {

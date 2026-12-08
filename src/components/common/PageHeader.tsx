@@ -7,11 +7,15 @@ import { moduleIcon } from "@/components/home/module-icons";
 import { inferPortalModuleFromPathname } from "@/lib/auth/portal-module";
 import { PAGE_HEADER_EYEBROW } from "@/lib/page-header-meta";
 
+import CopyDocNo from "./CopyDocNo";
+
 import styles from "./PageHeader.module.css";
 
 export type PageHeaderProps = {
   /** ชื่อหน้า — แสดงเป็น <h1> */
   title: ReactNode;
+  /** เลขที่เอกสารที่ title แสดงอยู่ — ส่งแล้วจะมีปุ่มคัดลอกข้าง title */
+  copyValue?: string | null;
   subtitle?: ReactNode;
   /** ข้อความป้ายเล็กเหนือชื่อ — ไม่ส่ง = ชื่อโมดูลภาษาอังกฤษของเมนูที่หน้านี้สังกัด */
   eyebrow?: string;
@@ -36,6 +40,7 @@ export type PageHeaderProps = {
  */
 export default function PageHeader({
   title,
+  copyValue,
   subtitle,
   eyebrow,
   icon,
@@ -67,7 +72,9 @@ export default function PageHeader({
             <span className={styles.badgeText}>{badgeText}</span>
           </div>
         ) : null}
-        <h1 className={styles.title}>{title}</h1>
+        <h1 className={styles.title}>
+          {copyValue ? <CopyDocNo value={copyValue}>{title}</CopyDocNo> : title}
+        </h1>
         {subtitle ? <div className={styles.subtitle}>{subtitle}</div> : null}
         {meta ? <div className={styles.meta}>{meta}</div> : null}
         {children}

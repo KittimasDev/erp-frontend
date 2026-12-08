@@ -53,6 +53,7 @@ import styles from "./ProductionRequestsListPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import { getStoredLanguage } from "@/lib/i18n/language";
 import { useT } from "@/lib/i18n/useT";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 export default function ProductionRequestsListPage() {
   const router = useRouter();
@@ -171,6 +172,7 @@ export default function ProductionRequestsListPage() {
       dataIndex: "requestNo",
       key: "requestNo",
       render: (value: string, row) => (
+        <CopyDocNo value={value}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
           <button
             type="button"
@@ -188,6 +190,7 @@ export default function ProductionRequestsListPage() {
             </Tooltip>
           ) : null}
         </span>
+        </CopyDocNo>
       ),
     },
     {

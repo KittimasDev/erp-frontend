@@ -84,4 +84,7 @@ export const EN_COMMON_UI: Record<string, string> = {
   "จัดชิดเสม่อ": "Justify",
   "โค้ด": "Code",
   "ล้างรูปแบบ": "Clear formatting",
+  "คัดลอกเลขที่เอกสาร": "Copy document number",
+  "คัดลอกเลข {no} แล้ว": "Copied {no}",
+  "คัดลอกไม่สำเร็จ": "Copy failed",
 };

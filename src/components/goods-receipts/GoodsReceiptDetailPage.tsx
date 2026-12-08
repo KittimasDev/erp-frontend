@@ -188,6 +188,7 @@ export default function GoodsReceiptDetailPage({ id }: Props) {
         eyebrow="Goods Receipt"
         icon={<InboxOutlined />}
         title={data.grNo}
+        copyValue={data.grNo}
         subtitle={<>{data.creditor?.nameTh ?? "—"} · {formatDate(data.grDate)} ·{" "}
             {t("{n} รายการ", { n: data.items?.length ?? 0 })}</>}
         actions={

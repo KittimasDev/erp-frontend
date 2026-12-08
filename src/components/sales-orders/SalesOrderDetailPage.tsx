@@ -1747,6 +1747,7 @@ export default function SalesOrderDetailPage({ id }: Props) {
         eyebrow={t("ขาย · ใบสั่งขาย")}
         icon={<ShoppingCartOutlined />}
         title={data.soNo}
+        copyValue={data.soNo}
         subtitle={<>{data.customer
               ? `${data.customer.customerCode} — ${data.customer.nameTh}`
               : "—"}{" "}

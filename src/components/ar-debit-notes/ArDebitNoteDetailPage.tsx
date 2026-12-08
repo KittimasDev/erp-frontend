@@ -72,6 +72,7 @@ function View({ note, canEdit, canApprove }: { note: ArDebitNote; canEdit: boole
       <PageHeader
         eyebrow="FINANCE · RECEIVABLES"
         title={note.debitNoteNo}
+        copyValue={note.debitNoteNo}
         subtitle={note.customerName ?? ""}
         actions={
           <>

@@ -19,6 +19,7 @@ import { useSalesInvoiceQuery, useSalesInvoicesQuery } from "@/hooks/sales-invoi
 import { useT } from "@/lib/i18n/useT";
 import { AR_DEBIT_BASE } from "@/lib/sales/ar-routes";
 import { AR_DEBIT_STATUS_COLOR, AR_DEBIT_STATUS_LABEL, type ArDebitNote } from "@/types/ar-adjustments";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const SCREEN_CODE = "FINANCE_RECEIVABLE_DEBIT_NOTES";
 const PAGE_SIZE = 20;
@@ -70,14 +71,14 @@ export default function ArDebitNotesPage() {
 
   const columns: ColumnsType<ArDebitNote> = [
     { title: t("ลำดับ"), key: "seq", width: 72, align: "center", render: (_v, _r, index) => (page - 1) * PAGE_SIZE + index + 1 },
-    { title: t("เลขที่"), dataIndex: "debitNoteNo", width: 160, render: (v: string, r) => <Link href={`${AR_DEBIT_BASE}/${r.id}`}><strong>{v}</strong></Link> },
+    { title: t("เลขที่"), dataIndex: "debitNoteNo", width: 160, render: (v: string, r) => <CopyDocNo value={v}><Link href={`${AR_DEBIT_BASE}/${r.id}`}><strong>{v}</strong></Link></CopyDocNo> },
     { title: t("วันที่"), dataIndex: "debitNoteDate", width: 120, align: "center", render: (v: string) => formatThaiDate(v) },
     { title: t("ลูกค้า"), dataIndex: "customerName", width: 180, ellipsis: true, render: (v?: string) => v ?? "—" },
     { title: t("เลขที่ AR"), dataIndex: "invoiceNo", width: 170, render: (v?: string) => v ?? "—" },
     { title: t("เหตุผล"), dataIndex: "reason", ellipsis: true },
     { title: t("ยอดรวม"), dataIndex: "totalAmount", width: 140, align: "right", render: (v: string) => money.format(Number(v)) },
     { title: t("สถานะ"), dataIndex: "status", width: 130, align: "center", render: (v: string) => <Tag style={{ marginInlineEnd: 0 }} color={AR_DEBIT_STATUS_COLOR[v] ?? "default"}>{t(AR_DEBIT_STATUS_LABEL[v] ?? v)}</Tag> },
-    { title: "", key: "action", width: 130, align: "center", render: (_v, r) => <Link href={`${AR_DEBIT_BASE}/${r.id}`}><Button size="small">{t("ดูรายละเอียด")}</Button></Link> },
+    { title: "", key: "action", width: 130, align: "center", render: (_v, r) => <CopyDocNo value={_v}><Link href={`${AR_DEBIT_BASE}/${r.id}`}><Button size="small">{t("ดูรายละเอียด")}</Button></Link></CopyDocNo> },
   ];
 
   const apply = () => {

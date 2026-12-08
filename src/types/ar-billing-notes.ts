@@ -24,6 +24,8 @@ export type PendingArInvoice = {
   salesOrderNo?: string;
   totalAmount: string;
   paidAmount: string;
+  creditNoteAmount: string;
+  debitNoteAmount: string;
   /** ยอดค้างชำระ = ยอดที่วางบิล */
   outstandingAmount: string;
 };

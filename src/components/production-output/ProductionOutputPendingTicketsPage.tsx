@@ -24,6 +24,7 @@ import FilterCard, { FilterField } from "@/components/common/FilterCard";
 import { useT } from "@/lib/i18n/useT";
 import { appLocale } from "@/components/weighbridge/receiving-i18n";
 import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 function formatDate(value?: string) {
   return value ? dayjs(value).format("DD/MM/BBBB") : "—";
@@ -125,6 +126,7 @@ export default function ProductionOutputPendingTicketsPage() {
         key: "orderNo",
         width: 190,
         render: (value: string, row) => (
+          <CopyDocNo value={value}>
           <button
             type="button"
             className={styles.ticketNoButton}
@@ -132,6 +134,7 @@ export default function ProductionOutputPendingTicketsPage() {
           >
             <span className={styles.ticketNo}>{value}</span>
           </button>
+          </CopyDocNo>
         ),
       },
       {

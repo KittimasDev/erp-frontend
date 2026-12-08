@@ -14,6 +14,7 @@ import { useT } from "@/lib/i18n/useT";
 import type { ApAdjustmentCandidate, ApInvoiceDetail, ApSupplierCreditCandidate } from "@/types/ap-documents";
 
 import { formatThaiDate, money } from "./apDocumentConfig";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const TYPE_LABEL: Record<string, string> = { DEBIT_NOTE: "ใบเพิ่มหนี้", CREDIT_NOTE: "ใบลดหนี้" };
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
@@ -89,7 +90,7 @@ export default function AdjustDebtModal({
       title: t("ใบลดหนี้ (เครดิตผู้ขาย)"),
       dataIndex: "docNo",
       width: 190,
-      render: (v: string) => <Typography.Text strong>{v}</Typography.Text>,
+      render: (v: string) => <CopyDocNo value={v}><Typography.Text strong>{v}</Typography.Text></CopyDocNo>,
     },
     { title: t("วันที่เอกสาร"), dataIndex: "docDate", width: 110, render: (v: string) => formatThaiDate(v) },
     { title: t("เหตุผล"), dataIndex: "reason", render: (v: string | null) => v ?? "—" },
@@ -147,7 +148,7 @@ export default function AdjustDebtModal({
       title: t("เลขที่เอกสาร"),
       dataIndex: "docNo",
       width: 150,
-      render: (v: string) => <Typography.Text strong>{v}</Typography.Text>,
+      render: (v: string) => <CopyDocNo value={v}><Typography.Text strong>{v}</Typography.Text></CopyDocNo>,
     },
     {
       title: t("ประเภท"),

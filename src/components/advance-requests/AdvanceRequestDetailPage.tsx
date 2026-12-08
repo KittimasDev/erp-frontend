@@ -26,6 +26,7 @@ import { tFin } from "@/components/payment-vouchers/paymentVoucherUtils";
 import { useT } from "@/lib/i18n/useT";
 import PageHeader from "@/components/common/PageHeader";
 import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 /** หน้าใบสำคัญจ่าย (2 ตาราง) — ปุ่ม "ดูใบสำคัญจ่าย" ไปรายละเอียด PV ที่สร้างจากรายการนี้ ถ้ายังไม่มี id ไปหน้ารายการ */
 const PV_PATH = "/finance/payables/payment-vouchers";
@@ -49,6 +50,7 @@ export default function AdvanceRequestDetailPage({ id }: { id: string }) {
     <Space orientation="vertical" size={16} style={{ width: "100%" }}>
       <PageHeader
         title={<>{r.requestNo}</>}
+        copyValue={r.requestNo}
         back={
           <>
 <Button icon={<ArrowLeftOutlined />} onClick={() => router.push(ADVANCE_BASE_PATH)}>{t("กลับ")}</Button>
@@ -101,7 +103,7 @@ export default function AdvanceRequestDetailPage({ id }: { id: string }) {
       <Card title={t("ข้อมูลรายการ")}>
         <Descriptions bordered size="small" column={{ xs: 1, md: 2, xl: 3 }}>
           <Descriptions.Item label={t("วันที่เอกสาร")}>{formatThaiDate(r.requestDate)}</Descriptions.Item>
-          <Descriptions.Item label={t("เลขที่ PO")}>{r.poNo}</Descriptions.Item>
+          <Descriptions.Item label={t("เลขที่ PO")}><CopyDocNo value={r.poNo}>{r.poNo}</CopyDocNo></Descriptions.Item>
           <Descriptions.Item label={t("ผู้ขาย")}>{r.creditorCode} {r.creditorName}</Descriptions.Item>
           <Descriptions.Item label={t("ประเภทการจ่าย")}>{r.advanceType}</Descriptions.Item>
           <Descriptions.Item label={t("ยอดรวม PO")}>{money.format(r.poTotalAmount)}</Descriptions.Item>

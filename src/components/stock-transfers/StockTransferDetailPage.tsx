@@ -82,6 +82,7 @@ export default function StockTransferDetailPage({ id }: Props) {
         eyebrow="Stock Transfer"
         icon={<SwapOutlined />}
         title={data.transferNo}
+        copyValue={data.transferNo}
         subtitle={<>{formatDate(data.transferDate)} · {data.items?.length ?? 0} {t("รายการ")}</>}
         actions={
           <>

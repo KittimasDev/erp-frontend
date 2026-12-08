@@ -176,6 +176,7 @@ export default function PurchaseRequestDetailPage({ id }: Props) {
         eyebrow="Purchase Request"
         icon={<FileTextOutlined />}
         title={data.prNo}
+        copyValue={data.prNo}
         subtitle={<>{data.purchaseRequestType?.nameTh ?? t("ใบขอซื้อ")} ·{" "}
             {formatDate(data.prDate)} ·{" "}
             {t("{n} รายการ", { n: data.items?.length ?? 0 })}</>}

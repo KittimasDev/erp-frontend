@@ -46,6 +46,7 @@ import { tFin, PV_BASE_PATH,
   referenceLine, } from "./paymentVoucherUtils";
 import PageHeader from "@/components/common/PageHeader";
 import TransferEvidenceCard from "./TransferEvidenceCard";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 type EditValues = {
   voucherDate: Dayjs;
@@ -153,6 +154,7 @@ export default function PaymentVoucherDetailPage({ id }: { id: string }) {
     <Space orientation="vertical" size={16} style={{ width: "100%" }}>
       <PageHeader
         title={<>{v.voucherNo}</>}
+        copyValue={v.voucherNo}
         subtitle={<><Typography.Text type="secondary">{t("อ้างอิง")} {referenceLine(d) || "—"}</Typography.Text></>}
         back={
           <>
@@ -292,7 +294,7 @@ export default function PaymentVoucherDetailPage({ id }: { id: string }) {
       >
       <Card title={t("1. ข้อมูลเอกสารและสถานะ")} size="small">
         <Descriptions bordered size="small" column={{ xs: 1, md: 3 }}>
-          <Descriptions.Item label={t("เลขที่ PV")}>{v.voucherNo}</Descriptions.Item>
+          <Descriptions.Item label={t("เลขที่ PV")}><CopyDocNo value={v.voucherNo}>{v.voucherNo}</CopyDocNo></Descriptions.Item>
           <Descriptions.Item label={t("วันที่เอกสาร")}>{dayjs(v.voucherDate).format("DD/MM/BBBB")}</Descriptions.Item>
           <Descriptions.Item label={t("ประเภทการจ่าย")}>{kindLabel(v.paymentKind)}</Descriptions.Item>
           <Descriptions.Item label={t("สถานะ PV")}>

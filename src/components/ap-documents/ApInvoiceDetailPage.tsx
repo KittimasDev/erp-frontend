@@ -45,6 +45,7 @@ import AdjustDebtModal from "./AdjustDebtModal";
 import { AP_DOCUMENT_CONFIG, apEventLabel, apShortLabel, formatThaiDate, money, termText } from "./apDocumentConfig";
 import PageHeader from "@/components/common/PageHeader";
 import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const config = AP_DOCUMENT_CONFIG.invoice;
 const BILLING_CREATE_PATH = "/finance/payables/billing-notes/create";
@@ -161,14 +162,14 @@ export default function ApInvoiceDetailPage({ id }: { id: string }) {
     { title: t("มูลค่า"), dataIndex: "amount", align: "right", width: 130, render: (v: number) => money.format(v) },
   ];
   const depositColumns: ColumnsType<DepositSource> = [
-    { title: t("ใบสำคัญจ่าย (มัดจำ)"), dataIndex: "voucherNo", render: (v: string, r) => <Link href={`/finance/payables/payment-vouchers/${r.voucherId}`}>{v}</Link> },
+    { title: t("ใบสำคัญจ่าย (มัดจำ)"), dataIndex: "voucherNo", render: (v: string, r) => <CopyDocNo value={v}><Link href={`/finance/payables/payment-vouchers/${r.voucherId}`}>{v}</Link></CopyDocNo> },
     { title: t("เลขที่รายการจ่าย"), dataIndex: "paymentNo", render: (v?: string) => v ?? "—" },
     { title: t("วันที่จ่ายจริง"), dataIndex: "paymentDate", render: (v?: string) => formatThaiDate(v) },
     { title: t("ยอดมัดจำ"), dataIndex: "amount", align: "right", render: (v: number) => money.format(v) },
     { title: t("ภาษีที่หักไปแล้ว"), dataIndex: "whtAmount", align: "right", render: (v: number) => money.format(v) },
   ];
   const adjustColumns: ColumnsType<ApAdjustmentHistory> = [
-    { title: t("เลขที่เอกสาร"), dataIndex: "docNo", render: (v: string, r) => <Link href={`${AP_DOCUMENT_CONFIG.debitNote.basePath}/${r.id}`}>{v}</Link> },
+    { title: t("เลขที่เอกสาร"), dataIndex: "docNo", render: (v: string, r) => <CopyDocNo value={v}><Link href={`${AP_DOCUMENT_CONFIG.debitNote.basePath}/${r.id}`}>{v}</Link></CopyDocNo> },
     { title: t("ประเภท"), dataIndex: "docType", render: (v: string) => (v === "CREDIT_NOTE" ? t("ใบลดหนี้") : t("ใบเพิ่มหนี้")) },
     { title: t("วันที่เอกสาร"), dataIndex: "docDate", render: (v: string) => formatThaiDate(v) },
     { title: t("เหตุผลการปรับหนี้"), dataIndex: "reason", render: (v?: string) => v ?? "—" },
@@ -192,7 +193,7 @@ export default function ApInvoiceDetailPage({ id }: { id: string }) {
     },
   ];
   const billingColumns: ColumnsType<ApBillingLink> = [
-    { title: t("เลขที่ใบวางบิล"), dataIndex: "billingNoteNo", render: (v: string) => <Typography.Text strong>{v}</Typography.Text> },
+    { title: t("เลขที่ใบวางบิล"), dataIndex: "billingNoteNo", render: (v: string) => <CopyDocNo value={v}><Typography.Text strong>{v}</Typography.Text></CopyDocNo> },
     { title: t("วันที่เอกสาร"), dataIndex: "billingNoteDate", render: (v?: string) => formatThaiDate(v) },
     { title: t("ยอดที่นำ AP นี้ไปวางบิล"), dataIndex: "amount", align: "right", render: (v: number) => money.format(v) },
     { title: t("สถานะใบวางบิล"), key: "bs", render: (_v, r) => (r.status === "CANCELLED" ? <Tag>{tStatus("ยกเลิก")}</Tag> : <Tag color="blue">{tStatus(r.billingNoteStatus ?? "ยืนยันแล้ว")}</Tag>) },
@@ -366,7 +367,7 @@ export default function ApInvoiceDetailPage({ id }: { id: string }) {
 
       <Card title={t("1. ข้อมูลเอกสาร")} size="small">
         <Descriptions bordered size="small" column={{ xs: 1, md: 2, xl: 3 }}>
-          <Descriptions.Item label={t("เลขที่ใบตั้งหนี้")}>{d.docNo}</Descriptions.Item>
+          <Descriptions.Item label={t("เลขที่ใบตั้งหนี้")}><CopyDocNo value={d.docNo}>{d.docNo}</CopyDocNo></Descriptions.Item>
           <Descriptions.Item label={t("วันที่ตั้งหนี้")}>{formatThaiDate(d.docDate)}</Descriptions.Item>
           <Descriptions.Item label={t("สถานะเอกสาร")}>
             <Tag color={AP_DOCUMENT_STATUS_COLOR[status]}>{tStatus(AP_DOCUMENT_STATUS_LABEL[status] ?? status)}</Tag>
@@ -380,14 +381,14 @@ export default function ApInvoiceDetailPage({ id }: { id: string }) {
 
       <Card title={t("2. เอกสารอ้างอิง")} size="small">
         <Descriptions bordered size="small" column={{ xs: 1, md: 2, xl: 3 }}>
-          <Descriptions.Item label={t("เลขที่รายการจ่ายเงิน")}>{d.paymentListNo ?? "—"}</Descriptions.Item>
+          <Descriptions.Item label={t("เลขที่รายการจ่ายเงิน")}><CopyDocNo value={d.paymentListNo}>{d.paymentListNo ?? "—"}</CopyDocNo></Descriptions.Item>
           <Descriptions.Item label={t("เลขที่ PO")}>
-            {d.purchaseOrderId ? <Link href={`/purchase-orders/${d.purchaseOrderId}`}>{d.purchaseOrderNo}</Link> : "—"}
+            {d.purchaseOrderId ? <CopyDocNo value={d.purchaseOrderNo}><Link href={`/purchase-orders/${d.purchaseOrderId}`}>{d.purchaseOrderNo}</Link></CopyDocNo> : "—"}
           </Descriptions.Item>
-          <Descriptions.Item label={t("เลขที่ GRN")}>{d.goodsReceiptNo ?? "—"}</Descriptions.Item>
-          <Descriptions.Item label={t("เลขที่ใบแจ้งหนี้ Supplier")}>{d.supplierDocNo || "—"}</Descriptions.Item>
+          <Descriptions.Item label={t("เลขที่ GRN")}><CopyDocNo value={d.goodsReceiptNo}>{d.goodsReceiptNo ?? "—"}</CopyDocNo></Descriptions.Item>
+          <Descriptions.Item label={t("เลขที่ใบแจ้งหนี้ Supplier")}><CopyDocNo value={d.supplierDocNo}>{d.supplierDocNo || "—"}</CopyDocNo></Descriptions.Item>
           <Descriptions.Item label={t("วันที่ใบแจ้งหนี้")}>{formatThaiDate(d.supplierDocDate)}</Descriptions.Item>
-          <Descriptions.Item label={t("เลขที่ใบกำกับภาษี")}>{d.taxInvoiceNo || "—"}</Descriptions.Item>
+          <Descriptions.Item label={t("เลขที่ใบกำกับภาษี")}><CopyDocNo value={d.taxInvoiceNo}>{d.taxInvoiceNo || "—"}</CopyDocNo></Descriptions.Item>
           <Descriptions.Item label={t("วันที่ใบกำกับภาษี")}>{formatThaiDate(d.taxInvoiceDate)}</Descriptions.Item>
         </Descriptions>
       </Card>

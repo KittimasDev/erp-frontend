@@ -23,6 +23,7 @@ import {
 import PageHeader from "@/components/common/PageHeader";
 import { useLanguage } from "@/lib/i18n/language";
 import { useT } from "@/lib/i18n/useT";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const SCREEN_CODE = "REPORTS_JOURNAL_PURCHASES";
 const LIST_PATH = "/reports/journals/purchases";
@@ -191,7 +192,7 @@ export default function PurchaseJournalDetailPage({ id }: Props) {
               {entry.creditorCode} {entry.creditorName}
             </Link>
           </Descriptions.Item>
-          <Descriptions.Item label={t("เลขที่ใบแจ้งหนี้ผู้ขาย")}>{supplierInvoiceNo}</Descriptions.Item>
+          <Descriptions.Item label={t("เลขที่ใบแจ้งหนี้ผู้ขาย")}><CopyDocNo value={supplierInvoiceNo}>{supplierInvoiceNo}</CopyDocNo></Descriptions.Item>
           <Descriptions.Item label={t("เลขที่ PO")}>
             {entry.po ? (
               <Link href={`/purchase-orders/${entry.po.id}`}>{entry.po.no}</Link>
@@ -199,7 +200,7 @@ export default function PurchaseJournalDetailPage({ id }: Props) {
               "—"
             )}
           </Descriptions.Item>
-          <Descriptions.Item label={t("เลขที่ GRN")}>{grnText}</Descriptions.Item>
+          <Descriptions.Item label={t("เลขที่ GRN")}><CopyDocNo value={grnText}>{grnText}</CopyDocNo></Descriptions.Item>
           <Descriptions.Item label={t("ประเภทเอกสาร")}>{docTypeLabel}</Descriptions.Item>
         </Descriptions>
         <Typography.Paragraph type="secondary" style={{ marginTop: 8, marginBottom: 0, fontSize: 12 }}>

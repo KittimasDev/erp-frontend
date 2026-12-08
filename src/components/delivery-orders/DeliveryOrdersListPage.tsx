@@ -29,6 +29,7 @@ import {
 import styles from "./DeliveryOrdersListPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import { useT } from "@/lib/i18n/useT";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 function formatDate(value?: string) {
   if (!value) return "—";
@@ -71,7 +72,7 @@ export default function DeliveryOrdersListPage() {
       {
         title: t("เลขที่"),
         dataIndex: "deliveryOrderNo",
-        render: (v: string) => <span className={styles.prNo}>{v}</span>,
+        render: (v: string) => <CopyDocNo value={v}><span className={styles.prNo}>{v}</span></CopyDocNo>,
       },
       { title: "SO", dataIndex: "salesOrderNo", render: (v?: string) => v ?? "—" },
       { title: t("ลูกค้า"), dataIndex: "customerName", render: (v?: string) => v ?? "—" },

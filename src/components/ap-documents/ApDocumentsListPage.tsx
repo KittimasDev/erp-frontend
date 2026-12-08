@@ -31,6 +31,7 @@ import { downloadTabularReport } from "@/utils/downloadTabularReport";
 
 import { AP_DOCUMENT_CONFIG, apShortLabel, formatThaiDate, money } from "./apDocumentConfig";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 type Props = { kind: ApDocumentKind };
 
@@ -207,7 +208,7 @@ export default function ApDocumentsListPage({ kind }: Props) {
     {
       title: t("เลขที่"),
       dataIndex: "docNo",
-      render: (value: string) => <Typography.Text strong>{value}</Typography.Text>,
+      render: (value: string) => <CopyDocNo value={value}><Typography.Text strong>{value}</Typography.Text></CopyDocNo>,
     },
     { title: t("วันที่"), dataIndex: "docDate", width: 110, render: formatThaiDate },
     {

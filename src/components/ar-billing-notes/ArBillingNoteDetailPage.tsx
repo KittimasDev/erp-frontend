@@ -31,6 +31,7 @@ import {
   type ArBillingNoteItem,
 } from "@/types/ar-billing-notes";
 import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const SCREEN_CODE = "FINANCE_AR_BILLING_NOTES";
 
@@ -130,7 +131,7 @@ function DetailView({
     {
       title: t("เลขที่ AR"),
       dataIndex: "invoiceNo",
-      render: (v: string, r) => <Link href={arRoutes.detail(r.salesInvoiceId)}>{v}</Link>,
+      render: (v: string, r) => <CopyDocNo value={v}><Link href={arRoutes.detail(r.salesInvoiceId)}>{v}</Link></CopyDocNo>,
     },
     {
       title: t("วันที่ AR"),
@@ -224,6 +225,7 @@ function DetailView({
       <PageHeader
         eyebrow="FINANCE · RECEIVABLES"
         title={note.billingNo}
+        copyValue={note.billingNo}
         subtitle={
           <>
             {note.customerCode ? `${note.customerCode} ` : ""}

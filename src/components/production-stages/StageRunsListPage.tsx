@@ -21,6 +21,7 @@ import styles from "./StageRunPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import { useT } from "@/lib/i18n/useT";
 import { tConvStatusLabel } from "@/types/material-conversion";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const PAGE_SIZE = 20;
 
@@ -99,6 +100,7 @@ export default function StageRunsListPage({
       dataIndex: "runNo",
       key: "runNo",
       render: (value: string, row) => (
+        <CopyDocNo value={value}>
         <button
           type="button"
           className={masterStyles.codeBadge}
@@ -107,6 +109,7 @@ export default function StageRunsListPage({
         >
           {value}
         </button>
+        </CopyDocNo>
       ),
     },
     {

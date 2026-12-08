@@ -23,6 +23,7 @@ import {
 } from "./packingPreview";
 import PageHeader from "@/components/common/PageHeader";
 import { useT } from "@/lib/i18n/useT";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 export default function CreateDeliverySelectPackingPage() {
   const t = useT();
@@ -100,7 +101,7 @@ export default function CreateDeliverySelectPackingPage() {
     {
       title: t("เลขที่ Packing"),
       dataIndex: "packingNo",
-      render: (v: string) => <span className={styles.prNo}>{v}</span>,
+      render: (v: string) => <CopyDocNo value={v}><span className={styles.prNo}>{v}</span></CopyDocNo>,
     },
     {
       title: "SO",

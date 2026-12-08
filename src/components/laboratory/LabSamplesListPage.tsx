@@ -33,6 +33,7 @@ import { getAccessToken } from "@/lib/auth/token";
 import { downloadBlob } from "@/utils/downloadTabularReport";
 import styles from "./LabSamplesListPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 function formatDate(value?: string) {
   if (!value) return "—";
@@ -87,7 +88,7 @@ export default function LabSamplesListPage() {
       {
         title: t("เลขที่ตัวอย่าง"),
         dataIndex: "sampleNo",
-        render: (v: string) => <span className={styles.prNo}>{v}</span>,
+        render: (v: string) => <CopyDocNo value={v}><span className={styles.prNo}>{v}</span></CopyDocNo>,
       },
       {
         title: t("ประเภท"),

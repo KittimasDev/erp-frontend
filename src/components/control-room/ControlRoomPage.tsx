@@ -23,6 +23,7 @@ import type {
 
 import styles from "./ControlRoomPage.module.css";
 import { formatErpDateTime, formatErpTimeSeconds } from "@/lib/datetime/erp-timezone";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const REFRESH_OPTIONS = [1, 2, 3, 5] as const;
 const DEFAULT_REFRESH_MIN = 1;
@@ -153,7 +154,7 @@ export default function ControlRoomPage() {
       render: (_, __, index) => index + 1,
     },
     { title: t("สถานะ"), dataIndex: "light", width: 150, render: (_v, r) => <StatusLight light={r.light} /> },
-    { title: t("ใบสั่งผลิต"), dataIndex: "orderNo", render: (v: string) => <strong>{v}</strong> },
+    { title: t("ใบสั่งผลิต"), dataIndex: "orderNo", render: (v: string) => <CopyDocNo value={v}><strong>{v}</strong></CopyDocNo> },
     { title: "Batch", dataIndex: "batchNo", render: (v?: string) => v ?? "—" },
     {
       title: t("เดินมาแล้ว (ชม.)"),

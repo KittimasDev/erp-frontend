@@ -21,6 +21,7 @@ import type { ReadySalesOrder } from "@/types/pickings";
 import styles from "./PickingsListPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import { useT } from "@/lib/i18n/useT";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 /**
  * แถบ ต้องการ / มี / ขาด ของรอบที่กางออกดู
@@ -159,7 +160,7 @@ export default function CreatePickingSelectSoPage() {
     {
       title: t("เลขที่ SO"),
       dataIndex: "soNo",
-      render: (v: string) => <span className={styles.prNo}>{v}</span>,
+      render: (v: string) => <CopyDocNo value={v}><span className={styles.prNo}>{v}</span></CopyDocNo>,
     },
     {
       title: t("รอบ"),

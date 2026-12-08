@@ -34,6 +34,7 @@ import { useT } from "@/lib/i18n/useT";
 import { PAYMENT_METHOD_OPTIONS, paymentMethodLabel } from "./PaymentMethodFields";
 import { tFin, PAYMENT_RECORDS_PATH, PV_BASE_PATH, fmtMoney, kindLabel } from "./paymentVoucherUtils";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const PAYABLE_PAGE_SIZE = 5;
 const PAID_PAGE_SIZE = 10;
@@ -152,7 +153,7 @@ export default function PaymentRecordsPage() {
     {
       title: t("เลขที่ PV"),
       dataIndex: "voucherNo",
-      render: (v: string, r) => <Link href={`/finance/payables/payment-vouchers/${r.id}`}>{v}</Link>,
+      render: (v: string, r) => <CopyDocNo value={v}><Link href={`/finance/payables/payment-vouchers/${r.id}`}>{v}</Link></CopyDocNo>,
     },
     { title: t("วันที่ PV"), dataIndex: "voucherDate", width: 110, render: (v: string) => formatThaiDate(v) },
     {

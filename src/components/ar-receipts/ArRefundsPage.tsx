@@ -31,6 +31,7 @@ import {
   type CreditLedgerRow,
 } from "@/types/ar-receipts";
 import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const SCREEN_CODE = "FINANCE_REFUNDS";
 const PAGE_SIZE = 20;
@@ -66,7 +67,7 @@ export default function ArRefundsPage() {
 
   const refundColumns: ColumnsType<ArRefund> = [
     { title: t("ลำดับ"), key: "seq", width: 72, align: "center" as const, render: (_v: unknown, _r: unknown, index: number) => (page - 1) * PAGE_SIZE + index + 1 },
-    { title: t("เลขที่"), dataIndex: "refundNo", width: 150, render: (v: string) => <strong>{v}</strong> },
+    { title: t("เลขที่"), dataIndex: "refundNo", width: 150, render: (v: string) => <CopyDocNo value={v}><strong>{v}</strong></CopyDocNo> },
     { title: t("วันที่"), dataIndex: "refundDate", width: 110, render: (v: string) => formatThaiDate(v) },
     { title: t("ลูกค้า"), dataIndex: "customerName", render: (v?: string) => v ?? "—" },
     { title: t("วิธีคืนเงิน"), dataIndex: "paymentMethod", width: 110, render: (v: string) => t(AR_PAYMENT_METHOD_LABEL[v] ?? v) },

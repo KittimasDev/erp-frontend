@@ -31,6 +31,7 @@ import type { SalesOrder, SalesOrderStatus } from "@/types/sales-orders";
 import styles from "@/components/masters/shared/master-page.module.css";
 import detailStyles from "./customer-detail.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const CUSTOMER_TYPE_LABEL: Record<string, string> = {
   DOMESTIC: "ในประเทศ",
@@ -117,12 +118,14 @@ export default function CustomerDetailPage({ id }: Props) {
       key: "soNo",
       width: 150,
       render: (value: string, record) => (
+        <CopyDocNo value={value}>
         <Link
           href={`/sales-orders/${record.id}`}
           className={detailStyles.historyLink}
         >
           {value}
         </Link>
+        </CopyDocNo>
       ),
     },
     {

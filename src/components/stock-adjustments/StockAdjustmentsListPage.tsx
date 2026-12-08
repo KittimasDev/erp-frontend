@@ -40,6 +40,7 @@ import {
   tStockLabel, STOCK_ADJUSTMENT_STATUS_COLOR } from "@/types/stock-adjustments";
 import styles from "./StockAdjustmentsListPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 function formatDate(value?: string) {
   if (!value) return "—";
@@ -171,7 +172,9 @@ export default function StockAdjustmentsListPage() {
         dataIndex: "adjustmentNo",
         key: "adjustmentNo",
         render: (value: string) => (
+          <CopyDocNo value={value}>
           <span className={styles.countNo}>{value}</span>
+          </CopyDocNo>
         ),
       },
       {

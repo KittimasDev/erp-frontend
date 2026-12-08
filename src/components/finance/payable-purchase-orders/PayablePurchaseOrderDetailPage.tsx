@@ -30,6 +30,7 @@ import { SUPPLIER_PAYMENT_METHOD_LABEL } from "@/types/purchase-payments";
 
 import { describeTerm, formatThaiDate, money } from "./payableFormat";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const LIST_PATH = "/finance/payables/creditors";
 const ADVANCE_REQUESTS_PATH = "/finance/payables/advance-requests";
@@ -215,7 +216,7 @@ function PurchaseOrderSection({ po }: { po: PayablePurchaseOrderDetail }) {
     <>
       <Descriptions column={{ xs: 1, sm: 2, lg: 3 }} bordered size="small" style={{ marginBottom: 16 }}>
         <Descriptions.Item label={t("เลขที่ PO")}>
-          <Typography.Text strong>{po.poNo}</Typography.Text>
+          <CopyDocNo value={po.poNo}><Typography.Text strong>{po.poNo}</Typography.Text></CopyDocNo>
         </Descriptions.Item>
         <Descriptions.Item label={t("วันที่ PO")}>{formatThaiDate(po.poDate)}</Descriptions.Item>
         <Descriptions.Item label={t("สถานะ PO")}>
@@ -399,7 +400,7 @@ function ApDueDatesSection({ aps }: { aps: PayableApDueDate[] }) {
     {
       title: t("เลขที่ใบตั้งหนี้"),
       dataIndex: "docNo",
-      render: (no, row) => <Link href={`/finance/payables/ap-invoices/${row.id}`}>{no}</Link>,
+      render: (no, row) => <CopyDocNo value={no}><Link href={`/finance/payables/ap-invoices/${row.id}`}>{no}</Link></CopyDocNo>,
     },
     {
       title: t("วันครบกำหนด"),

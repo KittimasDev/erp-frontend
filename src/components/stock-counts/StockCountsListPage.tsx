@@ -27,6 +27,7 @@ import { STOCK_COUNT_STATUS_LABEL, STOCK_COUNT_STATUS_COLOR } from "@/types/stoc
 import { tStockLabel } from "@/types/stock-adjustments";
 import styles from "./StockCountsListPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 function formatDate(value?: string) {
   if (!value) return "—";
@@ -135,7 +136,7 @@ export default function StockCountsListPage() {
         title: t("เลขที่ใบนับสต๊อก"),
         dataIndex: "countNo",
         key: "countNo",
-        render: (value: string) => <span className={styles.countNo}>{value}</span>,
+        render: (value: string) => <CopyDocNo value={value}><span className={styles.countNo}>{value}</span></CopyDocNo>,
       },
       {
         title: t("วันที่นับ"),

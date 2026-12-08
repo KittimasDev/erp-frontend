@@ -33,6 +33,7 @@ import { validatePvFile } from "./PvAttachmentsPanel";
 import { ReferenceCard, SummaryCard, SupplierCard, TaxCard } from "./VoucherSections";
 import { PAYMENT_RECORDS_PATH, fmtMoney, kindLabel, referenceLine } from "./paymentVoucherUtils";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 type FormValues = {
   documentDate: Dayjs;
@@ -153,7 +154,7 @@ export default function PaymentRecordCreatePage({ voucherId }: { voucherId: stri
       <Card title={t("ข้อมูลจากใบสำคัญจ่าย (อ่านอย่างเดียว)")} size="small">
         <Descriptions bordered size="small" column={{ xs: 1, md: 3 }}>
           <Descriptions.Item label={t("เลขที่รายการจ่าย")}>{t("สร้างอัตโนมัติเมื่อบันทึก")}</Descriptions.Item>
-          <Descriptions.Item label={t("เลขที่ใบสำคัญจ่าย")}>{v.voucherNo}</Descriptions.Item>
+          <Descriptions.Item label={t("เลขที่ใบสำคัญจ่าย")}><CopyDocNo value={v.voucherNo}>{v.voucherNo}</CopyDocNo></Descriptions.Item>
           <Descriptions.Item label={t("ประเภทการจ่าย")}>{kindLabel(v.paymentKind)}</Descriptions.Item>
         </Descriptions>
       </Card>

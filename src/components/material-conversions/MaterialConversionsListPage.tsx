@@ -44,6 +44,7 @@ import { useT } from "@/lib/i18n/useT";
 import { tConvStatusLabel } from "@/types/material-conversion";
 import styles from "./MaterialConversionPage.module.css";
 import FilterCard, { FilterField } from "@/components/common/FilterCard";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const PAGE_SIZE = 20;
 
@@ -230,6 +231,7 @@ export default function MaterialConversionsListPage() {
       dataIndex: "runNo",
       key: "runNo",
       render: (value: string, row) => (
+        <CopyDocNo value={value}>
         <div className={styles.cellStack}>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <button
@@ -251,6 +253,7 @@ export default function MaterialConversionsListPage() {
             {row.batchNo ? `Batch ${row.batchNo}` : t("ไม่ระบุ Batch")}
           </span>
         </div>
+        </CopyDocNo>
       ),
     },
     {
@@ -765,6 +768,7 @@ function JobsTab({
       dataIndex: "jobNo",
       key: "jobNo",
       render: (value: string, row) => (
+        <CopyDocNo value={value}>
         <div className={styles.cellStack}>
           <button
             type="button"
@@ -776,6 +780,7 @@ function JobsTab({
           </button>
           <span className={styles.cellMuted}>Batch {row.batchNo}</span>
         </div>
+        </CopyDocNo>
       ),
     },
     {

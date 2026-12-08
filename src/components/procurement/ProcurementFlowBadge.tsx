@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import CopyDocNo from "@/components/common/CopyDocNo";
 import { useT } from "@/lib/i18n/useT";
 import {
   resolveListFlowBadge,
@@ -54,13 +55,16 @@ export default function ProcurementFlowBadge({ source }: Props) {
 export function DocNoWithFlowBadge({
   no,
   source,
+  copyValue,
 }: {
   no: ReactNode;
   source: ListFlowSource;
+  /** เลขที่เอกสารสำหรับปุ่มคัดลอก */
+  copyValue?: string | null;
 }) {
   return (
     <div className={styles.cellWithBadge}>
-      {no}
+      {copyValue ? <CopyDocNo value={copyValue}>{no}</CopyDocNo> : no}
       <ProcurementFlowBadge source={source} />
     </div>
   );

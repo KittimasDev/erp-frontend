@@ -79,6 +79,7 @@ export default function ReturnNoteDetailPage({ id }: Props) {
         eyebrow="Return Note"
         icon={<RollbackOutlined />}
         title={data.returnNoteNo}
+        copyValue={data.returnNoteNo}
         subtitle={<>{formatDateTime(data.createdAt)} · {data.items.length} {t("รายการ")} ·{" "}
             {data.customerName ?? "—"}</>}
         actions={

@@ -49,6 +49,7 @@ import {
   toPayableSheet,
 } from "./payableFormat";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const PAGE_SIZE = 20;
 const DETAIL_BASE_PATH = "/finance/payables/creditors";
@@ -174,7 +175,7 @@ export default function PayablePurchaseOrdersPage() {
       title: t("เลขที่ PO"),
       dataIndex: "poNo",
       width: 140,
-      render: (value: string) => <Typography.Text strong>{value}</Typography.Text>,
+      render: (value: string) => <CopyDocNo value={value}><Typography.Text strong>{value}</Typography.Text></CopyDocNo>,
     },
     { title: t("วันที่ PO"), dataIndex: "poDate", width: 110, render: formatThaiDate },
     {

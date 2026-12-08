@@ -24,6 +24,7 @@ import { STOCK_ISSUE_STATUS_LABEL, STOCK_ISSUE_STATUS_COLOR } from "@/types/stoc
 import { tStockLabel } from "@/types/stock-adjustments";
 import styles from "./MaterialIssuesListPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 function formatDate(value?: string) {
   if (!value) return "—";
@@ -120,7 +121,7 @@ export default function MaterialIssuesListPage() {
         title: t("เลขที่ใบเบิก"),
         dataIndex: "issueNo",
         key: "issueNo",
-        render: (value: string) => <span className={styles.issueNo}>{value}</span>,
+        render: (value: string) => <CopyDocNo value={value}><span className={styles.issueNo}>{value}</span></CopyDocNo>,
       },
       {
         title: t("วันที่เบิก"),

@@ -215,3 +215,10 @@ body {
 body.esign-active .ant-modal-root:not(.esign-modal-root) {
   visibility: hidden;
 }
+
+/* ปุ่มคัดลอกเลขที่เอกสาร ฯลฯ — ไม่ต้องขึ้นในงานพิมพ์ */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

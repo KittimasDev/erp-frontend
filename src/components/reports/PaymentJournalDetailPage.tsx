@@ -18,6 +18,7 @@ import {
 } from "@/types/payment-journal";
 import PageHeader from "@/components/common/PageHeader";
 import { useT, type TFunction } from "@/lib/i18n/useT";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const SCREEN_CODE = "REPORTS_JOURNAL_PAYMENTS";
 const LIST_PATH = "/reports/journals/payments";
@@ -165,7 +166,7 @@ export default function PaymentJournalDetailPage({ id }: Props) {
         <Descriptions bordered size="small" column={{ xs: 1, md: 2 }}>
           <Descriptions.Item label={t("วันที่จ่ายเงิน")}>{formatThaiDate(entry.paymentDate)}</Descriptions.Item>
           <Descriptions.Item label={t("วันที่บัญชี")}>{formatThaiDate(entry.paymentDate)}</Descriptions.Item>
-          <Descriptions.Item label={t("เลขที่รายการจ่าย")}>{entry.paymentNo ?? "—"}</Descriptions.Item>
+          <Descriptions.Item label={t("เลขที่รายการจ่าย")}><CopyDocNo value={entry.paymentNo}>{entry.paymentNo ?? "—"}</CopyDocNo></Descriptions.Item>
           <Descriptions.Item label={t("ผู้ขาย")}>
             <Link href={`/finance/payables/creditors/${entry.creditorId}`}>
               {entry.creditorCode} {entry.creditorName}
@@ -183,7 +184,7 @@ export default function PaymentJournalDetailPage({ id }: Props) {
             {entry.chequeNo ? t(" · เช็คเลขที่ {no}", { no: entry.chequeNo }) : ""}
           </Descriptions.Item>
           <Descriptions.Item label={t("เลขที่ PO")}>
-            {entry.po ? <Link href={`/purchase-orders/${entry.po.id}`}>{entry.po.no}</Link> : "—"}
+            {entry.po ? <CopyDocNo value={entry.po.no}><Link href={`/purchase-orders/${entry.po.id}`}>{entry.po.no}</Link></CopyDocNo> : "—"}
           </Descriptions.Item>
           <Descriptions.Item label={t("ใบขอจ่ายล่วงหน้า")}>
             {entry.advanceRequest ? (

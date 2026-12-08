@@ -122,6 +122,7 @@ export default function StockAdjustmentDetailPage({ id }: Props) {
         eyebrow="Stock Adjustment"
         icon={<SwapOutlined />}
         title={data.adjustmentNo}
+        copyValue={data.adjustmentNo}
         subtitle={<>{formatDate(data.adjustmentDate)} · {data.items?.length ?? 0}{" "}
             {t("รายการ")} · {stockAdjustmentTypeDisplayName(data)}</>}
         actions={

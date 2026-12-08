@@ -37,6 +37,7 @@ import {
   type ArBillingNote,
   type PendingArInvoice,
 } from "@/types/ar-billing-notes";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const SCREEN_CODE = "FINANCE_AR_BILLING_NOTES";
 const PENDING_PAGE_SIZE = 5;
@@ -113,7 +114,7 @@ export default function ArBillingNotesPage() {
       title: t("เลขที่ AR"),
       dataIndex: "invoiceNo",
       width: 170,
-      render: (v: string, r) => <Link href={arRoutes.detail(r.id)}>{v}</Link>,
+      render: (v: string, r) => <CopyDocNo value={v}><Link href={arRoutes.detail(r.id)}>{v}</Link></CopyDocNo>,
     },
     { title: t("ใบสั่งขาย"), dataIndex: "salesOrderNo", width: 150, render: (v?: string) => v ?? "—" },
     {
@@ -139,6 +140,20 @@ export default function ArBillingNotesPage() {
       align: "right",
       width: 120,
       render: (v: string) => money.format(Number(v)),
+    },
+    {
+      title: t("ใบเพิ่มหนี้"),
+      dataIndex: "debitNoteAmount",
+      align: "right",
+      width: 110,
+      render: (v: string) => (Number(v) ? money.format(Number(v)) : "—"),
+    },
+    {
+      title: t("ใบลดหนี้"),
+      dataIndex: "creditNoteAmount",
+      align: "right",
+      width: 110,
+      render: (v: string) => (Number(v) ? money.format(Number(v)) : "—"),
     },
     {
       title: t("ยอดพร้อมวางบิล"),
@@ -173,7 +188,7 @@ export default function ArBillingNotesPage() {
       title: t("เลขที่ใบวางบิล"),
       dataIndex: "billingNo",
       width: 160,
-      render: (v: string) => <Typography.Text strong>{v}</Typography.Text>,
+      render: (v: string) => <CopyDocNo value={v}><Typography.Text strong>{v}</Typography.Text></CopyDocNo>,
     },
     {
       title: t("วันที่"),

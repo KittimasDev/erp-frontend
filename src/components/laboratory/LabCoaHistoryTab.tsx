@@ -16,6 +16,7 @@ import {
 } from "@/types/laboratory";
 import styles from "./LabSamplesListPage.module.css";
 import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 /** ประวัติ COA ที่ออกทั้งหมด (M8.6) — เลขที่ ฉบับ ตัวอย่าง Lot สถานะ (ยกเลิกพร้อมเหตุผล) */
 export default function LabCoaHistoryTab() {
@@ -40,16 +41,20 @@ export default function LabCoaHistoryTab() {
       title: t("เลขที่ COA"),
       dataIndex: "coaNo",
       render: (v: string, r) => (
+        <CopyDocNo value={v}>
         <span>
           <strong>{v}</strong> <Tag>{t("ฉบับที่ {n}", { n: r.version })}</Tag>
         </span>
+        </CopyDocNo>
       ),
     },
     {
       title: t("ตัวอย่าง"),
       dataIndex: "sampleNo",
       render: (v: string, r) => (
+        <CopyDocNo value={v}>
         <Link href={`/laboratory/samples/${r.sampleId}`}>{v}</Link>
+        </CopyDocNo>
       ),
     },
     { title: "Lot", dataIndex: "lotNo", render: (v?: string) => v ?? "—" },

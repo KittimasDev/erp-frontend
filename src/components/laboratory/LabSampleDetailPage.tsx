@@ -39,6 +39,7 @@ import LabSignModal from "./LabSignModal";
 import styles from "./LabSampleDetailPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 type Props = { id: string };
 
@@ -117,9 +118,11 @@ export default function LabSampleDetailPage({ id }: Props) {
       title: t("เลขที่ COA"),
       dataIndex: "coaNo",
       render: (v: string, r) => (
+        <CopyDocNo value={v}>
         <span>
           {v} <Tag>{t("ฉบับที่ {n}", { n: r.version })}</Tag>
         </span>
+        </CopyDocNo>
       ),
     },
     {
@@ -194,6 +197,7 @@ export default function LabSampleDetailPage({ id }: Props) {
         eyebrow="Laboratory · Sample"
         icon={<ExperimentOutlined />}
         title={data.sampleNo}
+        copyValue={data.sampleNo}
         subtitle={<>{data.sampleType} · {formatDate(data.collectedDate)} ·{" "}
             {labSampleStatusLabel(data.status, lang)}</>}
         actions={

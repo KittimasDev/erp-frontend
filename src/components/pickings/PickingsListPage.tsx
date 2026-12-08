@@ -30,6 +30,7 @@ import styles from "./PickingsListPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import { useT } from "@/lib/i18n/useT";
 import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 function formatDate(value?: string) {
   if (!value) return "—";
@@ -75,7 +76,7 @@ export default function PickingsListPage() {
       {
         title: t("เลขที่"),
         dataIndex: "pickingNo",
-        render: (v: string) => <span className={styles.prNo}>{v}</span>,
+        render: (v: string) => <CopyDocNo value={v}><span className={styles.prNo}>{v}</span></CopyDocNo>,
       },
       {
         title: t("ใบสั่งขาย"),

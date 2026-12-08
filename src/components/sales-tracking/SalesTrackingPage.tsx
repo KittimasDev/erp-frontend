@@ -80,6 +80,7 @@ import type {
 import styles from "./SalesTrackingPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import { tNow, useT } from "@/lib/i18n/useT";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const PAGE_SIZE = 20;
 const HEADER_TIMELINE_STEPS = new Set([
@@ -534,6 +535,7 @@ export default function SalesTrackingPage() {
         onHeaderCell: () => ({ style: { whiteSpace: "nowrap" } }),
         onCell: () => ({ style: { whiteSpace: "nowrap" } }),
         render: (v: string, row) => (
+          <CopyDocNo value={v}>
           <Link
             href={`/sales-orders/${row.salesOrderId}`}
             className={styles.prNo}
@@ -541,6 +543,7 @@ export default function SalesTrackingPage() {
           >
             {v}
           </Link>
+          </CopyDocNo>
         ),
       },
       {

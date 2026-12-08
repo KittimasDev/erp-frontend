@@ -38,6 +38,7 @@ import { tFin } from "@/components/payment-vouchers/paymentVoucherUtils";
 import { useT } from "@/lib/i18n/useT";
 import PageHeader from "@/components/common/PageHeader";
 import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const SCREEN_CODE = "FINANCE_BILLING_NOTES";
 const BASE_PATH = "/finance/payables/billing-notes";
@@ -257,7 +258,7 @@ export default function BillingNoteFormPage({ id }: { id?: string }) {
       title: t("เลขที่ AP"),
       dataIndex: "docNo",
       width: 170,
-      render: (v: string, r) => <Link href={`/finance/payables/ap-invoices/${r.apId}`}>{v}</Link>,
+      render: (v: string, r) => <CopyDocNo value={v}><Link href={`/finance/payables/ap-invoices/${r.apId}`}>{v}</Link></CopyDocNo>,
     },
     {
       title: t("เลขที่ PO"),

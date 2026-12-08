@@ -350,6 +350,7 @@ export default function DeliveryOrderFormPage({ id, mode }: Props) {
         eyebrow={editable ? "Delivery · Edit" : "Delivery · Detail"}
         icon={<CarOutlined />}
         title={data.deliveryOrderNo}
+        copyValue={data.deliveryOrderNo}
         back={
           <>
 <Link href="/delivery-orders" className={styles.backLink}>

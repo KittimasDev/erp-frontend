@@ -4,6 +4,7 @@ import type { TFunction } from "@/lib/i18n/useT";
 
 import type { ReadyPacking, ReadyPackingItem } from "@/types/delivery-orders";
 import styles from "./DeliveryOrdersListPage.module.css";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 export type PackingPreviewLine = ReadyPackingItem & {
   packingId: string;
@@ -52,7 +53,7 @@ export const getPackingPreviewColumns = (
     title: t("ใบบรรจุ"),
     dataIndex: "packingNo",
     width: 150,
-    render: (v: string) => <span className={styles.prNo}>{v}</span>,
+    render: (v: string) => <CopyDocNo value={v}><span className={styles.prNo}>{v}</span></CopyDocNo>,
   },
   {
     title: t("รอบ"),

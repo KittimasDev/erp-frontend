@@ -28,6 +28,7 @@ import {
 } from "@/types/sales-invoices";
 import styles from "./SalesInvoicesListPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 function statusClass(status: string) {
   switch (status) {
@@ -141,7 +142,9 @@ export default function SalesInvoicesListPage() {
         title: t("เลขที่ใบแจ้งหนี้"),
         dataIndex: "invoiceNo",
         render: (value: string) => (
+          <CopyDocNo value={value}>
           <span className={styles.voucherNo}>{value}</span>
+          </CopyDocNo>
         ),
       },
       {

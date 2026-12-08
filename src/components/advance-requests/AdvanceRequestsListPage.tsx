@@ -23,6 +23,7 @@ import {
 import { tFin } from "@/components/payment-vouchers/paymentVoucherUtils";
 import { useT } from "@/lib/i18n/useT";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 export const ADVANCE_BASE_PATH = "/finance/payables/advance-requests";
 export const ADVANCE_SCREEN = "FINANCE_ADVANCE_REQUESTS";
@@ -64,7 +65,7 @@ export default function AdvanceRequestsListPage() {
     {
       title: t("เลขที่ PO"),
       dataIndex: "poNo",
-      render: (v: string) => <Typography.Text strong>{v}</Typography.Text>,
+      render: (v: string) => <CopyDocNo value={v}><Typography.Text strong>{v}</Typography.Text></CopyDocNo>,
     },
     { title: t("วันที่ PO"), dataIndex: "poDate", width: 120, render: formatThaiDate },
     {
@@ -132,7 +133,7 @@ export default function AdvanceRequestsListPage() {
       align: "center",
       render: (_, __, index) => (page - 1) * 20 + index + 1,
     },
-    { title: t("เลขที่รายการ"), dataIndex: "requestNo", render: (v: string) => <Typography.Text strong>{v}</Typography.Text> },
+    { title: t("เลขที่รายการ"), dataIndex: "requestNo", render: (v: string) => <CopyDocNo value={v}><Typography.Text strong>{v}</Typography.Text></CopyDocNo> },
     { title: t("วันที่เอกสาร"), dataIndex: "requestDate", width: 120, render: formatThaiDate },
     { title: t("เลขที่ PO"), dataIndex: "poNo" },
     {

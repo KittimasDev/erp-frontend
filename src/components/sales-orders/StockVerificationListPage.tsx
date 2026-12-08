@@ -16,6 +16,7 @@ import type { StockVerificationPendingOrder } from "@/types/sales-orders";
 import styles from "./StockVerificationListPage.module.css";
 import { useT } from "@/lib/i18n/useT";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 function formatDate(value?: string) {
   if (!value) return "—";
@@ -39,7 +40,7 @@ export default function StockVerificationListPage() {
       {
         title: t("เลขที่ SO"),
         dataIndex: "soNo",
-        render: (value: string) => <span className={styles.prNo}>{value}</span>,
+        render: (value: string) => <CopyDocNo value={value}><span className={styles.prNo}>{value}</span></CopyDocNo>,
       },
       {
         title: t("ลูกค้า"),

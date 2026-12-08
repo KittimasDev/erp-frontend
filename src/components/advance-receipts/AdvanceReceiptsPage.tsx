@@ -21,6 +21,7 @@ import {
   ADVANCE_TYPE_LABEL,
   type AdvanceReceipt,
 } from "@/types/advance-receipts";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 function formatDate(value?: string) {
   if (!value) return "—";
@@ -57,7 +58,7 @@ export default function AdvanceReceiptsPage() {
       title: t("เลขที่เอกสาร"),
       dataIndex: "docNo",
       width: 150,
-      render: (value: string) => <strong>{value}</strong>,
+      render: (value: string) => <CopyDocNo value={value}><strong>{value}</strong></CopyDocNo>,
     },
     {
       title: t("ประเภท"),

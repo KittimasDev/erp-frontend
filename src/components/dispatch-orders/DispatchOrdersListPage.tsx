@@ -17,6 +17,7 @@ import styles from "./DispatchOrdersListPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import { useT } from "@/lib/i18n/useT";
 import { statusT } from "@/lib/i18n/fulfillmentStatus";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 function statusColor(status: string) {
   switch (status) {
@@ -74,7 +75,7 @@ export default function DispatchOrdersListPage() {
       {
         title: t("เลขที่"),
         dataIndex: "dispatchNo",
-        render: (value: string) => <span className={styles.prNo}>{value}</span>,
+        render: (value: string) => <CopyDocNo value={value}><span className={styles.prNo}>{value}</span></CopyDocNo>,
       },
       {
         title: t("วันที่"),

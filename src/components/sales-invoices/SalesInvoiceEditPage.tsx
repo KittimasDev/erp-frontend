@@ -125,6 +125,7 @@ export default function SalesInvoiceEditPage({ id }: Props) {
         eyebrow="Sales Invoices · Edit Draft"
         icon={<FileTextOutlined />}
         title={data.invoiceNo}
+        copyValue={data.invoiceNo}
         subtitle={t("แก้ไขหัวใบแจ้งหนี้และยอดหักมัดจำ (เฉพาะ DRAFT)")}
         actions={
           <>

@@ -294,6 +294,7 @@ export default function PackingFormPage({ id, mode }: Props) {
         eyebrow={editable ? "Packing · Edit" : "Packing · Detail"}
         icon={<InboxOutlined />}
         title={data.packingNo}
+        copyValue={data.packingNo}
         back={
           <>
 <div className={styles.backRow}>

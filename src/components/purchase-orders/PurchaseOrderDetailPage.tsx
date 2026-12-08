@@ -555,6 +555,7 @@ export default function PurchaseOrderDetailPage({ id }: Props) {
         eyebrow="Purchase Order"
         icon={<FileTextOutlined />}
         title={data.poNo}
+        copyValue={data.poNo}
         subtitle={<>{data.creditor?.nameTh ?? "—"} · {formatDate(data.poDate)} ·{" "}
             {t("{n} รายการ", { n: data.items?.length ?? 0 })}</>}
         actions={

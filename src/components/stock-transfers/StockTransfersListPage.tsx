@@ -27,6 +27,7 @@ import { STOCK_TRANSFER_STATUS_LABEL, STOCK_TRANSFER_STATUS_COLOR } from "@/type
 import { tStockLabel } from "@/types/stock-adjustments";
 import styles from "./StockTransfersListPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 function formatDate(value?: string) {
   if (!value) return "—";
@@ -136,7 +137,9 @@ export default function StockTransfersListPage() {
         dataIndex: "transferNo",
         key: "transferNo",
         render: (value: string) => (
+          <CopyDocNo value={value}>
           <span className={styles.transferNo}>{value}</span>
+          </CopyDocNo>
         ),
       },
       {

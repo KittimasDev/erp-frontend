@@ -58,6 +58,7 @@ import ApDebitNoteSheet from "./ApDebitNoteSheet";
 import { AP_DOCUMENT_CONFIG, apEventLabel, apShortLabel, formatThaiDate, money } from "./apDocumentConfig";
 import PageHeader from "@/components/common/PageHeader";
 import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 type Props = { kind: ApDocumentKind; id: string };
 
@@ -301,7 +302,9 @@ export default function ApDocumentDetailPage({ kind, id }: Props) {
       title: t("ใบเพิ่มหนี้"),
       dataIndex: "docNo",
       render: (value: string, row) => (
+        <CopyDocNo value={value}>
         <Link href={`${AP_DOCUMENT_CONFIG.debitNote.basePath}/${row.id}`}>{value}</Link>
+        </CopyDocNo>
       ),
     },
     { title: t("วันที่"), dataIndex: "docDate", render: formatThaiDate },
@@ -364,7 +367,9 @@ export default function ApDocumentDetailPage({ kind, id }: Props) {
       title: t("ใบตั้งหนี้ที่ใช้เครดิต"),
       dataIndex: "apDocumentNo",
       render: (value: string, row) => (
+        <CopyDocNo value={value}>
         <Link href={`${AP_DOCUMENT_CONFIG.invoice.basePath}/${row.apDocumentId}`}>{value}</Link>
+        </CopyDocNo>
       ),
     },
     {

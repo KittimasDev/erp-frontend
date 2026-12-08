@@ -107,6 +107,7 @@ export default function SalesTaxInvoiceDetailPage({ id }: { id: string }) {
         eyebrow="Finance · Tax invoice"
         icon={<FileTextOutlined />}
         title={doc.taxInvoiceNo}
+        copyValue={doc.taxInvoiceNo}
         subtitle={`${doc.buyerName} · ${formatDate(doc.taxInvoiceDate)}`}
         actions={
           <>

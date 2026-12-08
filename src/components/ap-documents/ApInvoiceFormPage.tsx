@@ -588,9 +588,20 @@ export default function ApInvoiceFormPage({ id }: { id?: string }) {
                     align: "right",
                     render: (_v, f) => {
                       const l = lines[f.name];
-                      return l?.receivedQuantity !== undefined
-                        ? `${l.receivedQuantity.toLocaleString("th-TH", { maximumFractionDigits: 3 })} / ${(l.remainingQuantity ?? 0).toLocaleString("th-TH", { maximumFractionDigits: 3 })}`
-                        : "—";
+                      return (
+                        <>
+                          {l?.receivedQuantity !== undefined
+                            ? `${l.receivedQuantity.toLocaleString("th-TH", { maximumFractionDigits: 3 })} / ${(l.remainingQuantity ?? 0).toLocaleString("th-TH", { maximumFractionDigits: 3 })}`
+                            : "—"}
+                          {/* ต้องผูกเป็น Form.Item ไม่งั้น antd ไม่เก็บค่าที่ setFieldsValue ใส่ไว้ (ไม่มี field ลงทะเบียน) */}
+                          <Form.Item name={[f.name, "receivedQuantity"]} hidden>
+                            <InputNumber />
+                          </Form.Item>
+                          <Form.Item name={[f.name, "remainingQuantity"]} hidden>
+                            <InputNumber />
+                          </Form.Item>
+                        </>
+                      );
                     },
                   },
                   {

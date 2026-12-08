@@ -38,6 +38,7 @@ import { toArAgingSheet } from "@/utils/salesReportSheets";
 import masterStyles from "@/components/masters/shared/master-page.module.css";
 import FilterCard, { FilterField } from "@/components/common/FilterCard";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 /** สีอายุหนี้: เขียว = ยังไม่ใกล้ครบกำหนด · ส้ม = ภายใน 7 วัน/วันนี้ · แดง = เกินกำหนด */
 const COUNTDOWN_COLOR: Record<DueCountdownTone, string> = {
@@ -167,9 +168,11 @@ export default function ArAgingReportPage() {
       dataIndex: "invoiceNo",
       width: 150,
       render: (value: string, row) => (
+        <CopyDocNo value={value}>
         <Link href={`/finance/receivables/ar-invoices/${row.invoiceId}`} style={{ whiteSpace: "nowrap" }}>
           {value}
         </Link>
+        </CopyDocNo>
       ),
     },
     {

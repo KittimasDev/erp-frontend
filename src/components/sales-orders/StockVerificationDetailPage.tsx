@@ -417,6 +417,7 @@ export default function StockVerificationDetailPage({ id }: Props) {
         eyebrow="Sales · Stock Verification"
         icon={<SearchOutlined />}
         title={soNo}
+        copyValue={soNo}
         subtitle={<>{order?.customer
               ? `${order.customer.customerCode} — ${order.customer.nameTh}`
               : "—"}{" "}

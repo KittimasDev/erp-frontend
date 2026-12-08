@@ -494,6 +494,7 @@ export default function PurchaseOrdersListPage() {
         render: (value: string) => (
           <DocNoWithFlowBadge
             no={<span className={styles.prNo}>{value}</span>}
+            copyValue={value}
             source={{ kind: "pr", status: "APPROVED" }}
           />
         ),
@@ -634,6 +635,7 @@ export default function PurchaseOrdersListPage() {
         render: (value: string, row) => (
           <DocNoWithFlowBadge
             no={<span className={styles.prNo}>{value}</span>}
+            copyValue={value}
             source={{
               kind: "po",
               status: row.status,

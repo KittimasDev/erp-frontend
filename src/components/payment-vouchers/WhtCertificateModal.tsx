@@ -14,6 +14,7 @@ import type { WhtCertificatePdfData } from "@/utils/generateWhtCertificatePdf";
 import { useT } from "@/lib/i18n/useT";
 import { fmtMoney } from "./paymentVoucherUtils";
 import { WhtLinesTable } from "./VoucherSections";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 type FormValues = { taxForm: string; incomeType: string };
 
@@ -97,8 +98,8 @@ export default function WhtCertificateModal({
       destroyOnHidden
     >
       <Descriptions bordered size="small" column={{ xs: 1, md: 2 }} style={{ marginBottom: 16 }}>
-        <Descriptions.Item label={t("เลขที่รายการจ่าย")}>{detail.paymentNo ?? "—"}</Descriptions.Item>
-        <Descriptions.Item label={t("เลขที่ PV")}>{v.voucherNo}</Descriptions.Item>
+        <Descriptions.Item label={t("เลขที่รายการจ่าย")}><CopyDocNo value={detail.paymentNo}>{detail.paymentNo ?? "—"}</CopyDocNo></Descriptions.Item>
+        <Descriptions.Item label={t("เลขที่ PV")}><CopyDocNo value={v.voucherNo}>{v.voucherNo}</CopyDocNo></Descriptions.Item>
         <Descriptions.Item label={t("ผู้ถูกหักภาษี (ผู้ขาย)")} span="filled">
           {detail.voucherDetail.supplier.nameTh}
           {detail.voucherDetail.supplier.taxId ? ` · ${t("เลขผู้เสียภาษี")} ${detail.voucherDetail.supplier.taxId}` : ` · ${t("ยังไม่มีเลขผู้เสียภาษีในข้อมูลผู้ขาย")}`}

@@ -22,6 +22,7 @@ import {
   AR_RECEIPT_STATUS_LABEL,
   type PaymentHistoryRow,
 } from "@/types/ar-receipts";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const SCREEN_CODE = "FINANCE_RECEIVABLE_PAYMENT_HISTORY";
 const PAGE_SIZE = 20;
@@ -51,10 +52,10 @@ export default function ArPaymentHistoryPage() {
       title: t("ใบรับชำระ"),
       dataIndex: "receiptNo",
       width: 150,
-      render: (v: string, r) => <Link href={arReceiptRoutes.detail(r.receiptId)}>{v}</Link>,
+      render: (v: string, r) => <CopyDocNo value={v}><Link href={arReceiptRoutes.detail(r.receiptId)}>{v}</Link></CopyDocNo>,
     },
     { title: t("ลูกค้า"), dataIndex: "customerName", render: (v?: string) => v ?? "—" },
-    { title: t("เลขที่ AR"), dataIndex: "invoiceNo", render: (v: string, r) => <Link href={arRoutes.detail(r.salesInvoiceId)}>{v}</Link> },
+    { title: t("เลขที่ AR"), dataIndex: "invoiceNo", render: (v: string, r) => <CopyDocNo value={v}><Link href={arRoutes.detail(r.salesInvoiceId)}>{v}</Link></CopyDocNo> },
     { title: t("วิธีรับชำระ"), dataIndex: "paymentMethod", width: 110, render: (v: string) => t(AR_PAYMENT_METHOD_LABEL[v] ?? v) },
     { title: t("เลขอ้างอิง"), dataIndex: "transactionRef", render: (v?: string | null) => v ?? "—" },
     { title: t("เงินสดที่ตัด"), dataIndex: "amount", align: "right", render: (v: string) => money.format(Number(v)) },

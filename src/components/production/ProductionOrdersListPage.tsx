@@ -24,6 +24,7 @@ import PageHeader from "@/components/common/PageHeader";
 import { useT } from "@/lib/i18n/useT";
 import { useLanguage } from "@/lib/i18n/language";
 import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 export default function ProductionOrdersListPage() {
   const t = useT();
@@ -82,6 +83,7 @@ export default function ProductionOrdersListPage() {
       dataIndex: "orderNo",
       key: "orderNo",
       render: (value: string, row) => (
+        <CopyDocNo value={value}>
         <button
           type="button"
           className={masterStyles.codeBadge}
@@ -90,6 +92,7 @@ export default function ProductionOrdersListPage() {
         >
           {value}
         </button>
+        </CopyDocNo>
       ),
     },
     {

@@ -86,6 +86,7 @@ export default function StockCountDetailPage({ id }: Props) {
         eyebrow="Stock Count"
         icon={<FileSearchOutlined />}
         title={data.countNo}
+        copyValue={data.countNo}
         subtitle={<>{formatDate(data.countDate)} · {data.items?.length ?? 0} {t("รายการ")}</>}
         actions={
           <>

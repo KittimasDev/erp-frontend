@@ -31,6 +31,7 @@ import { tFin } from "@/components/payment-vouchers/paymentVoucherUtils";
 import { useT } from "@/lib/i18n/useT";
 import { downloadTabularReport } from "@/utils/downloadTabularReport";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const PENDING_PAGE_SIZE = 5;
 const CREATED_PAGE_SIZE = 20;
@@ -165,7 +166,7 @@ export default function BillingNotesPage() {
       title: t("เลขที่ AP"),
       dataIndex: "docNo",
       width: 170,
-      render: (v: string, r) => <Link href={`/finance/payables/ap-invoices/${r.apId}`}>{v}</Link>,
+      render: (v: string, r) => <CopyDocNo value={v}><Link href={`/finance/payables/ap-invoices/${r.apId}`}>{v}</Link></CopyDocNo>,
     },
     {
       title: t("เลขที่ PO"),
@@ -225,7 +226,7 @@ export default function BillingNotesPage() {
       title: t("เลขที่ใบวางบิล"),
       dataIndex: "billingNo",
       width: 160,
-      render: (v: string) => <Typography.Text strong>{v}</Typography.Text>,
+      render: (v: string) => <CopyDocNo value={v}><Typography.Text strong>{v}</Typography.Text></CopyDocNo>,
     },
     { title: t("วันที่"), dataIndex: "billingDate", width: 110, render: (v: string) => formatThaiDate(v) },
     {

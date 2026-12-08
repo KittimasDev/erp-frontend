@@ -105,6 +105,7 @@ export default function DispatchOrderDetailPage({ id }: Props) {
         eyebrow="Sales · Dispatch Order"
         icon={<CarOutlined />}
         title={data.dispatchNo}
+        copyValue={data.dispatchNo}
         subtitle={<>{data.salesOrderNo ? t("ใบสั่งขาย {salesOrderNo}", { salesOrderNo: data.salesOrderNo }) : "—"} ·{" "}
             {formatDate(data.dispatchDate)} · {t("คลัง")} {data.warehouseCode ?? "—"}</>}
         actions={

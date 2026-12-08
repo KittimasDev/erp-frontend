@@ -43,6 +43,7 @@ import { useT } from "@/lib/i18n/useT";
 import { arRoutes } from "@/lib/sales/ar-routes";
 import styles from "./SalesInvoicesPendingPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 function formatDate(value?: string) {
   if (!value) return "—";
@@ -117,7 +118,9 @@ export default function SalesInvoicesPendingPage() {
         title: t("เลขที่ DO"),
         dataIndex: "deliveryOrderNo",
         render: (value: string) => (
+          <CopyDocNo value={value}>
           <span className={styles.poNo}>{value}</span>
+          </CopyDocNo>
         ),
       },
       {

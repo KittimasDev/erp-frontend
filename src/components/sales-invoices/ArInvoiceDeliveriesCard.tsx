@@ -22,6 +22,7 @@ import type {
   SalesInvoiceDeliveryOrderSummary,
 } from "@/types/sales-invoices";
 import styles from "./SalesInvoiceDetailPage.module.css";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 type Props = {
   invoice: SalesInvoice;
@@ -81,7 +82,9 @@ export default function ArInvoiceDeliveriesCard({ invoice, canEdit }: Props) {
         title: t("เลขที่ DO"),
         dataIndex: "deliveryOrderNo",
         render: (value: string, row) => (
+          <CopyDocNo value={value}>
           <Link href={`/delivery-orders/${row.id}`}>{value}</Link>
+          </CopyDocNo>
         ),
       },
       {

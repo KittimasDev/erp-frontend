@@ -47,6 +47,7 @@ import {
   type AdvanceReceiptApplication,
 } from "@/types/advance-receipts";
 import AdvanceReceiptForm from "./AdvanceReceiptForm";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const APPLICATION_STATUS: Record<string, { label: string; color: string }> = {
   DRAFT: { label: "ร่าง", color: "default" },
@@ -109,7 +110,9 @@ export default function AdvanceReceiptDetailPage({ id }: { id: string }) {
       title: t("เลขที่ใบแจ้งหนี้"),
       dataIndex: "invoiceNo",
       render: (value: string, row) => (
+        <CopyDocNo value={value}>
         <Link href={arRoutes.detail(row.salesInvoiceId)}>{value}</Link>
+        </CopyDocNo>
       ),
     },
     {
@@ -169,6 +172,7 @@ export default function AdvanceReceiptDetailPage({ id }: { id: string }) {
       <PageHeader
         eyebrow="Finance · Advance receipts"
         title={doc.docNo}
+        copyValue={doc.docNo}
         subtitle={`${doc.customerName ?? ""} · ${formatDate(doc.receiptDate)}`}
         actions={
           <>

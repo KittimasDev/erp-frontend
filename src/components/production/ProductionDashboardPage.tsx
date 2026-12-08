@@ -39,6 +39,7 @@ import { getStoredLanguage } from "@/lib/i18n/language";
 import { tProductionStatus } from "@/types/production-request";
 import { tNow, useT } from "@/lib/i18n/useT";
 import { formatErpTimeSeconds } from "@/lib/datetime/erp-timezone";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 /** ชุดสีเดียวกับ ProcurementDashboardPage ซึ่งเป็น dashboard ที่ทำเสร็จจริงหน้าเดียวในโปรเจกต */
 const GREEN = "#739816";
@@ -195,6 +196,7 @@ export default function ProductionDashboardPage() {
       dataIndex: "orderNo",
       key: "orderNo",
       render: (value: string, row) => (
+        <CopyDocNo value={value}>
         <div className={styles.cellStack}>
           <button
             type="button"
@@ -207,6 +209,7 @@ export default function ProductionDashboardPage() {
             <span className={styles.cellMuted}>Batch {row.batchNo}</span>
           ) : null}
         </div>
+        </CopyDocNo>
       ),
     },
     {

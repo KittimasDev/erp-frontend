@@ -397,6 +397,7 @@ export default function PickingFormPage({ id, mode }: Props) {
         eyebrow={editable ? "Picking · Edit" : "Picking · Detail"}
         icon={<InboxOutlined />}
         title={data.pickingNo}
+        copyValue={data.pickingNo}
         back={
           <>
 <div className={styles.backRow}>

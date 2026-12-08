@@ -77,6 +77,7 @@ export default function MaterialIssueDetailPage({ id }: Props) {
         eyebrow="Material Issue"
         icon={<SwapOutlined />}
         title={data.issueNo}
+        copyValue={data.issueNo}
         subtitle={<>{formatDate(data.issueDate)} · {data.items?.length ?? 0} {t("รายการ")}</>}
         actions={
           <>

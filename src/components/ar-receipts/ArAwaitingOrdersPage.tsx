@@ -21,6 +21,7 @@ import {
   AWAITING_PAY_STATUS_LABEL,
   type AwaitingOrder,
 } from "@/types/ar-receipts";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const SCREEN = "FINANCE_RECEIVABLE_CUSTOMERS";
 const PAGE_SIZE = 20;
@@ -90,9 +91,11 @@ export default function ArAwaitingOrdersPage() {
       dataIndex: "soNo",
       width: 150,
       render: (v: string, r) => (
+        <CopyDocNo value={v}>
         <Link href={`/sales-orders/${r.salesOrderId}`}>
           <strong>{v}</strong>
         </Link>
+        </CopyDocNo>
       ),
     },
     { title: t("วันที่ SO"), dataIndex: "soDate", width: 110, render: (v: string) => formatThaiDate(v) },

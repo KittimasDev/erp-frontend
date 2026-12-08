@@ -18,6 +18,7 @@ import {
   packingPreviewRowKey,
 } from "./packingPreview";
 import { useT } from "@/lib/i18n/useT";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 type Props = {
   open: boolean;
@@ -128,10 +129,12 @@ function ModalBody({
       title: t("เลขที่ใบบรรจุ"),
       dataIndex: "packingNo",
       render: (v: string, row) => (
+        <CopyDocNo value={v}>
         <span className={styles.prNo}>
           {v}
           {row.id === anchorPackingId ? t(" (ใบนี้)") : ""}
         </span>
+        </CopyDocNo>
       ),
     },
     {

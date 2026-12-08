@@ -28,6 +28,7 @@ import { useT } from "@/lib/i18n/useT";
 import { tFin, PV_BASE_PATH, sourceHref } from "./paymentVoucherUtils";
 import PageHeader from "@/components/common/PageHeader";
 import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 export const PAYMENT_VOUCHER_SCREEN = "FINANCE_PAYMENT_VOUCHERS";
 const QUEUE_PAGE_SIZE = 5;
@@ -192,7 +193,7 @@ export default function PaymentVouchersPage() {
     {
       title: t("เลขที่ PV"),
       dataIndex: "voucherNo",
-      render: (v: string) => <Typography.Text strong>{v}</Typography.Text>,
+      render: (v: string) => <CopyDocNo value={v}><Typography.Text strong>{v}</Typography.Text></CopyDocNo>,
     },
     { title: t("วันที่ PV"), dataIndex: "voucherDate", width: 120, render: (v: string) => formatThaiDate(v) },
     {

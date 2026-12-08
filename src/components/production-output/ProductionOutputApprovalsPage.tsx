@@ -20,6 +20,7 @@ import { PRODUCTION_OUTPUT_REQUEST_STATUS_COLOR, productionOutputStatusLabel } f
 import styles from "@/components/masters/shared/master-page.module.css";
 import PageHeader from "@/components/common/PageHeader";
 import { useT } from "@/lib/i18n/useT";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const PAGE_SIZE = 10;
 
@@ -57,7 +58,9 @@ export default function ProductionOutputApprovalsPage() {
         dataIndex: "requestNo",
         key: "requestNo",
         render: (value: string) => (
+          <CopyDocNo value={value}>
           <span className={styles.codeBadge}>{value}</span>
+          </CopyDocNo>
         ),
       },
       {

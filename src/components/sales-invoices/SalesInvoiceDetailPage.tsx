@@ -345,6 +345,7 @@ function SalesInvoiceDetailView({ data }: { data: SalesInvoice }) {
         eyebrow="Sales Invoices · AR"
         icon={<FileTextOutlined />}
         title={data.invoiceNo}
+        copyValue={data.invoiceNo}
         subtitle={<>{data.customer?.nameTh ?? "—"} · {formatDate(data.invoiceDate)} ·{" "}
             {formatMoney(data.totalAmount)} {t("บาท")}</>}
         actions={

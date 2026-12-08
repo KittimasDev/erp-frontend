@@ -41,6 +41,7 @@ import { useT } from "@/lib/i18n/useT";
 import masterStyles from "@/components/masters/shared/master-page.module.css";
 import styles from "./ProductionOrderDetailPage.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 type Props = {
   requestId: string;
@@ -165,6 +166,7 @@ export default function ProductionRequestDetailPage({ requestId }: Props) {
       dataIndex: "orderNo",
       key: "orderNo",
       render: (value: string, row) => (
+        <CopyDocNo value={value}>
         <button
           type="button"
           className={masterStyles.codeBadge}
@@ -173,6 +175,7 @@ export default function ProductionRequestDetailPage({ requestId }: Props) {
         >
           {value}
         </button>
+        </CopyDocNo>
       ),
     },
     {
@@ -203,6 +206,7 @@ export default function ProductionRequestDetailPage({ requestId }: Props) {
         <PageHeader
           eyebrow={t("PRODUCTION · ใบขอผลิต")}
           title={request?.requestNo ?? "-"}
+          copyValue={request?.requestNo}
           subtitle={<>{t("อ้างอิงใบสั่งขาย")} {request?.soNo ?? "-"} ·{" "}
               {request?.customerName ?? "-"}</>}
           back={

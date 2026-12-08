@@ -23,6 +23,7 @@ import { useT } from "@/lib/i18n/useT";
 import { OIL_DOC_STATUS_COLOR, oilDocStatusLabel, type OilReceiving } from "@/types/oil-tank-farm";
 import styles from "@/components/masters/shared/master-page.module.css";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const n = (v: string) => Number(v).toLocaleString("th-TH", { maximumFractionDigits: 3 });
 const QC_LABEL: Record<string, { label: string; color: string }> = {
@@ -148,7 +149,7 @@ export default function ReceivingsPage() {
     { title: t("ใบรับ"), key: "no", width: 150, render: (_v, r) => <div><strong>{r.receivingNo}</strong><div style={{ fontSize: 12, color: "#8a94a6" }}>{dayjs(r.receivingDate).format("DD/MM/BBBB")}</div></div> },
     { title: t("ถัง"), dataIndex: "tankNo", width: 100 },
     { title: t("ปริมาณ"), key: "q", width: 130, align: "right", render: (_v, r) => `${n(r.quantityLiters)} ${r.unitCode ?? ""}` },
-    { title: t("Batch / ใบสั่งผลิต"), key: "b", render: (_v, r) => <span>{r.batchNo ?? "—"}{r.productionOrderNo ? ` · ${r.productionOrderNo}` : ""}</span> },
+    { title: t("Batch / ใบสั่งผลิต"), key: "b", render: (_v, r) => <CopyDocNo value={_v}><span>{r.batchNo ?? "—"}{r.productionOrderNo ? ` · ${r.productionOrderNo}` : ""}</span></CopyDocNo> },
     {
       title: "QC / Lab",
       key: "qc",

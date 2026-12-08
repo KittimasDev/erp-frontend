@@ -34,6 +34,7 @@ import { useT } from "@/lib/i18n/useT";
 import PageHeader from "@/components/common/PageHeader";
 import DocumentPaper from "@/components/common/DocumentPaper";
 import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const SCREEN_CODE = "FINANCE_BILLING_NOTES";
 const BASE_PATH = "/finance/payables/billing-notes";
@@ -189,7 +190,7 @@ export default function BillingNoteDetailPage({ id }: { id: string }) {
     {
       title: t("เลขที่ AP"),
       dataIndex: "docNo",
-      render: (v: string, r) => <Link href={`/finance/payables/ap-invoices/${r.apId}`}>{v}</Link>,
+      render: (v: string, r) => <CopyDocNo value={v}><Link href={`/finance/payables/ap-invoices/${r.apId}`}>{v}</Link></CopyDocNo>,
     },
     {
       title: t("เลขที่ PO"),
@@ -329,7 +330,7 @@ export default function BillingNoteDetailPage({ id }: { id: string }) {
       >
       <Card title={t("ข้อมูลเอกสาร")}>
         <Descriptions column={{ xs: 1, md: 2 }} bordered size="small">
-          <Descriptions.Item label={t("เลขที่ใบวางบิล")}>{n.billingNo}</Descriptions.Item>
+          <Descriptions.Item label={t("เลขที่ใบวางบิล")}><CopyDocNo value={n.billingNo}>{n.billingNo}</CopyDocNo></Descriptions.Item>
           <Descriptions.Item label={t("วันที่")}>{formatThaiDate(n.billingDate)}</Descriptions.Item>
           <Descriptions.Item label={t("สถานะ")}>{billingNoteStatusLabel(n.status)}</Descriptions.Item>
           <Descriptions.Item label={t("ผู้ขาย")}>

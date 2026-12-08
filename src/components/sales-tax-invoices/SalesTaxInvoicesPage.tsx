@@ -15,6 +15,7 @@ import { useSalesTaxInvoicesQuery } from "@/hooks/sales-tax-invoices/useSalesTax
 import { useT } from "@/lib/i18n/useT";
 import { taxInvoiceRoutes } from "@/lib/sales/ar-routes";
 import type { SalesTaxInvoice } from "@/types/sales-tax-invoices";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 function formatDate(value?: string) {
   if (!value) return "—";
@@ -52,7 +53,7 @@ export default function SalesTaxInvoicesPage() {
     {
       title: t("เลขที่ใบกำกับภาษี"),
       dataIndex: "taxInvoiceNo",
-      render: (value: string) => <strong>{value}</strong>,
+      render: (value: string) => <CopyDocNo value={value}><strong>{value}</strong></CopyDocNo>,
     },
     {
       title: t("วันที่"),

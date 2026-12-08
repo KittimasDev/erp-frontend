@@ -141,6 +141,7 @@ export default function GoodsReceiptsListPage() {
         render: (value: string, row) => (
           <DocNoWithFlowBadge
             no={<span className={styles.grNo}>{value}</span>}
+            copyValue={value}
             source={{
               kind: "gr",
               status: row.status,

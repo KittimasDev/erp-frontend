@@ -15,6 +15,7 @@ import { hasPermission, isMatrixPermissionMode } from "@/lib/auth/permissions-ac
 import { useT } from "@/lib/i18n/useT";
 import { arRefHref, arSourceHref } from "@/lib/sales/ar-journal-links";
 import { AR_SOURCE_COLOR, AR_SOURCE_LABEL, type ArJournalKind } from "@/types/ar-journal";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const CONFIG: Record<ArJournalKind, { screen: string; listPath: string; title: string; refLabel: string }> = {
   SALES: {
@@ -143,7 +144,7 @@ export default function ArJournalDetailPage({ kind, id }: { kind: ArJournalKind;
       <Card title={t("ข้อมูลรายการบัญชี")} size="small">
         <Descriptions bordered size="small" column={{ xs: 1, md: 2 }}>
           <Descriptions.Item label={t("วันที่ลงบัญชี")}>{formatThaiDate(entry.postingDate)}</Descriptions.Item>
-          <Descriptions.Item label={t("เลขที่รายการบัญชี")}>{entry.entryNo}</Descriptions.Item>
+          <Descriptions.Item label={t("เลขที่รายการบัญชี")}><CopyDocNo value={entry.entryNo}>{entry.entryNo}</CopyDocNo></Descriptions.Item>
           <Descriptions.Item label={t("ประเภทรายการ")}>
             <Space size={4} wrap>
               <Tag color={AR_SOURCE_COLOR[entry.sourceType]}>{label ? t(label) : entry.sourceLabel}</Tag>

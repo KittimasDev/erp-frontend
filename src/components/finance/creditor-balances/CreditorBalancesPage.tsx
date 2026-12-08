@@ -41,6 +41,7 @@ import {
 import { PAYMENT_TERM_TYPE_LABEL, type PaymentTermType } from "@/types/payment-terms";
 import { downloadTabularReport } from "@/utils/downloadTabularReport";
 import PageHeader from "@/components/common/PageHeader";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 const PAGE_SIZE = 20;
 const PO_DETAIL_PATH = "/finance/payables/creditors";
@@ -60,7 +61,7 @@ function ExpandedPos({ creditorId }: { creditorId: string }) {
     {
       title: t("เลขที่ PO"),
       dataIndex: "poNo",
-      render: (v: string, r) => <Link href={`${PO_DETAIL_PATH}/${r.purchaseOrderId}`}>{v}</Link>,
+      render: (v: string, r) => <CopyDocNo value={v}><Link href={`${PO_DETAIL_PATH}/${r.purchaseOrderId}`}>{v}</Link></CopyDocNo>,
     },
     { title: t("วันที่ PO"), dataIndex: "poDate", width: 110, render: (v: string) => formatThaiDate(v) },
     {

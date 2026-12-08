@@ -24,6 +24,7 @@ import {
   type ArReceiptAllocation,
 } from "@/types/ar-receipts";
 import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
+import CopyDocNo from "@/components/common/CopyDocNo";
 
 export default function ArReceiptDetailPage({ id }: { id: string }) {
   const t = useT();
@@ -61,7 +62,7 @@ export default function ArReceiptDetailPage({ id }: { id: string }) {
 
   const columns: ColumnsType<ArReceiptAllocation> = [
     { title: t("ลำดับ"), key: "seq", width: 64, align: "center", render: (_v, _r, i) => i + 1 },
-    { title: t("เลขที่ AR"), dataIndex: "invoiceNo", render: (v: string, a) => <Link href={arRoutes.detail(a.salesInvoiceId)}>{v}</Link> },
+    { title: t("เลขที่ AR"), dataIndex: "invoiceNo", render: (v: string, a) => <CopyDocNo value={v}><Link href={arRoutes.detail(a.salesInvoiceId)}>{v}</Link></CopyDocNo> },
     {
       title: t("ใบสั่งขาย"),
       dataIndex: "salesOrderNo",
@@ -88,6 +89,7 @@ export default function ArReceiptDetailPage({ id }: { id: string }) {
       <PageHeader
         eyebrow="FINANCE · RECEIVABLES"
         title={r.receiptNo}
+        copyValue={r.receiptNo}
         subtitle={`${r.customerCode ?? ""} ${r.customerName ?? ""}`.trim()}
         actions={
           <>
