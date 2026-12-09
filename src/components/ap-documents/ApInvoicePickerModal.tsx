@@ -50,7 +50,7 @@ export default function ApInvoicePickerModal({
           page,
           limit: 5,
           search: keyword || undefined,
-          billingStatus,
+          billingStatus: kind === "debitNote" ? "UNBILLED" : billingStatus,
           paymentStatus,
         }
       : undefined,
@@ -149,19 +149,23 @@ export default function ApInvoicePickerModal({
             setPage(1);
           }}
         />
-        <Select
-          style={{ width: 160 }}
-          value={billingStatus}
-          onChange={(v) => {
-            setBillingStatus(v);
-            setPage(1);
-          }}
-          options={[
-            { value: "UNBILLED", label: t("ยังไม่วางบิล") },
-            { value: "BILLED", label: t("วางบิลแล้ว") },
-            { value: "ALL", label: t("ทั้งหมด") },
-          ]}
-        />
+        {kind === "creditNote" ? (
+          <Select
+            style={{ width: 160 }}
+            value={billingStatus}
+            onChange={(v) => {
+              setBillingStatus(v);
+              setPage(1);
+            }}
+            options={[
+              { value: "UNBILLED", label: t("ยังไม่วางบิล") },
+              { value: "BILLED", label: t("วางบิลแล้ว") },
+              { value: "ALL", label: t("ทั้งหมด") },
+            ]}
+          />
+        ) : (
+          <Tag color="blue">{t("เฉพาะ AP ที่ยังไม่วางบิล")}</Tag>
+        )}
         <Select
           allowClear
           style={{ width: 160 }}

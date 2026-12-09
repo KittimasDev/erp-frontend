@@ -42,7 +42,7 @@ import {
 } from "@/types/ap-documents";
 
 import AdjustDebtModal from "./AdjustDebtModal";
-import { AP_DOCUMENT_CONFIG, apEventLabel, apShortLabel, formatThaiDate, money, termText } from "./apDocumentConfig";
+import { AP_DOCUMENT_CONFIG, apEventLabel, apShortLabel, formatThaiDate, isApUnbilled, money, termText } from "./apDocumentConfig";
 import PageHeader from "@/components/common/PageHeader";
 import { formatErpDateTime } from "@/lib/datetime/erp-timezone";
 import CopyDocNo from "@/components/common/CopyDocNo";
@@ -133,7 +133,7 @@ export default function ApInvoiceDetailPage({ id }: { id: string }) {
 
   const moreItems: MenuProps["items"] = [
     { key: "print-invoice", label: t("พิมพ์ใบตั้งหนี้ (PDF)"), onClick: () => void handlePrint() },
-    status === "APPROVED" && perms.canEdit && d.billedAmount <= 0
+    status === "APPROVED" && perms.canEdit && isApUnbilled(d.billedAmount)
       ? { key: "adjust", label: t("ปรับหนี้"), onClick: () => setAdjustOpen(true) }
       : null,
     { key: "back", label: t("กลับรายการ"), onClick: () => router.push(config.basePath) },

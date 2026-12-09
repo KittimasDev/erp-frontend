@@ -91,6 +91,10 @@ export function apFullLabel(config: ApDocumentConfig): string {
   return getStoredLanguage() === "en" ? AP_FULL_LABEL_EN[config.kind] : config.title;
 }
 
+/** ปรับหนี้ / ออกใบเพิ่มหนี้ได้เฉพาะ AP ที่ยังไม่วางบิล — ใช้เงื่อนไขเดียวกันทั้งปุ่ม "ปรับหนี้" และ picker ใบเพิ่มหนี้ */
+export const isApUnbilled = (billedAmount: number | string | null | undefined) =>
+  !(Number(billedAmount ?? 0) > 0);
+
 export const money = new Intl.NumberFormat("th-TH", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,

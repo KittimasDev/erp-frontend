@@ -218,13 +218,20 @@ export default function ApDocumentFormPage({ kind, id }: Props) {
   useEffect(() => {
     if (isInvoice || !presetInvoiceId || !presetOptionsQuery.data) return;
     const picked = presetOptionsQuery.data.items.find((option) => option.id === presetInvoiceId);
-    if (!picked) return;
+    if (!picked) {
+      // ใบเพิ่มหนี้: API แสดงเฉพาะ AP ที่ยังไม่วางบิล — AP ที่ส่งมาทาง URL อาจวางบิลแล้ว จึงไม่ให้ผูก
+      if (!id && !isCredit) {
+        form.setFieldsValue({ referenceDocumentId: undefined });
+        message.warning(t("ใบตั้งหนี้นี้วางบิลแล้ว ไม่สามารถทำใบเพิ่มหนี้ได้"));
+      }
+      return;
+    }
     setSelectedAp(picked);
     if (!id && !vatSeededFromInvoice.current) {
       vatSeededFromInvoice.current = true;
       form.setFieldsValue({ vatMode: picked.vatMode, taxRateId: picked.taxRateId ?? undefined });
     }
-  }, [form, id, isInvoice, presetInvoiceId, presetOptionsQuery.data]);
+  }, [form, id, isCredit, isInvoice, message, presetInvoiceId, presetOptionsQuery.data, t]);
 
   const onCreditorChange = () => {
     form.setFieldsValue({ purchaseOrderId: undefined, referenceDocumentId: undefined });
