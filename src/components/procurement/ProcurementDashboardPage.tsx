@@ -19,6 +19,7 @@ import {
   EyeOutlined,
   FileTextOutlined,
   SearchOutlined,
+  WarningOutlined,
 } from "@ant-design/icons";
 import dayjs, { type Dayjs } from "dayjs";
 import {
@@ -252,11 +253,16 @@ export default function ProcurementDashboardPage() {
         dataIndex: "status",
         key: "status",
         width: 130,
-        render: (value: string) => (
-          <Tag color={purchaseOrderStatusColor(value)}>
-            {tStatus(PURCHASE_ORDER_STATUS_LABEL[value] ?? value)}
-          </Tag>
-        ),
+        render: (value: string) =>
+          value === "PARTIALLY_RECEIVED" ? (
+            <Tag color="error" icon={<WarningOutlined />}>
+              {tStatus(PURCHASE_ORDER_STATUS_LABEL[value] ?? value)}
+            </Tag>
+          ) : (
+            <Tag color={purchaseOrderStatusColor(value)}>
+              {tStatus(PURCHASE_ORDER_STATUS_LABEL[value] ?? value)}
+            </Tag>
+          ),
       },
       {
         title: t("จ่ายเงิน"),
@@ -617,6 +623,11 @@ export default function ProcurementDashboardPage() {
             dataSource={rows}
             loading={trackingQuery.isLoading}
             pagination={false}
+            onRow={(row) =>
+              row.status === "PARTIALLY_RECEIVED"
+                ? { style: { background: "#fff1f0" } }
+                : {}
+            }
             scroll={{ x: 1280 }}
             className={styles.table}
             locale={{ emptyText: t("ยังไม่มีใบสั่งซื้อ") }}
